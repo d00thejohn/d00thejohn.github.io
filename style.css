@@ -43,3 +43,4 @@ body{font-size:16.5px;line-height:1.7;color:#2a323c}
 .talk-title,.paper-citation em,.thesis em{color:#3d4754}
 .dates,.detail,.paper-citation{font-size:.92rem}
 @media(min-width:761px){.course-code{min-width:108px}}
+.sidebar-name{margin-bottom:28px}
