@@ -35,3 +35,11 @@ h1{font-weight:700;letter-spacing:-.045em}h2{font-size:1.9rem;color:var(--navy);
 .news td,.news tr:first-child td,.news td:first-child{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-variant-numeric:lining-nums;line-height:1.6}
 .news td{font-size:.93rem;color:#333d4a}
 .news td:first-child{font-size:.86rem;font-weight:600}
+
+/* One readable sans-serif for the whole site, with even-height numerals */
+body,h1,h2,h3,h4,.role,.sidebar-name,.sidebar-affiliation,.mobile-name,.nav-links a,.profile-links a,.section-label,.course-code,.menu-toggle,.news td,.news tr:first-child td,.news td:first-child{font-family:"Helvetica Neue",Helvetica,Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-variant-numeric:lining-nums}
+body{font-size:16.5px;line-height:1.7;color:#2a323c}
+.paper-title{font-weight:600;line-height:1.45}
+.talk-title,.paper-citation em,.thesis em{color:#3d4754}
+.dates,.detail,.paper-citation{font-size:.92rem}
+@media(min-width:761px){.course-code{min-width:108px}}
