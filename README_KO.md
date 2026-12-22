@@ -22,7 +22,7 @@
 | 프로필 사진 | `assets/portrait.jpg` |
 | Teaching 수업 사진 | `assets/teaching-class.jpg` |
 
-GitHub에서 파일을 열고 연필 모양 편집 버튼을 누릅니다. 수정한 뒤 **Commit changes**를 누르면 저장됩니다. PDF 다운로드 기능은 현재 공개 사이트에 포함하지 않았습니다.
+GitHub에서 파일을 열고 연필 모양 편집 버튼을 누릅니다. 수정한 뒤 **Commit changes**를 누르면 저장됩니다. CV를 바꿀 때는 새 PDF를 같은 이름(`assets/Choi_Doosung_CV.pdf`)으로 덮어쓰면 링크는 그대로 유지됩니다.
 
 논문이나 강의를 추가할 때는 기존 HTML 항목을 복사해서 내용을 고칩니다. `id` 값은 중복되지 않게 하고, 페이지 맨 아래 업데이트 날짜도 함께 수정합니다.
 
