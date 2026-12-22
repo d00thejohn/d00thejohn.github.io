@@ -30,3 +30,8 @@ h1{font-weight:700;letter-spacing:-.045em}h2{font-size:1.9rem;color:var(--navy);
 .section{padding-top:54px}.profile-links a{font-family:Arial,sans-serif;font-size:.85rem}
 @media(max-height:720px) and (min-width:761px){.sidebar{padding-top:25px}.portrait{width:104px;height:128px}.sidebar-affiliation{margin-bottom:16px}.nav-links a{padding-top:8px;padding-bottom:8px}}
 @media(max-width:760px){.sidebar{padding:0;border-right:0;border-bottom:1px solid #dde4ef}.mobile-header{background:#f2f5f9;color:var(--navy)}.mobile-name{color:var(--navy);font-family:Arial,sans-serif}.menu-toggle{color:var(--navy);border-color:#aabbd3}.nav-links{justify-content:flex-start;text-align:left}.nav-links a{font-size:.82rem}.home-heading{padding-top:18px}.section{padding-top:36px}.news td{padding:10px}.home{padding-bottom:42px}}
+
+/* Recent updates: calm sans-serif with even-height numerals */
+.news td,.news tr:first-child td,.news td:first-child{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-variant-numeric:lining-nums;line-height:1.6}
+.news td{font-size:.93rem;color:#333d4a}
+.news td:first-child{font-size:.86rem;font-weight:600}
