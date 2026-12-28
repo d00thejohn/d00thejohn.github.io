@@ -78,11 +78,8 @@ h1,h2{font-family:var(--serif);font-weight:700}
 .msg:empty{display:none}
 
 /* Working screen */
-#app{height:100dvh;background:var(--page);display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-#top{display:flex;align-items:center;padding:4px 6px 2px 12px}
-#modes{display:flex;margin-right:auto;border:1px solid var(--edge);border-radius:11px;padding:1px}
-#modes button{min-height:34px;padding:0 10px;font-size:14px;border-radius:9px;color:var(--dim);white-space:nowrap}
-#modes [aria-pressed=true]{background:var(--accent);color:var(--on);font-weight:620}
+#app{height:100dvh;background:var(--page);display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#top{display:flex;align-items:center;padding:4px 6px 2px 16px}
 .icon{width:38px;display:grid;place-items:center;flex:none}
 .icon b{font-family:var(--serif);font-size:15px}
 .icon b.big{font-size:22px}
@@ -106,8 +103,8 @@ h1,h2{font-family:var(--serif);font-weight:700}
 #hint h2{font-size:25px;line-height:1.3;text-wrap:balance;margin-top:6px}
 .latest,#behind{min-height:36px;position:absolute;z-index:2;left:50%;transform:translateX(-50%);bottom:14px;background:var(--accent);color:var(--on);padding:5px 15px;border-radius:18px;white-space:nowrap;font-size:14px}
 #behind{bottom:auto;top:18px}
-#status{display:flex;align-items:center;gap:10px;min-height:27px;padding:3px 16px;border-top:1px solid var(--line);font-size:13px;line-height:1.35;color:var(--dim)}
-#status.alert{color:var(--warn)}
+#status{flex:1;display:flex;align-items:center;gap:9px;padding-right:8px;font-size:14px;line-height:1.35;color:var(--dim)}
+#status.alert{color:var(--warn);font-size:13px;line-height:1.3}
 #meter{display:flex;align-items:center;gap:3px;height:18px;flex:none}
 #meter i{width:3.5px;height:4px;border-radius:2px;background:var(--edge);transition:height .1s linear}
 .live #meter i{background:var(--gold)}
@@ -115,7 +112,7 @@ h1,h2{font-family:var(--serif);font-weight:700}
 #state{flex:none}
 #status.alert #state{flex:1}
 #hear{flex:1;overflow:hidden;white-space:nowrap;display:flex;justify-content:flex-end}
-#bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;padding:4px 12px 9px}
+#bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;padding:8px 12px 9px;border-top:1px solid var(--line)}
 #bar button{min-height:42px;border-radius:12px;font-size:13px;line-height:1.15}
 #bar .side{border:1px solid var(--line);background:var(--ground);display:flex;align-items:center;justify-content:center;gap:5px;padding:0 10px;white-space:nowrap;color:var(--dim)}
 #bar .side svg{width:18px;height:18px}
@@ -138,8 +135,9 @@ dialog .check{display:flex;gap:12px;align-items:center;min-height:44px}
 .head{display:flex;justify-content:space-between;align-items:center;gap:10px}
 @media(min-width:760px){dialog{margin:auto;border-radius:22px;border:1px solid var(--gold)}#bar{max-width:640px;width:100%;margin:0 auto}}
 @media(max-height:430px) and (min-width:560px){#stage.split{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rule{inset:10px auto 10px -14px;width:28px;height:auto;background:linear-gradient(transparent,var(--gold) 18% calc(50% - 20px),transparent calc(50% - 20px) calc(50% + 20px),var(--gold) calc(50% + 20px) 82%,transparent) center/1.5px 100% no-repeat}}
-@media(max-width:345px){.icon{width:31px}#openBank{min-width:31px;padding:0 2px}#modes button{padding:0 6px;font-size:13px}#bar .side{padding:0 6px;font-size:12px}}
-@media(max-height:560px){#hint svg,#hint blockquote{display:none}}
+@media(max-width:345px){.icon{width:31px}#openBank{min-width:31px;padding:0 2px}#bar .side{padding:0 6px;font-size:12px}}
+@media(max-height:620px){#hint svg{display:none}}
+@media(max-height:480px){#hint blockquote{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script>try{if(localStorage.getItem('kmt.look')==='evening')document.documentElement.dataset.look='evening'}catch{}</script>
@@ -188,9 +186,10 @@ dialog .check{display:flex;gap:12px;align-items:center;min-height:44px}
 
 <div id="app" translate="no" hidden>
   <header id="top">
-    <div id="modes" role="group">
-      <button type="button" data-mode="sermon" data-t="sermon"></button>
-      <button type="button" data-mode="group" data-t="group"></button>
+    <div id="status">
+      <span id="meter" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span id="state" role="status"></span>
+      <span id="hear" lang="ko" aria-hidden="true"></span>
     </div>
     <button class="icon" id="smaller" type="button" data-a="smaller"><b>A</b></button>
     <button class="icon" id="bigger" type="button" data-a="bigger"><b class="big">A</b></button>
@@ -210,18 +209,12 @@ dialog .check{display:flex;gap:12px;align-items:center;min-height:44px}
         <div id="hint">
           <svg viewBox="484 4 232 394" aria-hidden="true"><g clip-path="url(#arch)"><use href="#glass" width="1200" height="400"/></g><path d="M490 392V190C490 105 540 45 600 10C660 45 710 105 710 190V392Z" stroke="#d3a94c" stroke-width="5"/></svg>
           <blockquote><span data-t="verse"></span><cite data-t="verseRef"></cite></blockquote>
-          <h2 data-t="hintTitle"></h2><p class="small" id="hintText"></p>
+          <h2 data-t="hintTitle"></h2><p class="small" data-t="hint"></p>
         </div>
       </div>
       <button id="behind" type="button" hidden></button>
       <button class="latest" type="button" data-t="latest" hidden></button>
     </section>
-  </div>
-
-  <div id="status">
-    <span id="meter" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-    <span id="state" role="status"></span>
-    <span id="hear" lang="ko" aria-hidden="true"></span>
   </div>
 
   <footer id="bar">
@@ -306,9 +299,9 @@ en: {
   keyNote:'The key is saved only in this browser and is sent only to Google.',
   dataNote:'On Google’s free plan, Google may use the audio to improve its products, and people may review it. You must be 18 or older to use the key.',
   keyEmpty:'Paste your Gemini API key first.', keyBad:'Google did not accept this key. Copy the whole key and paste it again.', keyModel:'This key works, but it cannot use the translation model. Create a key in a new project.',
-  otherLang:'한국어로 보기', sermon:'Sermon', group:'Small group', smaller:'Smaller text', bigger:'Larger text', settings:'Settings', modesLabel:'What are you listening to?',
+  otherLang:'한국어로 보기', smaller:'Smaller text', bigger:'Larger text', settings:'Settings',
   verse:'“We hear them speaking in our languages the mighty works of God!”', verseRef:'Acts 2:11, World English Bible', lookLabel:'Screen', lookBright:'Bright', lookEvening:'Evening, for a dark room',
-  hintTitle:'Press Start when the Korean begins', hintSermon:'Sit near a loudspeaker and keep the microphone uncovered. Press Stop during songs.', hintGroup:'Lay the phone in the middle of the table, so it hears everyone.',
+  hintTitle:'Press Start when the Korean begins', hint:'Sit near a loudspeaker, or lay the phone in the middle of the table. In a small group, ask everyone first. Press Stop during songs.',
   latest:'Go to latest', behind:s=>`Voice is ${s} s behind. Skip to now`,
   start:'Start', stop:'Stop', voiceOn:'Voice on', voiceOff:'Voice off', blackBtn:'Black screen', blackHint:'Still translating. Tap twice to go back.',
   idle:'Ready', mic:'Opening microphone…', connecting:'Connecting…', live:'Listening', retry:'Reconnecting…', offline:'No internet. Waiting to reconnect…', sampleOn:'Sample captions',
@@ -320,12 +313,12 @@ en: {
   errKey:'Google did not accept the key. Enter it again in Settings.', errQuota:'The free limit for now is used up. Wait a while, then press Start.',
   errNet:'Could not reach Google. Check the internet, then press Start.', errOther:r=>`Google closed the connection: ${r}`, errAudio:'This browser cannot process audio. Update it, or use Chrome or Safari.',
   done:'Done', voiceLabel:'English voice', voiceMatch:'Same voice as the speaker', voiceNote:'“Same voice as the speaker” imitates the person who is talking. Ask them first.', women:'Women’s voices', men:'Men’s voices', voiceGone:'Google does not offer that voice now. Using the speaker’s own voice.', micLabel:'Microphone', micAuto:'Automatic', micNote:'With wireless earbuds, choose the phone’s own microphone. The earbud microphone cannot hear a distant speaker.',
-  only:'Ignore sounds that are not speech', ignoring:'Ignoring noise', showKo:'Show Korean and English together', korean:'Korean', english:'English', emptyKo:'Korean appears here', emptyEn:'English appears here', koHead:'Korean as heard', enHead:'English', wordsLabel:'Church words', wordsNote:'One per line, Korean = English. Add your pastor’s and members’ names here.', wordsReset:'Restore the original words',
+  only:'Ignore sounds that are not speech', ignoring:'Ignoring noise', showKo:'Show Korean and English together', korean:'Korean', english:'English', emptyKo:'Korean appears here', emptyEn:'English appears here', koHead:'Korean as heard', enHead:'English', wordsLabel:'Church words', wordsNote:n=>`One per line, Korean = English. Add your pastor’s and members’ names here. ${n} words for the Bible, games, Korean traditions and everyday talk are already built in.`, wordsReset:'Restore the original words',
   share:'Save captions', clear:'Clear captions', shared:'Saved.', copied:'Copied.', nothing:'There are no captions yet.', keyDrop:'Change or remove the key',
   myWords:'My words', remove:'Remove', undo:'Undo', bankHow:'Tap a Korean word in the captions to save it here with its English meaning.', learning:n=>`To learn ${n}`, learned:n=>`Learned ${n}`, cover:'Hide the English', reveal:'Show', know:'I know it', again:'Learn again', finding:'Finding the meaning…', noMeaning:'No meaning yet', needKey:'The meaning needs your API key', noWords:'No words here yet.', noLearned:'Words you mark “I know it” move here.', bankSave:'Save list as a file', deleted:w=>`Removed ${w}.`, bankNote:'The list stays in this browser on this device. Save it as a file now and then to keep it.',
   aiNote:'This is AI translation and it makes mistakes. Check anything important with someone who speaks Korean.',
-  consentTitle:'Ask the group first', consentText:'The phone sends everyone’s voice to Google. On the free plan, Google may use it to improve its products, and people may review it. Stop before anyone shares something private.',
-  agree:'Everyone agreed. Start', notNow:'Not now', fileHead:'AI translation. It may contain mistakes.'
+  consentTitle:'Before you start', consentText:'The phone sends what it hears to Google. On the free plan, Google may use it to improve its products, and people may review it. In a small group, ask everyone first, and press Stop before anyone shares something private.',
+  agree:'I understand. Start', notNow:'Not now', fileHead:'AI translation. It may contain mistakes.'
 },
 ko: {
   setupTitle:'한국어 예배를 영어로 듣기',
@@ -335,9 +328,9 @@ ko: {
   keyNote:'키는 이 브라우저에만 저장되고 Google에만 전송됩니다.',
   dataNote:'Google 무료 등급에서는 음성이 제품 개선에 쓰일 수 있고 사람이 검토할 수도 있습니다. 키는 만 18세 이상만 사용할 수 있습니다.',
   keyEmpty:'먼저 Gemini API 키를 붙여넣어 주세요.', keyBad:'Google이 이 키를 받아들이지 않았습니다. 키 전체를 복사해 다시 붙여넣어 주세요.', keyModel:'키는 맞지만 통역 모델을 쓸 수 없습니다. 새 프로젝트에서 키를 만들어 주세요.',
-  otherLang:'View in English', sermon:'설교', group:'나눔', smaller:'글씨 작게', bigger:'글씨 크게', settings:'설정', modesLabel:'무엇을 듣나요?',
+  otherLang:'View in English', smaller:'글씨 작게', bigger:'글씨 크게', settings:'설정',
   verse:'“우리가 다 우리의 각 방언으로 하나님의 큰 일을 말함을 듣는도다”', verseRef:'사도행전 2:11, 개역한글', lookLabel:'화면', lookBright:'밝게', lookEvening:'저녁, 어두운 예배당용',
-  hintTitle:'한국어가 시작되면 시작을 누르세요', hintSermon:'스피커 가까이에 앉고 마이크를 가리지 마세요. 찬양 시간에는 중지를 누르세요.', hintGroup:'모두의 목소리가 들리도록 휴대폰을 테이블 가운데에 두세요.',
+  hintTitle:'한국어가 시작되면 시작을 누르세요', hint:'스피커 가까이에 앉거나, 휴대폰을 테이블 가운데에 두세요. 소그룹에서는 먼저 모두의 동의를 구하세요. 찬양 시간에는 중지를 누르세요.',
   latest:'최신 자막으로', behind:s=>`음성이 ${s}초 늦습니다. 지금으로 건너뛰기`,
   start:'시작', stop:'중지', voiceOn:'음성 켜짐', voiceOff:'음성 꺼짐', blackBtn:'화면 어둡게', blackHint:'계속 통역 중입니다. 두 번 누르면 돌아갑니다.',
   idle:'준비됨', mic:'마이크 여는 중…', connecting:'연결 중…', live:'듣는 중', retry:'다시 연결 중…', offline:'인터넷이 끊겼습니다. 연결을 기다리는 중…', sampleOn:'예시 자막',
@@ -349,12 +342,12 @@ ko: {
   errKey:'Google이 키를 받아들이지 않았습니다. 설정에서 다시 입력해 주세요.', errQuota:'지금 쓸 수 있는 무료 한도를 다 썼습니다. 잠시 후 시작을 누르세요.',
   errNet:'Google에 연결하지 못했습니다. 인터넷을 확인하고 시작을 누르세요.', errOther:r=>`Google이 연결을 끊었습니다: ${r}`, errAudio:'이 브라우저는 오디오를 처리할 수 없습니다. 업데이트하거나 Chrome 또는 Safari를 쓰세요.',
   done:'완료', voiceLabel:'영어 음성', voiceMatch:'말하는 사람과 같은 목소리', voiceNote:'“말하는 사람과 같은 목소리”는 지금 말하는 사람의 목소리를 흉내 냅니다. 먼저 동의를 구하세요.', women:'여성 목소리', men:'남성 목소리', voiceGone:'지금은 그 목소리를 쓸 수 없어 말하는 사람의 목소리로 바꿨습니다.', micLabel:'마이크', micAuto:'자동', micNote:'무선 이어폰을 쓸 때는 휴대폰 자체 마이크를 고르세요. 이어폰 마이크는 멀리 있는 소리를 잘 듣지 못합니다.',
-  only:'말소리가 아닌 소리 무시하기', ignoring:'잡음 무시 중', showKo:'한국어와 영어 함께 보기', korean:'한국어', english:'영어', emptyKo:'여기에 한국어가 나옵니다', emptyEn:'여기에 영어가 나옵니다', koHead:'들은 한국어', enHead:'영어', wordsLabel:'교회 용어', wordsNote:'한 줄에 하나씩, 한국어 = 영어. 목사님과 성도 이름도 여기에 추가하세요.', wordsReset:'처음 용어로 되돌리기',
+  only:'말소리가 아닌 소리 무시하기', ignoring:'잡음 무시 중', showKo:'한국어와 영어 함께 보기', korean:'한국어', english:'영어', emptyKo:'여기에 한국어가 나옵니다', emptyEn:'여기에 영어가 나옵니다', koHead:'들은 한국어', enHead:'영어', wordsLabel:'교회 용어', wordsNote:n=>`한 줄에 하나씩, 한국어 = 영어. 목사님과 성도 이름을 여기에 추가하세요. 성경, 레크레이션, 전통 놀이, 일상 단어 ${n}개는 이미 들어 있습니다.`, wordsReset:'처음 용어로 되돌리기',
   share:'자막 저장', clear:'자막 지우기', shared:'저장했습니다.', copied:'복사했습니다.', nothing:'아직 자막이 없습니다.', keyDrop:'키 변경 또는 삭제',
   myWords:'단어장', remove:'삭제', undo:'되돌리기', bankHow:'자막에서 한국어 단어를 누르면 영어 뜻과 함께 여기에 저장됩니다.', learning:n=>`공부할 단어 ${n}`, learned:n=>`외운 단어 ${n}`, cover:'영어 가리기', reveal:'보기', know:'외웠어요', again:'다시 공부', finding:'뜻을 찾는 중…', noMeaning:'아직 뜻이 없습니다', needKey:'뜻을 찾으려면 API 키가 필요합니다', noWords:'아직 단어가 없습니다.', noLearned:'“외웠어요”를 누른 단어가 여기로 옵니다.', bankSave:'파일로 저장', deleted:w=>`${w} 삭제했습니다.`, bankNote:'단어장은 이 기기의 이 브라우저에만 저장됩니다. 가끔 파일로 저장해 두세요.',
   aiNote:'AI 번역이라 틀릴 수 있습니다. 중요한 내용은 한국어를 아는 분께 확인하세요.',
-  consentTitle:'먼저 모두에게 동의를 구하세요', consentText:'휴대폰이 모든 사람의 목소리를 Google로 보냅니다. 무료 등급에서는 제품 개선에 쓰일 수 있고 사람이 검토할 수도 있습니다. 사적인 이야기를 나누기 전에는 중지하세요.',
-  agree:'모두 동의했습니다. 시작', notNow:'나중에', fileHead:'AI 번역이며 틀린 부분이 있을 수 있습니다.'
+  consentTitle:'시작하기 전에', consentText:'휴대폰이 들은 소리를 Google로 보냅니다. 무료 등급에서는 제품 개선에 쓰일 수 있고 사람이 검토할 수도 있습니다. 소그룹에서는 먼저 모두의 동의를 구하고, 사적인 이야기를 나누기 전에는 중지를 누르세요.',
+  agree:'확인했습니다. 시작', notNow:'나중에', fileHead:'AI 번역이며 틀린 부분이 있을 수 있습니다.'
 }};
 
 const WORDS = `하나님 = God
@@ -380,7 +373,7 @@ const WORDS = `하나님 = God
 목장 = small group
 구역예배 = small group worship
 구역장 = small group leader
-목자 = small group leader
+목자님 = small group leader
 나눔 = sharing
 교제 = fellowship
 간증 = testimony
@@ -409,6 +402,19 @@ const WORDS = `하나님 = God
 한어부 = Korean ministry (KM)
 영어부 = English ministry (EM)`;
 
+/* Built-in words, sent with every session. The list above, which people edit, comes on top and wins. */
+const LEXICON = `Books of the Bible: 창세기=Genesis|출애굽기=Exodus|레위기=Leviticus|민수기=Numbers|신명기=Deuteronomy|여호수아=Joshua|사사기=Judges|룻기=Ruth|사무엘상=1 Samuel|사무엘하=2 Samuel|열왕기상=1 Kings|열왕기하=2 Kings|역대상=1 Chronicles|역대하=2 Chronicles|에스라=Ezra|느헤미야=Nehemiah|에스더=Esther|욥기=Job|시편=Psalms|잠언=Proverbs|전도서=Ecclesiastes|아가서=Song of Songs|이사야=Isaiah|예레미야애가=Lamentations|예레미야=Jeremiah|에스겔=Ezekiel|다니엘=Daniel|호세아=Hosea|요엘=Joel|아모스=Amos|오바댜=Obadiah|요나=Jonah|미가=Micah|나훔=Nahum|하박국=Habakkuk|스바냐=Zephaniah|학개=Haggai|스가랴=Zechariah|말라기=Malachi|마태복음=Matthew|마가복음=Mark|누가복음=Luke|요한복음=John|사도행전=Acts|로마서=Romans|고린도전서=1 Corinthians|고린도후서=2 Corinthians|갈라디아서=Galatians|에베소서=Ephesians|빌립보서=Philippians|골로새서=Colossians|데살로니가전서=1 Thessalonians|데살로니가후서=2 Thessalonians|디모데전서=1 Timothy|디모데후서=2 Timothy|디도서=Titus|빌레몬서=Philemon|히브리서=Hebrews|야고보서=James|베드로전서=1 Peter|베드로후서=2 Peter|요한일서=1 John|요한이서=2 John|요한삼서=3 John|유다서=Jude|요한계시록=Revelation|계시록=Revelation
+Bible people and places: 아담과 하와=Adam and Eve|가인=Cain|노아=Noah|아브라함=Abraham|이삭=Isaac|야곱=Jacob|야곱과 에서=Jacob and Esau|요셉=Joseph|모세=Moses|아론=Aaron|기드온=Gideon|삼손=Samson|다윗=David|골리앗=Goliath|솔로몬=Solomon|엘리야=Elijah|엘리사=Elisha|바울=Paul|사울=Saul|베드로=Peter|안드레=Andrew|야고보=James|세례 요한=John the Baptist|도마=Thomas|가룟 유다=Judas Iscariot|빌라도=Pilate|니고데모=Nicodemus|삭개오=Zacchaeus|나사로=Lazarus|마르다=Martha|막달라 마리아=Mary Magdalene|스데반=Stephen|바나바=Barnabas|애굽=Egypt|바로 왕=Pharaoh|바벨론=Babylon|앗수르=Assyria|블레셋=the Philistines|가나안=Canaan|다메섹=Damascus|안디옥=Antioch|고린도=Corinth|에베소=Ephesus|빌립보=Philippi|서머나=Smyrna|갈릴리=Galilee|나사렛=Nazareth|베들레헴=Bethlehem|감람산=the Mount of Olives|골고다=Golgotha|시내산=Mount Sinai|홍해=the Red Sea|요단강=the Jordan River|광야=the wilderness
+Bible words: 여호와=the LORD|가라사대=said|가로되=said|긍휼=mercy|인자=the Son of Man, or steadfast love of God|보혜사=the Helper|언약=covenant|율법=the Law|복음=the gospel|구속=redemption|대속=atonement|속죄=atonement for sin|칭의=justification|성화=sanctification|거듭나다=be born again|회개=repentance|믿음=faith|소망=hope|순종=obedience|영광=glory|영생=eternal life|천국=the kingdom of heaven|부활=resurrection|재림=the second coming|십자가=the cross|보혈=the precious blood|어린양=the Lamb|목자=shepherd|제사장=priest|선지자=prophet|사도=apostle|제자=disciple|바리새인=Pharisee|서기관=scribe|세리=tax collector|백부장=centurion|이방인=Gentile|나그네=sojourner|번제=burnt offering|화목제물=the sacrifice that takes away sin|성막=the tabernacle|언약궤=the ark of the covenant|지성소=the Most Holy Place|회당=synagogue|할례=circumcision|유월절=Passover|오순절=Pentecost|안식일=the Sabbath|방언=tongues|은사=spiritual gift|우상=idol|시험=a test or temptation|환난=tribulation|핍박=persecution|달란트=talent|팔복=the Beatitudes|산상수훈=the Sermon on the Mount|십계명=the Ten Commandments|탕자=the prodigal son|선한 사마리아인=the good Samaritan|오병이어=the five loaves and two fish
+Church life: 주기도문=the Lord's Prayer|사도신경=the Apostles' Creed|교독문=responsive reading|묵도=silent prayer|봉헌=offering|광고 시간=announcements|주보=bulletin|찬송가=hymn|성가대=choir|찬양팀=praise team|기도 제목=prayer request|합심기도=praying together|새가족=newcomer|형제님=Brother|자매님=Sister|유아부=nursery|유치부=preschool ministry|초등부=elementary ministry|중고등부=youth group|대학부=college group|청년부=young adult group|교육부서=children and youth ministries|여선교회=women's ministry|남선교회=men's ministry|당회=session, the elders' council|제직회=church officers' meeting|공동의회=congregational meeting|임직식=ordination service|원로목사님=Pastor Emeritus|부흥회=revival meeting|사경회=Bible conference|수련회=retreat|제자훈련=discipleship training|단기선교=short-term mission trip|전도=evangelism|순장=small group leader|목원=small group member|요절=memory verse|성경 암송=Scripture memorization|송구영신예배=New Year's Eve service|신년예배=New Year's service|부활절=Easter|성탄절=Christmas|추수감사절=Thanksgiving|고난주간=Holy Week|종려주일=Palm Sunday|대림절=Advent|사순절=Lent|소천하셨다=went to be with the Lord|장례예배=funeral service|은혜롭다=be moving and full of grace|은혜 많이 받으세요=may you be blessed
+Fellowship and meals: 친교=fellowship|친교실=fellowship hall|친교 시간=fellowship time|애찬=fellowship meal|식사 당번=meal duty|설거지 당번=dish duty|뒷정리=cleanup|포트락=potluck|반찬=side dishes|국밥=soup with rice|잔치국수=noodle soup for celebrations|떡=rice cakes|떡국=rice cake soup|송편=songpyeon, half-moon rice cakes|잡채=japchae, glass noodles|부침개=Korean savory pancake|나물=seasoned vegetables|식혜=sweet rice drink|믹스커피=instant coffee mix|간식=snacks|회비=participation fee|단체 사진=group photo
+Recreation: 레크레이션=recreation time|레크=games|아이스브레이킹=icebreaker|사회자=host|진행자=host|조=team|조장=team leader|조원=team member|조 편성=dividing into teams|팀 대항=team against team|벌칙=penalty|상품=prize|경품 추첨=prize drawing|제비뽑기=drawing lots|장기자랑=talent show|가위바위보=rock, paper, scissors|술래=it|깍두기=an extra player who joins any team, or radish kimchi|몸으로 말해요=charades|스피드 퀴즈=speed quiz|고요 속의 외침=a lip-reading game with loud headphones|초성 퀴즈=guess the word from its first consonants|넌센스 퀴즈=riddles|노래 맞히기=name that tune|이심전심=a mind-reading game|눈치 게임=the nunchi game|마피아 게임=the Mafia game|성경 퀴즈=Bible quiz|달란트 시장=talent market, where children spend the tickets they earned|보물찾기=treasure hunt|수건돌리기=drop the handkerchief|의자 뺏기=musical chairs|꼬리잡기=tail tag|줄다리기=tug-of-war|이인삼각=three-legged race|이어달리기=relay race|단체 줄넘기=group jump rope|피구=dodgeball|족구=jokgu, foot volleyball|탁구=table tennis|역전=comeback|동점=tie|꼴찌=last place|반칙=foul|한 판 더=one more round
+Yutnori and Korean traditions: 윷놀이=yutnori, a Korean board game played with four sticks|윷가락=yut sticks|윷판=the yut board|윷을 던지다=throw the sticks|백도=back-do, one step back|빽도=back-do, one step back|업고 가다=stack the pieces and move together|업었다=stacked the pieces|말을 잡다=capture a piece|지름길=shortcut|낙=out of bounds, the turn is lost|한 번 더 던지다=throw again|설날=Lunar New Year|추석=Chuseok, the Korean harvest festival|세배=the New Year's bow|세뱃돈=New Year's money|덕담=words of blessing|새해 복 많이 받으세요=Happy New Year|한복=hanbok|제기차기=jegichagi, a kicking game|투호=arrow tossing|공기놀이=gonggi, Korean jacks|딱지치기=ttakji, a tile-flipping game|팽이치기=top spinning|연날리기=kite flying|널뛰기=Korean seesaw jumping|씨름=ssireum, Korean wrestling|강강술래=ganggangsullae, a circle dance|무궁화 꽃이 피었습니다=Red Light, Green Light|숨바꼭질=hide-and-seek|얼음땡=freeze tag|구슬치기=marbles|사물놀이=samulnori, Korean percussion|돌잔치=first birthday party|돌잡이=the baby picks an object that tells its future|백일=the 100th day|환갑=60th birthday|칠순=70th birthday
+Everyday talk: 수고하셨습니다=great work, thank you|수고하세요=take care|고생 많으셨어요=you worked so hard, thank you|잘 부탁드립니다=thank you in advance, or nice to be working with you|잘 먹겠습니다=thank you for the food|잘 먹었습니다=that was delicious, thank you|식사하셨어요=have you eaten|맛있게 드세요=enjoy your meal|별일 없으시죠=is everything going well|오랜만이에요=long time no see|들어가세요=goodbye, get home safe|파이팅=you can do it|화이팅=you can do it|아이고=oh my|대박=wow|그러게요=I know, right|글쎄요=well, I'm not sure|됐어요=no thanks, or it's done|말 놓으세요=please speak casually with me|반말=casual speech|존댓말=polite speech|동갑=the same age|몇 년생=what year were you born|정=warm affection|눈치=reading the room|서운하다=feel hurt|섭섭하다=feel hurt|아쉽다=what a pity|답답하다=frustrating|속상하다=be upset|억울하다=feel wrongly treated|민망하다=be embarrassed|뿌듯하다=feel proud|든든하다=feel reassured, or be full after a meal|귀찮다=can't be bothered|시원하다=refreshing, also said of hot soup|심심하다=bored, or bland|몸살=body aches|체했다=have an upset stomach|병문안=hospital visit|한의원=Korean medicine clinic|집들이=housewarming|회식=company dinner|자취=living on one's own|유학생=international student|영주권=green card|시민권=citizenship|군대 가다=do military service|전역=finish military service|수능=the Korean college entrance exam|학원=after-school academy|과외=tutoring|소개팅=blind date|시댁=my husband's family|처가=my wife's family|며느리=daughter-in-law|사위=son-in-law|선배=someone who was ahead of me at school or work|후배=someone younger at my school or work|장 보다=go grocery shopping|서비스=free, on the house|핸드폰=cell phone|노트북=laptop|에어컨=air conditioner|원룸=studio apartment|사이다=lemon-lime soda|돈가스=pork cutlet`;
+const entries = LEXICON.split('\n').flatMap(l => l.slice(l.indexOf(': ') + 2).split('|')).map(x => x.split('='));
+const ENDING = /^(?:님?(?:은|는|이|가|을|를|의|에|에서|에게|한테|께|께서|와|과|랑|이랑|하고|도|만|까지|부터|로|으로|처럼|보다|이나|들|들이|들은|들을|들의|들께|이다|입니다|이에요|예요)?)$/;      // 사라졌어요 is not 사라
+const ownWords = () => opt.words.split('\n').map(l => l.split('=').map(x => x.trim())).filter(x => x.length > 1 && x[0] && x[1]).slice(0, 300);
+
 /* Google's 30 core voices, with Google's own one-word descriptions */
 const VOICES = {
   women:[['Sulafat','Warm','따뜻한'],['Vindemiatrix','Gentle','온화한'],['Achernar','Soft','부드러운'],['Gacrux','Mature','성숙한'],['Kore','Firm','단단한'],['Erinome','Clear','또렷한'],['Despina','Smooth','매끄러운'],['Callirrhoe','Easy-going','편안한'],['Aoede','Breezy','산뜻한'],['Autonoe','Bright','밝은'],['Zephyr','Bright','환한'],['Laomedeia','Upbeat','경쾌한'],['Leda','Youthful','젊은'],['Pulcherrima','Forward','시원시원한']],
@@ -423,7 +429,7 @@ const store = {
 };
 const opt = {
   key: store.get('key',''), lang: store.get('lang','en'),
-  mode: store.get('mode','sermon'), voice: store.get('voice','0') === '1', voiceName: store.get('voiceName',''),
+  agreed: store.get('agreed','0') === '1', voice: store.get('voice','0') === '1', voiceName: store.get('voiceName',''),
   mic: store.get('mic',''), split: store.get('split','1') === '1', only: store.get('only','1') === '1', size: +store.get('size','26') || 26, words: store.get('words', WORDS)
 };
 let T = TEXT[opt.lang] || TEXT.en;
@@ -431,22 +437,27 @@ let T = TEXT[opt.lang] || TEXT.en;
 /* ---------- Gemini Live Translate ---------- */
 const HOST = 'generativelanguage.googleapis.com';
 const MODEL = 'gemini-4-live-translate';
+let brief = false;      // true once Google has refused the long word list
 
 function guidance(){
-  const scene = opt.mode === 'group'
-    ? 'Several church members take turns sharing about their lives and praying for one another. Expect short, informal turns. Use warm, conversational American English.'
-    : 'One preacher is speaking to the congregation. Expect long sentences, Scripture readings and prayers. Use natural, reverent spoken American English.';
-  const words = opt.words.split('\n').map(s => s.trim()).filter(s => /^[^=]+=\s*\S/.test(s)).slice(0, 300).join('\n');
+  const own = ownWords().map(([k, e]) => `${k} = ${e}`).join('\n');
   return `You are interpreting live Korean speech into English at a Korean-American church, for listeners who speak only English.
-${scene}
+It may be one preacher, with long sentences, Scripture readings and prayers. It may be church members taking turns to share about their lives and pray for one another. It may just as well be ordinary conversation over a meal, games and recreation, or everyday talk that has nothing to do with church. Match what you hear: natural, reverent spoken American English for preaching and prayer, warm and casual English for everything else.
 Translate speech only. Ignore music, applause, coughs and every other sound, and say nothing for them.
 Translate only what is said. Do not add explanations, comments or verses.
+In everyday talk, translate by meaning and not word by word, the way an American friend would say it. Give greetings, jokes, slang and idioms their natural English equivalent. Do not turn everyday words into church words.
 Korean often leaves out the subject of a sentence. Work it out from the context, and do not invent a name.
-Give Bible books their English names and keep chapter and verse numbers exact. When Scripture is read aloud, use wording familiar from modern English Bibles.
+형, 오빠, 누나, 언니, 이모 and 삼촌 are often said to friends who are not family. Then use the person's name, or leave the word out.
+Korean counts in 만 (10,000) and 억 (100 million). Convert such numbers exactly.
+In yutnori, the throws 도, 개, 걸, 윷 and 모 are do, gae, geol, yut and mo, worth 1, 2, 3, 4 and 5 steps, and 말 is a playing piece, not a horse.
+There is one exception to adding nothing: keep the Korean name of a Korean food, game or custom, and the first time say in two or three words what it is.
 The speaker may mix English words or whole sentences into the Korean. Keep them in the translation, as spoken.
 Romanize Korean names and put the church title first, so 김 집사님 is Deacon Kim.
-Always translate these words this way:
-${words}`;
+Give Bible books their English names and keep chapter and verse numbers exact. When Scripture is read aloud, use wording familiar from modern English Bibles.
+${brief ? '' : `Usual meanings of words you may hear. Use one when it fits what is being said, and ignore it when the word clearly means something else there:
+${LEXICON}
+`}These words come from this church itself. Prefer them to the list above whenever the word is used in this sense:
+${own}`;
 }
 
 function setupMessage(){
@@ -792,13 +803,14 @@ const handlers = {
     if (/quota|exhausted|rate limit|429/i.test(reason)) return halt(T.errQuota);
     if (/api key|permission|unauthenticated|forbidden/i.test(reason)) return halt(T.errKey);
     if (!was && opt.voiceName && /voice/i.test(reason)){ opt.voiceName = ''; store.del('voiceName'); link = new Link(handlers); tell(T.voiceGone); return; }
+    if (!was && !brief && (code === 1007 || code === 1009 || /token|too (?:long|large)|exceed|length|size/i.test(reason))){ brief = true; link = new Link(handlers); return; }
     if (!was && (code === 1007 || (code === 1008 && reason))) return halt(T.errOther(reason || code));
     retry();
   }
 };
 
 async function retry(){
-  tries++; const mine = run;
+  tries++; const mine = run; if (tries > 1 && !everReady) brief = true;
   state(navigator.onLine === false ? 'offline' : 'retry');
   if (tries >= 3 && !everReady && navigator.onLine !== false){   // a refused key can look like a network fault
     const k = await checkKey(opt.key); if (mine !== run || !running) return;
@@ -972,7 +984,7 @@ function around(w){
 }
 /* The church word list gives an answer at once; Gemini then gives the dictionary form and the meaning in this sentence. */
 function quick(h){
-  let best = null; for (const line of opt.words.split('\n')){ const [k, e] = line.split('=').map(x => x?.trim()); if (k && e && h.startsWith(k) && (!best || k.length > best[0].length)) best = [k, e]; }
+  let best = null; for (const [k, e] of [...ownWords(), ...entries]) if (k.length > 1 && h.startsWith(k) && ENDING.test(h.slice(k.length)) && (!best || k.length > best[0].length)) best = [k, e];
   return best;
 }
 async function meaning(b, near){
@@ -981,7 +993,7 @@ async function meaning(b, near){
   const body = JSON.stringify({
     systemInstruction:{ parts:[{ text:`You help people study Korean words heard at a Korean church. The input is JSON: "word" is one Korean word as spoken, possibly with particles or endings, "sentence" is where it was heard, and "english_caption" is English shown around that time, which may or may not cover it.
 Reply with JSON only: {"base": the dictionary form of the word in Korean, without particles, "meaning": its English meaning in this sentence, 1 to 4 words, "sentence_en": a natural English translation of the sentence}.
-Use the same English word as the caption when the caption translates this word correctly. Church words to follow:\n${opt.words.split('\n').slice(0, 300).join('\n')}` }] },
+Use the same English word as the caption when the caption translates this word correctly. Usual meanings, to use where they fit:\n${[...ownWords(), ...entries].filter(([k]) => (b.ko || b.heard).includes(k)).map(([k, e]) => `${k} = ${e}`).join('\n')}` }] },
     contents:[{ role:'user', parts:[{ text:ask }] }], generationConfig:{ temperature:.1, responseMimeType:'application/json' } });
   for (const model of ['gemini-3.5-flash-lite','gemini-3.8-flash']){
     try{
@@ -1046,17 +1058,15 @@ function paint(){
   $('voice').lastElementChild.textContent = opt.voice ? T.voiceOn : T.voiceOff;
   en.log.setAttribute('aria-live', opt.voice ? 'off' : 'polite');
   $('stage').classList.toggle('split', opt.split && (on || hasCaps()));
-  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === opt.mode));
-  $('hintText').textContent = opt.mode === 'group' ? T.hintGroup : T.hintSermon;
 }
 function tell(text){ note = text; paint(); clearTimeout(noteTimer); noteTimer = setTimeout(() => { note = ''; paint(); }, 5000); }
 const bars = [...$('meter').children];
 function level(v){ const x = Math.min(1, Math.sqrt(v)*2.2); bars.forEach((b, i) => b.style.height = 4 + 13*Math.max(0, Math.min(1, x*1.5 - i*.22)) + 'px'); }
 function words(){
   T = TEXT[opt.lang] || TEXT.en; document.documentElement.lang = $('hint').lang = opt.lang;
-  document.querySelectorAll('[data-t]').forEach(e => e.textContent = T[e.dataset.t]);
+  document.querySelectorAll('[data-t]').forEach(e => { const v = T[e.dataset.t]; e.textContent = typeof v === 'function' ? v(entries.length) : v; });
   document.querySelectorAll('[data-a]').forEach(e => e.setAttribute('aria-label', T[e.dataset.a]));
-  $('modes').setAttribute('aria-label', T.modesLabel); ko.log.dataset.empty = T.emptyKo; en.log.dataset.empty = T.emptyEn;
+  ko.log.dataset.empty = T.emptyKo; en.log.dataset.empty = T.emptyEn;
   $('voiceName').replaceChildren(new Option(T.voiceMatch, ''), ...['women','men'].map(g => { const o = document.createElement('optgroup'); o.label = T[g]; o.append(...VOICES[g].map(([n, e, k]) => new Option(`${n}, ${opt.lang === 'ko' ? k : e.toLowerCase()}`, n))); return o; }));
   $('voiceName').value = opt.voiceName;
   listMics(); paint(); drawBank();
@@ -1087,20 +1097,14 @@ function runSample(){
 function stopSample(){ if (!sampling) return; sampling = false; clearTimeout(sampleTimer); clearCaps(); state('idle'); }
 
 /* ---------- Buttons ---------- */
-let agreed = false;
 $('go').onclick = () => {
   if (sampling){ stopSample(); if (!opt.key) show('setup'); return; }
   if (running) return stop();
-  if (opt.mode === 'group' && !agreed) return $('consent').showModal();
+  if (!opt.agreed) return $('consent').showModal();
   start();
 };
-$('agree').onclick = () => { agreed = true; $('consent').close(); start(); };
+$('agree').onclick = () => { opt.agreed = true; store.set('agreed','1'); $('consent').close(); start(); };
 $('notNow').onclick = () => $('consent').close();
-document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => {
-  if (b.dataset.mode === opt.mode) return;
-  if (running && b.dataset.mode === 'group' && !agreed) stop();     // the group is asked before its first start
-  opt.mode = b.dataset.mode; store.set('mode', opt.mode); paint(); swap();
-});
 $('voice').onclick = () => {
   opt.voice = !opt.voice; store.set('voice', opt.voice ? '1' : '0');
   if (opt.voice) tell(T.earphones); else { player.stop(); $('behind').hidden = true; note = ''; paint(); }
