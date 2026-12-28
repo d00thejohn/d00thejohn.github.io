@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- The page may talk to Google's Gemini API and to nothing else, so the key and the audio cannot go anywhere else. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data:; connect-src https://generativelanguage.googleapis.com wss://generativelanguage.googleapis.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Live English captions and voice for Korean sermons and small groups.">
+<title>KM Church Translator</title>
+<style>
+:root{color-scheme:dark;--ink:#f4f1ea;--dim:#a39e94;--line:#2b2a27;--panel:#141412;--celadon:#a9cdbd;--celadon-deep:#1d3a30;--warn:#f0b7a4;--size:26px}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:#000;color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-text-size-adjust:100%;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:10px;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--celadon);outline-offset:2px}
+a{color:var(--celadon)}
+svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+h1,h2,p{margin:0}
+:lang(ko){word-break:keep-all}
+.solid{background:var(--celadon);color:#07130e;font-weight:650;padding:10px 20px}
+.solid:disabled{opacity:.55;cursor:default}
+.quiet{border:1px solid #4a4843;padding:10px 16px}
+.field{width:100%;min-height:48px;padding:10px 12px;border:1px solid #57544d;border-radius:10px;background:#000;font-size:17px}
+.small{font-size:15px;color:var(--dim)}
+
+/* First-run screen */
+#setup{height:100dvh;overflow-y:auto;padding:max(28px,env(safe-area-inset-top)) 22px max(28px,env(safe-area-inset-bottom))}
+#setup>div{max-width:520px;margin:0 auto;display:grid;gap:18px}
+#setup h1{font-size:34px;line-height:1.12;font-weight:680;letter-spacing:-.01em;text-wrap:balance}
+#setup ol{margin:0;padding-left:1.3em;display:grid;gap:6px}
+#setup label{display:grid;gap:6px;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.msg{color:var(--warn)}
+.msg:empty{display:none}
+
+/* Working screen */
+#app{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#top{display:flex;align-items:center;gap:2px;padding:8px 8px 8px 14px}
+#modes{display:flex;margin-right:auto;border:1px solid var(--line);border-radius:12px;padding:2px}
+#modes button{min-height:42px;padding:0 13px;font-size:15px;color:var(--dim);white-space:nowrap}
+#modes [aria-pressed=true]{background:var(--celadon-deep);color:var(--ink);font-weight:620}
+.icon{width:44px;display:grid;place-items:center;flex:none}
+.icon b{font-weight:600;font-size:16px}
+.icon b.big{font-size:23px}
+#stage{position:relative;min-height:0}
+#log{height:100%;overflow-y:auto;overscroll-behavior:contain;padding:12px 18px 22px;display:flex;flex-direction:column}
+#log::before{content:"";flex:1 0 auto}
+.cap{max-width:34em;width:100%;margin:0 auto 1.05em;color:#b5b0a6;font-size:var(--size);line-height:1.42;font-weight:480;overflow-wrap:break-word}
+.cap.now{color:var(--ink)}
+.cap small{display:block;margin-top:.35em;font-size:max(15px,.58em);line-height:1.5;color:#8f8a80;font-weight:400}
+#log:not(.ko) .cap small{display:none}
+#hint{max-width:30em;margin:0 auto 1em;width:100%;display:grid;gap:10px}
+#hint h2{font-size:28px;line-height:1.2;font-weight:640;text-wrap:balance}
+#latest,#behind{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;background:var(--celadon-deep);padding:8px 18px;border-radius:22px;white-space:nowrap;font-size:15px}
+#behind{bottom:auto;top:8px}
+#status{display:flex;align-items:center;gap:10px;min-height:40px;padding:6px 18px;border-top:1px solid var(--line);font-size:15px;color:var(--dim)}
+#status.alert{color:var(--warn)}
+#meter{display:flex;align-items:center;gap:3px;height:20px;flex:none}
+#meter i{width:3px;height:4px;border-radius:2px;background:#5b5850;transition:height .1s linear}
+.live #meter i{background:var(--celadon)}
+#state{flex:none}
+#status.alert #state{flex:1}
+#hear{flex:1;overflow:hidden;white-space:nowrap;display:flex;justify-content:flex-end}
+#bar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr) minmax(0,1fr);gap:10px;padding:6px 14px 14px}
+#bar button{min-height:64px;border-radius:14px;font-size:14px;line-height:1.2}
+#bar .side{border:1px solid var(--line);display:grid;place-items:center;align-content:center;gap:4px;color:var(--dim)}
+#bar .side[aria-pressed=true]{background:var(--celadon-deep);color:var(--ink);border-color:transparent}
+#go{font-size:19px!important;font-weight:680;background:var(--celadon);color:#07130e}
+.live #go{background:#000;color:var(--ink);border:2px solid var(--celadon)}
+#black{position:fixed;inset:0;z-index:20;background:#000;display:grid;place-items:end center;padding:0 20px 40px;color:#55524b;font-size:15px;border-radius:0;width:100%}
+#black span{transition:opacity 1.5s}
+#black.rest span{opacity:0}
+
+dialog{width:min(560px,100%);max-width:100%;max-height:100dvh;margin:auto auto 0;padding:0;border:0;border-top:1px solid var(--line);border-radius:20px 20px 0 0;background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+dialog>form,dialog>div{padding:20px 20px max(20px,env(safe-area-inset-bottom));display:grid;gap:18px}
+dialog h2{font-size:22px;font-weight:650}
+dialog label{display:grid;gap:6px;font-weight:600}
+dialog label .small{font-weight:400}
+dialog .check{display:flex;gap:12px;align-items:center;min-height:44px}
+.check input{width:22px;height:22px;accent-color:var(--celadon);flex:none}
+#words{height:210px;resize:vertical;line-height:1.55;font-size:16px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+@media(min-width:760px){dialog{margin:auto;border-radius:20px;border:1px solid var(--line)}#bar{max-width:640px;width:100%;margin:0 auto}}
+@media(max-height:430px){#bar button{min-height:48px}#bar .side{display:flex;justify-content:center;gap:8px}#hint h2{font-size:22px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<main id="setup" hidden>
+  <div>
+    <h1 data-t="setupTitle"></h1>
+    <p data-t="setupLead"></p>
+    <ol>
+      <li><span data-t="step1"></span> <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a></li>
+      <li data-t="step2"></li>
+      <li data-t="step3"></li>
+    </ol>
+    <form id="keyForm" style="display:grid;gap:12px">
+      <label><span data-t="keyLabel"></span>
+        <input class="field" id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+      </label>
+      <p class="msg" id="keyMsg" role="alert"></p>
+      <div class="row">
+        <button class="solid" id="keySave" data-t="keySave"></button>
+        <button class="quiet" type="button" id="sample" data-t="sample"></button>
+      </div>
+    </form>
+    <p class="small" data-t="keyNote"></p>
+    <p class="small" data-t="dataNote"></p>
+    <p><button class="quiet langSwap" type="button" data-t="otherLang"></button></p>
+  </div>
+</main>
+
+<div id="app" hidden>
+  <header id="top">
+    <div id="modes" role="group">
+      <button type="button" data-mode="sermon" data-t="sermon"></button>
+      <button type="button" data-mode="group" data-t="group"></button>
+    </div>
+    <button class="icon" id="smaller" type="button" data-a="smaller"><b>A</b></button>
+    <button class="icon" id="bigger" type="button" data-a="bigger"><b class="big">A</b></button>
+    <button class="icon" id="openSet" type="button" data-a="settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
+  </header>
+
+  <div id="stage">
+    <div id="log" role="log" tabindex="0">
+      <div id="hint"><h2 data-t="hintTitle"></h2><p class="small" id="hintText"></p></div>
+    </div>
+    <button id="behind" type="button" hidden></button>
+    <button id="latest" type="button" data-t="latest" hidden></button>
+  </div>
+
+  <div id="status">
+    <span id="meter" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span id="state" role="status"></span>
+    <span id="hear" lang="ko" aria-hidden="true"></span>
+  </div>
+
+  <footer id="bar">
+    <button class="side" id="voice" type="button"><svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4.5" height="7" rx="2"/><rect x="16.5" y="13" width="4.5" height="7" rx="2"/></svg><span></span></button>
+    <button id="go" type="button"></button>
+    <button class="side" id="dark" type="button"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/></svg><span data-t="blackBtn"></span></button>
+  </footer>
+</div>
+
+<button id="black" type="button" hidden><span data-t="blackHint"></span></button>
+
+<dialog id="settings">
+  <form method="dialog">
+    <div class="head"><h2 data-t="settings"></h2><button class="solid" data-t="done"></button></div>
+    <label><span data-t="voiceLabel"></span>
+      <select class="field" id="voiceName"><option value="Kore">Kore</option><option value="Fola">Fola</option><option value="" data-t="voiceMatch"></option></select>
+      <span class="small" data-t="voiceNote"></span>
+    </label>
+    <label><span data-t="micLabel"></span>
+      <select class="field" id="mic"></select>
+      <span class="small" data-t="micNote"></span>
+    </label>
+    <label class="check"><input type="checkbox" id="showKo"><span data-t="showKo"></span></label>
+    <label><span data-t="wordsLabel"></span>
+      <span class="small" data-t="wordsNote"></span>
+      <textarea class="field" id="words" spellcheck="false"></textarea>
+    </label>
+    <div class="row">
+      <button class="quiet" type="button" id="wordsReset" data-t="wordsReset"></button>
+    </div>
+    <div class="row">
+      <button class="quiet" type="button" id="share" data-t="share"></button>
+      <button class="quiet" type="button" id="clear" data-t="clear"></button>
+      <span class="small" id="shareMsg" role="status"></span>
+    </div>
+    <div class="row">
+      <button class="quiet langSwap" type="button" data-t="otherLang"></button>
+      <button class="quiet" type="button" id="keyDrop" data-t="keyDrop"></button>
+    </div>
+    <p class="small" data-t="aiNote"></p>
+  </form>
+</dialog>
+
+<dialog id="consent">
+  <div>
+    <h2 data-t="consentTitle"></h2>
+    <p data-t="consentText"></p>
+    <div class="row"><button class="solid" type="button" id="agree" data-t="agree"></button><button class="quiet" type="button" id="notNow" data-t="notNow"></button></div>
+  </div>
+</dialog>
+
+<script>
+{
+'use strict';
+const $ = id => document.getElementById(id);
+
+/* ---------- Text ---------- */
+const TEXT = {
+en: {
+  setupTitle:'Hear the Korean service in English',
+  setupLead:'Your phone listens to Korean and shows English captions. With earphones in, it can speak the English too.',
+  step1:'Get a free Gemini API key with a Google account:', step2:'Copy the key.', step3:'Paste it here. You do this once per phone.',
+  keyLabel:'Gemini API key', keySave:'Save and continue', checking:'Checking…', sample:'See a sample',
+  keyNote:'The key is saved only in this browser and is sent only to Google.',
+  dataNote:'On Google’s free plan, Google may use the audio to improve its products, and people may review it. You must be 18 or older to use the key.',
+  keyBad:'Google did not accept this key. Copy the whole key and paste it again.', keyModel:'This key works, but it cannot use the translation model. Create a key in a new project.',
+  otherLang:'한국어로 보기', sermon:'Sermon', group:'Small group', smaller:'Smaller text', bigger:'Larger text', settings:'Settings', modesLabel:'What are you listening to?',
+  hintTitle:'Press Start when the Korean begins', hintSermon:'Sit near a loudspeaker and keep the microphone uncovered. Press Stop during songs.', hintGroup:'Lay the phone in the middle of the table, so it hears everyone.',
+  latest:'Go to latest', behind:s=>`Voice is ${s} s behind. Skip to now`,
+  start:'Start', stop:'Stop', voiceOn:'Voice on', voiceOff:'Voice off', blackBtn:'Black screen', blackHint:'Still translating. Tap twice to go back.',
+  idle:'Ready', mic:'Opening microphone…', connecting:'Connecting…', live:'Listening', retry:'Reconnecting…', offline:'No internet. Waiting to reconnect…', sampleOn:'Sample captions',
+  quietHint:'It is hard to hear. Move the phone closer to the speaker.',
+  earphones:'Voice on. Use earphones, so the phone does not hear itself.',
+  errMic:'The microphone is blocked. Allow it for this site in your browser settings, then press Start.', errNoMic:'No microphone was found.',
+  errMicBusy:'The microphone could not be opened. Close other apps that use it, then press Start.',
+  errSecure:'The microphone only works on an https:// address. Open this page from a web link.',
+  errKey:'Google did not accept the key. Enter it again in Settings.', errQuota:'The free limit for now is used up. Wait a while, then press Start.',
+  errNet:'Could not reach Google. Check the internet, then press Start.', errOther:r=>`Google closed the connection: ${r}`, errAudio:'This browser cannot process audio. Update it, or use Chrome or Safari.',
+  done:'Done', voiceLabel:'English voice', voiceMatch:'Sound like the speaker', voiceNote:'“Sound like the speaker” imitates the person’s voice. Ask them first.', micLabel:'Microphone', micAuto:'Automatic', micNote:'With wireless earbuds, choose the phone’s own microphone. The earbud microphone cannot hear a distant speaker.',
+  showKo:'Show the Korean under each caption', wordsLabel:'Church words', wordsNote:'One per line, Korean = English. Add your pastor’s and members’ names here.', wordsReset:'Restore the original words',
+  share:'Save captions', clear:'Clear captions', shared:'Saved.', copied:'Copied.', nothing:'There are no captions yet.', keyDrop:'Change or remove the key',
+  aiNote:'This is AI translation and it makes mistakes. Check anything important with someone who speaks Korean.',
+  consentTitle:'Ask the group first', consentText:'The phone sends everyone’s voice to Google. On the free plan, Google may use it to improve its products, and people may review it. Stop before anyone shares something private.',
+  agree:'Everyone agreed. Start', notNow:'Not now', fileHead:'AI translation. It may contain mistakes.'
+},
+ko: {
+  setupTitle:'한국어 예배를 영어로 듣기',
+  setupLead:'휴대폰이 한국어를 듣고 영어 자막을 보여줍니다. 이어폰을 끼면 영어 음성으로도 들을 수 있습니다.',
+  step1:'구글 계정으로 무료 Gemini API 키를 받습니다:', step2:'키를 복사합니다.', step3:'아래에 붙여넣습니다. 휴대폰마다 한 번만 하면 됩니다.',
+  keyLabel:'Gemini API 키', keySave:'저장하고 계속', checking:'확인 중…', sample:'예시 보기',
+  keyNote:'키는 이 브라우저에만 저장되고 Google에만 전송됩니다.',
+  dataNote:'Google 무료 등급에서는 음성이 제품 개선에 쓰일 수 있고 사람이 검토할 수도 있습니다. 키는 만 18세 이상만 사용할 수 있습니다.',
+  keyBad:'Google이 이 키를 받아들이지 않았습니다. 키 전체를 복사해 다시 붙여넣어 주세요.', keyModel:'키는 맞지만 통역 모델을 쓸 수 없습니다. 새 프로젝트에서 키를 만들어 주세요.',
+  otherLang:'View in English', sermon:'설교', group:'나눔', smaller:'글씨 작게', bigger:'글씨 크게', settings:'설정', modesLabel:'무엇을 듣나요?',
+  hintTitle:'한국어가 시작되면 시작을 누르세요', hintSermon:'스피커 가까이에 앉고 마이크를 가리지 마세요. 찬양 시간에는 중지를 누르세요.', hintGroup:'모두의 목소리가 들리도록 휴대폰을 테이블 가운데에 두세요.',
+  latest:'최신 자막으로', behind:s=>`음성이 ${s}초 늦습니다. 지금으로 건너뛰기`,
+  start:'시작', stop:'중지', voiceOn:'음성 켜짐', voiceOff:'음성 꺼짐', blackBtn:'화면 어둡게', blackHint:'계속 통역 중입니다. 두 번 누르면 돌아갑니다.',
+  idle:'준비됨', mic:'마이크 여는 중…', connecting:'연결 중…', live:'듣는 중', retry:'다시 연결 중…', offline:'인터넷이 끊겼습니다. 연결을 기다리는 중…', sampleOn:'예시 자막',
+  quietHint:'소리가 작습니다. 휴대폰을 말하는 사람 쪽으로 옮겨 주세요.',
+  earphones:'음성을 켰습니다. 휴대폰이 자기 소리를 듣지 않도록 이어폰을 쓰세요.',
+  errMic:'마이크가 차단되어 있습니다. 브라우저 설정에서 이 사이트의 마이크를 허용한 뒤 시작을 누르세요.', errNoMic:'마이크를 찾지 못했습니다.',
+  errMicBusy:'마이크를 열지 못했습니다. 마이크를 쓰는 다른 앱을 닫고 시작을 누르세요.',
+  errSecure:'마이크는 https:// 주소에서만 작동합니다. 웹 링크로 이 페이지를 열어 주세요.',
+  errKey:'Google이 키를 받아들이지 않았습니다. 설정에서 다시 입력해 주세요.', errQuota:'지금 쓸 수 있는 무료 한도를 다 썼습니다. 잠시 후 시작을 누르세요.',
+  errNet:'Google에 연결하지 못했습니다. 인터넷을 확인하고 시작을 누르세요.', errOther:r=>`Google이 연결을 끊었습니다: ${r}`, errAudio:'이 브라우저는 오디오를 처리할 수 없습니다. 업데이트하거나 Chrome 또는 Safari를 쓰세요.',
+  done:'완료', voiceLabel:'영어 음성', voiceMatch:'말하는 사람과 비슷하게', voiceNote:'“말하는 사람과 비슷하게”는 그 사람의 목소리를 흉내 냅니다. 먼저 동의를 구하세요.', micLabel:'마이크', micAuto:'자동', micNote:'무선 이어폰을 쓸 때는 휴대폰 자체 마이크를 고르세요. 이어폰 마이크는 멀리 있는 소리를 잘 듣지 못합니다.',
+  showKo:'자막 아래에 한국어도 표시', wordsLabel:'교회 용어', wordsNote:'한 줄에 하나씩, 한국어 = 영어. 목사님과 성도 이름도 여기에 추가하세요.', wordsReset:'처음 용어로 되돌리기',
+  share:'자막 저장', clear:'자막 지우기', shared:'저장했습니다.', copied:'복사했습니다.', nothing:'아직 자막이 없습니다.', keyDrop:'키 변경 또는 삭제',
+  aiNote:'AI 번역이라 틀릴 수 있습니다. 중요한 내용은 한국어를 아는 분께 확인하세요.',
+  consentTitle:'먼저 모두에게 동의를 구하세요', consentText:'휴대폰이 모든 사람의 목소리를 Google로 보냅니다. 무료 등급에서는 제품 개선에 쓰일 수 있고 사람이 검토할 수도 있습니다. 사적인 이야기를 나누기 전에는 중지하세요.',
+  agree:'모두 동의했습니다. 시작', notNow:'나중에', fileHead:'AI 번역이며 틀린 부분이 있을 수 있습니다.'
+}};
+
+const WORDS = `하나님 = God
+주님 = the Lord
+성령님 = the Holy Spirit
+성령충만 = filled with the Holy Spirit
+말씀 = the Word
+은혜 = grace
+은혜 받다 = be blessed
+담임목사님 = Senior Pastor
+부목사님 = Associate Pastor
+목사님 = Pastor
+전도사님 = Minister
+강도사님 = Licensed Minister
+사모님 = the pastor's wife
+장로님 = Elder
+안수집사님 = Ordained Deacon
+집사님 = Deacon
+권사님 = Senior Deaconess
+성도님 = church member
+성도 여러분 = brothers and sisters
+구역 = small group
+목장 = small group
+구역예배 = small group worship
+구역장 = small group leader
+목자 = small group leader
+나눔 = sharing
+교제 = fellowship
+간증 = testimony
+묵상 = meditation on Scripture
+큐티 = quiet time
+중보기도 = intercessory prayer
+통성기도 = praying aloud together
+새벽기도 = early morning prayer
+금요철야 = Friday night prayer
+대표기도 = congregational prayer
+주일 = Sunday
+주일예배 = Sunday worship service
+찬양 = praise
+헌금 = offering
+십일조 = tithe
+축도 = benediction
+성찬식 = Communion
+세례 = baptism
+심방 = pastoral visit
+섬기다 = serve
+사역 = ministry
+선교사 = missionary
+시험에 들다 = stumble in faith
+영접하다 = receive Christ
+구원의 확신 = assurance of salvation
+한어부 = Korean ministry (KM)
+영어부 = English ministry (EM)`;
+
+/* ---------- Saved choices ---------- */
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem('kmt.'+k); return v === null ? d : v; }catch{ return d; } },
+  set(k, v){ try{ localStorage.setItem('kmt.'+k, v); }catch{} },
+  del(k){ try{ localStorage.removeItem('kmt.'+k); }catch{} }
+};
+const opt = {
+  key: store.get('key',''), lang: store.get('lang', /^ko/i.test(navigator.language) ? 'ko' : 'en'),
+  mode: store.get('mode','sermon'), voice: store.get('voice','0') === '1', voiceName: store.get('voiceName','Kore'),
+  mic: store.get('mic',''), showKo: store.get('showKo','0') === '1', size: +store.get('size','26') || 26, words: store.get('words', WORDS)
+};
+let T = TEXT[opt.lang] || TEXT.en;
+
+/* ---------- Gemini Live Translate ---------- */
+const HOST = 'generativelanguage.googleapis.com';
+const MODEL = 'gemini-4-live-translate';
+
+function guidance(){
+  const scene = opt.mode === 'group'
+    ? 'Several church members take turns sharing about their lives and praying for one another. Expect short, informal turns. Use warm, conversational American English.'
+    : 'One preacher is speaking to the congregation. Expect long sentences, Scripture readings and prayers. Use natural, reverent spoken American English.';
+  const words = opt.words.split('\n').map(s => s.trim()).filter(s => /^[^=]+=\s*\S/.test(s)).slice(0, 300).join('\n');
+  return `You are interpreting live Korean speech into English at a Korean-American church, for listeners who speak only English.
+${scene}
+Translate only what is said. Do not add explanations, comments or verses.
+Korean often leaves out the subject of a sentence. Work it out from the context, and do not invent a name.
+Give Bible books their English names and keep chapter and verse numbers exact. When Scripture is read aloud, use wording familiar from modern English Bibles.
+Romanize Korean names and put the church title first, so 김 집사님 is Deacon Kim.
+Always translate these words this way:
+${words}`;
+}
+
+function setupMessage(){
+  const generationConfig = { responseModalities:['AUDIO'], translationConfig:{ targetLanguageCode:'en', echoTargetLanguage:false } };
+  if (opt.voiceName) generationConfig.speechConfig = { voiceConfig:{ prebuiltVoiceConfig:{ voiceName: opt.voiceName } } };
+  return { setup:{ model:'models/'+MODEL, systemInstruction:{ parts:[{ text: guidance() }] }, inputAudioTranscription:{}, outputAudioTranscription:{}, generationConfig } };
+}
+
+/* One connection. `on` gets ready, input, output, audio, away and close. */
+class Link {
+  constructor(on){
+    this.on = on; this.ready = false; this.done = false;
+    const ws = this.ws = new WebSocket(`wss://${HOST}/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(opt.key)}`);
+    ws.binaryType = 'arraybuffer';
+    this.timer = setTimeout(() => { if (!this.ready) this.fail(4000, ''); }, 12000);
+    ws.onopen = () => ws.send(JSON.stringify(setupMessage()));
+    ws.onmessage = e => this.read(e.data);
+    ws.onclose = e => this.fail(e.code, e.reason);
+  }
+  read(data){
+    if (this.done) return;
+    let m; try{ m = JSON.parse(typeof data === 'string' ? data : new TextDecoder().decode(data)); }catch{ return; }
+    if (m.setupComplete){ this.ready = true; clearTimeout(this.timer); this.on.ready(this); }
+    const c = m.serverContent;
+    if (c){
+      if (c.inputTranscription?.text) this.on.input(c.inputTranscription.text);
+      if (c.outputTranscription?.text) this.on.output(c.outputTranscription.text);
+      for (const p of c.modelTurn?.parts || []) if (p.inlineData?.data) this.on.audio(p.inlineData.data);
+    }
+    if (m.goAway) this.on.away(this);
+  }
+  send(b64){
+    if (this.ws.bufferedAmount > 400000) return this.fail(4001, '');   // about 9 s unsent: the network changed under us
+    if (this.ws.readyState === 1) this.ws.send(JSON.stringify({ realtimeInput:{ audio:{ data:b64, mimeType:'audio/pcm;rate=16000' } } }));
+  }
+  finish(wait){   // let the last sentence arrive, then close
+    if (this.ws.readyState === 1 && this.ready) this.ws.send(JSON.stringify({ realtimeInput:{ audioStreamEnd:true } }));
+    this.leaving = true;
+    setTimeout(() => this.close(), wait);
+  }
+  close(){ this.done = true; clearTimeout(this.timer); try{ this.ws.close(1000); }catch{} }
+  fail(code, reason){
+    if (this.done) return;
+    const was = this.ready; this.close();
+    if (!this.leaving) this.on.close(this, code, reason || '', was);
+  }
+}
+
+/* Asks Google whether the key can use the model. */
+async function checkKey(key){
+  try{
+    const r = await fetch(`https://${HOST}/v1beta/models/${MODEL}`, { headers:{ 'x-goog-api-key': key } });
+    return r.ok ? 'ok' : r.status === 404 ? 'model' : r.status === 429 ? 'quota' : r.status < 500 ? 'bad' : 'unknown';
+  }catch{ return 'unknown'; }
+}
+
+/* ---------- Microphone: any sample rate in, 16 kHz 16-bit mono out, 100 ms at a time ---------- */
+const CAPTURE = `
+class Capture extends AudioWorkletProcessor{
+  constructor(){
+    super();
+    this.step = sampleRate/16000;
+    const fc = Math.min(.5, .5/this.step)*.92;           // low-pass just under the new Nyquist limit
+    this.H = Math.ceil(18*Math.max(1,this.step)); this.O = 256;
+    const n = this.H*this.O; this.k = new Float32Array(n+2);
+    for(let i=0;i<=n;i++){ const x=i/this.O, w=.42+.5*Math.cos(Math.PI*x/this.H)+.08*Math.cos(2*Math.PI*x/this.H);
+      this.k[i] = (x===0 ? 2*fc : Math.sin(2*Math.PI*fc*x)/(Math.PI*x))*w; }
+    this.b = new Float32Array(16384); this.n = this.H; this.t = this.H;
+    this.out = new Int16Array(1600); this.m = 0; this.sum = 0;
+  }
+  process(inputs){
+    const ch = inputs[0]; if(!ch || !ch[0]) return true;
+    const L = ch[0].length;
+    for(let i=0;i<L;i++){ let s=0; for(const c of ch) s+=c[i]; this.b[this.n++] = s/ch.length; }
+    while(this.t+this.H < this.n){
+      let y=0; const a=Math.ceil(this.t-this.H), z=Math.floor(this.t+this.H);
+      for(let j=a;j<=z;j++){ const p=Math.abs(this.t-j)*this.O, q=p|0; y+=this.b[j]*(this.k[q]+(this.k[q+1]-this.k[q])*(p-q)); }
+      y = Math.max(-1,Math.min(1,y)); this.sum += y*y;
+      this.out[this.m++] = Math.round(y*32767); this.t += this.step;
+      if(this.m===1600){ const pcm=this.out.buffer; this.port.postMessage({pcm,level:Math.sqrt(this.sum/1600)},[pcm]); this.out=new Int16Array(1600); this.m=0; this.sum=0; }
+    }
+    const cut = Math.floor(this.t-this.H)-1;
+    if(cut>8192){ this.b.copyWithin(0,cut,this.n); this.n-=cut; this.t-=cut; }
+    return true;
+  }
+}
+registerProcessor('capture',Capture);`;
+
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+let ctx, node, stream, source, wake;
+
+async function openAudio(){
+  try{ if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; }catch{}
+  if (!ctx || ctx.state === 'closed'){
+    ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint:'playback' });
+    const url = URL.createObjectURL(new Blob([CAPTURE], { type:'text/javascript' }));
+    await ctx.audioWorklet.addModule(url); URL.revokeObjectURL(url);
+    node = new AudioWorkletNode(ctx, 'capture', { numberOfInputs:1, numberOfOutputs:1 });
+    const mute = ctx.createGain(); mute.gain.value = 0; node.connect(mute).connect(ctx.destination);
+    node.port.onmessage = e => heard(e.data);
+  }
+  await ctx.resume();
+}
+
+/* Browser voice processing is tuned for a mouth next to the phone and removes distant speech, so it stays off. */
+const micRules = id => ({ audio:{ channelCount:1, echoCancellation:false, noiseSuppression:false, autoGainControl:true, ...(id ? { deviceId:{ exact:id } } : {}) } });
+
+async function openMic(){
+  closeMic();
+  const ask = id => navigator.mediaDevices.getUserMedia(micRules(id));
+  let s;
+  try{ s = await ask(opt.mic); }
+  catch(e){ if (!opt.mic || e.name === 'NotAllowedError') throw e; opt.mic = ''; store.del('mic'); s = await ask(''); }
+  if (!opt.mic){   // on an iPhone with earbuds, go back to the phone's own microphone
+    const own = (await navigator.mediaDevices.enumerateDevices()).find(d => d.kind === 'audioinput' && /iphone|ipad/i.test(d.label));
+    const now = s.getAudioTracks()[0];
+    if (own && !/iphone|ipad/i.test(now.label)){ now.stop(); try{ s = await ask(own.deviceId); }catch{ s = await ask(''); } }
+  }
+  if (!running){ s.getTracks().forEach(t => t.stop()); return; }
+  stream = s; source = ctx.createMediaStreamSource(s); source.connect(node);
+  s.getAudioTracks()[0].onended = () => { if (running) openMic().catch(e => halt(micError(e))); };
+  listMics();
+}
+function closeMic(){
+  if (source){ source.disconnect(); source = null; }
+  if (stream){ stream.getTracks().forEach(t => { t.onended = null; t.stop(); }); stream = null; }
+}
+const micError = e => e.name === 'NotAllowedError' ? T.errMic : e.name === 'NotFoundError' ? T.errNoMic : e.name === 'NotReadableError' || e.name === 'AbortError' ? T.errMicBusy : T.errAudio;
+
+async function listMics(){
+  const box = $('mic'); let all = [];
+  try{ all = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput' && d.label && d.deviceId !== 'default'); }catch{}
+  box.replaceChildren(new Option(T.micAuto, ''), ...all.map(d => new Option(d.label, d.deviceId)));
+  box.value = all.some(d => d.deviceId === opt.mic) ? opt.mic : '';
+}
+
+/* ---------- English voice ---------- */
+const player = {
+  at:0, live:new Set(),
+  add(data){
+    if (!opt.voice || !ctx) return;
+    const raw = Uint8Array.from(atob(data), c => c.charCodeAt(0)), n = raw.length >> 1;
+    if (n < 3) return;
+    const v = new DataView(raw.buffer), buf = ctx.createBuffer(1, n, 24000), out = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) out[i] = v.getInt16(i*2, true)/32768;
+    const s = ctx.createBufferSource(); s.buffer = buf; s.connect(ctx.destination);
+    s.playbackRate.value = this.lag() > 5 ? 1.07 : 1;             // catch up gently when the voice falls behind
+    this.at = Math.max(this.at, ctx.currentTime + .15);
+    s.start(this.at); this.at += buf.duration/s.playbackRate.value;
+    this.live.add(s); s.onended = () => this.live.delete(s);
+  },
+  lag(){ return ctx ? Math.max(0, this.at - ctx.currentTime) : 0; },
+  stop(){ for (const s of this.live){ s.onended = null; try{ s.stop(); }catch{} } this.live.clear(); this.at = 0; }
+};
+
+/* ---------- Running ---------- */
+let running = false, link = null, spare = null, waiting = [], tries = 0, retryTimer = 0, run = 0, everReady = false;
+let quietSince = 0, quiet = false, note = '', noteTimer = 0;
+
+const handlers = {
+  ready(l){
+    if (!running){ l.close(); return; }
+    if (l === spare){ const old = link; link = l; spare = null; if (old) old.finish(4000); }
+    everReady = true; quietSince = Date.now(); state('live');
+    for (const c of waiting.splice(0)) l.send(c);
+    setTimeout(() => { if (l === link && l.ready && !l.done) tries = 0; }, 8000);
+  },
+  input(t){ addKorean(t); },
+  output(t){ addEnglish(t); },
+  audio(d){ player.add(d); },
+  away(l){ if (l === link) swap(); },
+  close(l, code, reason, was){
+    if (l === spare){ spare = null; return; }
+    if (l !== link || !running) return;
+    link = null;
+    if (/quota|exhausted|rate limit|429/i.test(reason)) return halt(T.errQuota);
+    if (/api key|permission|unauthenticated|forbidden/i.test(reason)) return halt(T.errKey);
+    if (!was && (code === 1007 || (code === 1008 && reason))) return halt(T.errOther(reason || code));
+    retry();
+  }
+};
+
+async function retry(){
+  tries++; const mine = run;
+  state(navigator.onLine === false ? 'offline' : 'retry');
+  if (tries >= 3 && !everReady && navigator.onLine !== false){   // a refused key can look like a network fault
+    const k = await checkKey(opt.key); if (mine !== run || !running) return;
+    if (k === 'bad' || k === 'model') return halt(T.errKey);
+    if (k === 'quota') return halt(T.errQuota);
+    if (tries >= 5) return halt(T.errNet);
+  }
+  clearTimeout(retryTimer);
+  retryTimer = setTimeout(() => { if (running && mine === run && !link) link = new Link(handlers); }, Math.min(15000, 500*2**(tries-1)));
+}
+/* Opens the next connection before leaving this one, so no speech is lost. */
+function swap(){ if (running && link?.ready && !spare) spare = new Link(handlers); }
+
+async function start(){
+  if (running) return;
+  stopSample();
+  if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) return halt(T.errSecure);
+  if (!opt.key) return show('setup');
+  running = true; run++; const mine = run; tries = 0; everReady = false; waiting = []; quiet = false;
+  $('hint').hidden = true; state('mic');
+  try{ await openAudio(); await openMic(); }
+  catch(e){ if (mine === run) halt(micError(e)); return; }
+  if (mine !== run || !running) return;
+  keepAwake(); state('connecting'); link = new Link(handlers);
+}
+
+function stop(){
+  running = false; run++; clearTimeout(retryTimer);
+  if (link){ link.finish(4000); link = null; }
+  if (spare){ spare.close(); spare = null; }
+  closeMic(); waiting = []; quiet = false; level(0); $('hear').textContent = '';
+  try{ wake?.release(); }catch{} wake = null;
+  $('black').hidden = true; $('hint').hidden = caps.length > 0; state('idle');
+  setTimeout(() => { if (!running) closeCap(); }, 4500);
+}
+function halt(text){ stop(); player.stop(); state('error', text); }
+
+function heard({ pcm, level:v }){
+  if (!running || !stream) return;
+  level(v);
+  if (v > .004){ quietSince = Date.now(); if (quiet){ quiet = false; paint(); } }
+  else if (!quiet && link?.ready && Date.now() - quietSince > 15000){ quiet = true; paint(); }
+  const data = b64(pcm);
+  if (link?.ready) link.send(data);
+  else { waiting.push(data); if (waiting.length > 100) waiting.shift(); }   // keep the last 10 s while connecting
+  const lag = player.lag(), box = $('behind');
+  if (lag > 8){ box.textContent = T.behind(Math.round(lag)); box.hidden = false; } else box.hidden = true;
+}
+
+async function keepAwake(){ try{ if (navigator.wakeLock && running && !document.hidden) wake = await navigator.wakeLock.request('screen'); }catch{} }
+
+/* ---------- Captions ---------- */
+let caps = [], open = null, lastAt = 0, korean = '', follow = true;
+
+function addEnglish(t){
+  const now = Date.now(), gap = now - lastAt; lastAt = now;
+  if (open && (gap > 6000 || (gap > 2500 && /[.!?…]["'”’)]*\s*$/.test(open.en)))) closeCap();
+  if (!open){
+    t = t.trimStart(); if (!t) return;
+    open = { at: now, en:'', ko:'' }; caps.push(open); draw(open);
+  }
+  if (/[.!?,;:]$/.test(open.en) && /^[A-Za-z"“‘]/.test(t)) t = ' ' + t;
+  open.en += t; open.el.firstChild.data = open.en;
+  if (open.en.length > 200 && /[.!?…]["'”’)]*\s*$/.test(open.en)) closeCap();
+  toEnd();
+}
+function addKorean(t){
+  korean += t; $('hear').textContent = korean.trim().slice(-60);
+}
+function closeCap(){
+  if (!open) return;
+  open.ko = korean.trim(); korean = ''; open.el.lastChild.textContent = open.ko; open = null; keep();
+}
+function draw(c){
+  document.querySelector('.cap.now')?.classList.remove('now');
+  const p = document.createElement('p'), k = document.createElement('small');
+  p.className = 'cap now'; p.append(document.createTextNode(c.en), k); k.lang = 'ko'; k.textContent = c.ko;
+  c.el = p; $('log').append(p);
+}
+function toEnd(){ const l = $('log'); if (follow) l.scrollTop = l.scrollHeight; else $('latest').hidden = false; }
+function keep(){ try{ sessionStorage.setItem('kmt.caps', JSON.stringify(caps.map(({ at, en, ko }) => ({ at, en, ko })))); }catch{} }
+function clearCaps(){ caps = []; open = null; korean = ''; document.querySelectorAll('.cap').forEach(e => e.remove()); $('latest').hidden = true; follow = true; $('hint').hidden = running; keep(); }
+
+$('log').addEventListener('scroll', () => {
+  const l = $('log'); follow = l.scrollHeight - l.scrollTop - l.clientHeight < 60;
+  if (follow) $('latest').hidden = true;
+}, { passive:true });
+$('latest').onclick = () => { follow = true; $('latest').hidden = true; toEnd(); };
+$('behind').onclick = () => { player.stop(); $('behind').hidden = true; };
+
+/* ---------- Screen ---------- */
+let mood = 'idle', moodText = '';
+function state(s, text = ''){ mood = s; moodText = text; note = ''; paint(); }
+function paint(){
+  const on = running || sampling;
+  $('app').classList.toggle('live', on);
+  $('go').textContent = on ? T.stop : T.start;
+  const bad = mood === 'error' || mood === 'offline' || (mood === 'live' && quiet);
+  $('status').classList.toggle('alert', bad);
+  $('state').textContent = note || (mood === 'error' ? moodText : mood === 'live' && quiet ? T.quietHint : T[mood] || '');
+  $('hear').hidden = bad || !!note;
+  $('voice').setAttribute('aria-pressed', opt.voice);
+  $('voice').lastElementChild.textContent = opt.voice ? T.voiceOn : T.voiceOff;
+  $('log').setAttribute('aria-live', opt.voice ? 'off' : 'polite');
+  $('log').classList.toggle('ko', opt.showKo);
+  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === opt.mode));
+  $('hintText').textContent = opt.mode === 'group' ? T.hintGroup : T.hintSermon;
+}
+function tell(text){ note = text; paint(); clearTimeout(noteTimer); noteTimer = setTimeout(() => { note = ''; paint(); }, 5000); }
+const bars = [...$('meter').children];
+function level(v){ const x = Math.min(1, Math.sqrt(v)*2.2); bars.forEach((b, i) => b.style.height = 4 + 16*Math.max(0, Math.min(1, x*1.5 - i*.22)) + 'px'); }
+function words(){
+  T = TEXT[opt.lang] || TEXT.en; document.documentElement.lang = opt.lang;
+  document.querySelectorAll('[data-t]').forEach(e => e.textContent = T[e.dataset.t]);
+  document.querySelectorAll('[data-a]').forEach(e => e.setAttribute('aria-label', T[e.dataset.a]));
+  $('modes').setAttribute('aria-label', T.modesLabel);
+  listMics(); paint();
+}
+function size(){ document.documentElement.style.setProperty('--size', opt.size + 'px'); toEnd(); }
+function show(which){ $('setup').hidden = which !== 'setup'; $('app').hidden = which !== 'app'; if (which === 'app') toEnd(); }
+
+/* ---------- Sample ---------- */
+let sampling = false, sampleTimer = 0;
+const SAMPLE = [
+  ['오늘 본문은 로마서 8장 28절 말씀입니다.', 'Today’s passage is Romans chapter 8, verse 28.'],
+  ['우리가 이해할 수 없는 일을 만날 때가 있습니다. 그럴 때에도 하나님은 일하고 계십니다.', 'There are times when we face things we cannot understand. Even then, God is at work.'],
+  ['지난주에 박 권사님께서 병원에서 전화를 주셨어요.', 'Last week Senior Deaconess Park called me from the hospital.'],
+  ['“목사님, 그래도 감사합니다.” 그 한마디에 제가 큰 은혜를 받았습니다.', '“Pastor, I am still thankful.” Those few words blessed me deeply.']
+];
+function runSample(){
+  show('app'); clearCaps(); $('hint').hidden = true; sampling = true; state('sampleOn');
+  const steps = SAMPLE.flatMap(([ko, en]) => [() => addKorean(ko), ...en.split(/(?= )/).map(w => () => addEnglish(w)), () => closeCap()]);
+  let i = 0;
+  (function next(){ if (!sampling) return; if (i >= steps.length) return; steps[i++](); sampleTimer = setTimeout(next, i < 2 ? 700 : 130); })();
+}
+function stopSample(){ if (!sampling) return; sampling = false; clearTimeout(sampleTimer); clearCaps(); $('hear').textContent = ''; state('idle'); }
+
+/* ---------- Buttons ---------- */
+let agreed = false;
+$('go').onclick = () => {
+  if (sampling){ stopSample(); if (!opt.key) show('setup'); return; }
+  if (running) return stop();
+  if (opt.mode === 'group' && !agreed) return $('consent').showModal();
+  start();
+};
+$('agree').onclick = () => { agreed = true; $('consent').close(); start(); };
+$('notNow').onclick = () => $('consent').close();
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => {
+  if (b.dataset.mode === opt.mode) return;
+  if (running && b.dataset.mode === 'group' && !agreed) stop();     // the group is asked before its first start
+  opt.mode = b.dataset.mode; store.set('mode', opt.mode); paint(); swap();
+});
+$('voice').onclick = () => {
+  opt.voice = !opt.voice; store.set('voice', opt.voice ? '1' : '0');
+  if (opt.voice) tell(T.earphones); else { player.stop(); $('behind').hidden = true; note = ''; paint(); }
+};
+$('smaller').onclick = () => { opt.size = Math.max(18, opt.size - 3); store.set('size', opt.size); size(); };
+$('bigger').onclick = () => { opt.size = Math.min(54, opt.size + 3); store.set('size', opt.size); size(); };
+
+let lastTap = 0, restTimer = 0;
+const rest = () => { $('black').classList.remove('rest'); clearTimeout(restTimer); restTimer = setTimeout(() => $('black').classList.add('rest'), 3500); };
+$('dark').onclick = () => { $('black').hidden = false; lastTap = 0; rest(); };
+$('black').onclick = () => { const n = Date.now(); if (n - lastTap < 600) $('black').hidden = true; else rest(); lastTap = n; };
+
+let before = '';
+const snap = () => [opt.voiceName, opt.words].join('\u0000');
+$('openSet').onclick = () => {
+  $('voiceName').value = opt.voiceName; $('showKo').checked = opt.showKo; $('words').value = opt.words; $('shareMsg').textContent = '';
+  before = snap(); listMics(); $('settings').showModal();
+};
+$('voiceName').onchange = e => { opt.voiceName = e.target.value; store.set('voiceName', opt.voiceName); };
+$('mic').onchange = e => { opt.mic = e.target.value; opt.mic ? store.set('mic', opt.mic) : store.del('mic'); if (running) openMic().catch(x => halt(micError(x))); };
+$('showKo').onchange = e => { opt.showKo = e.target.checked; store.set('showKo', opt.showKo ? '1' : '0'); paint(); toEnd(); };
+$('words').oninput = e => { opt.words = e.target.value; store.set('words', opt.words); };
+$('wordsReset').onclick = () => { opt.words = WORDS; store.del('words'); $('words').value = WORDS; };
+$('settings').addEventListener('close', () => { if (snap() !== before) swap(); });
+document.querySelectorAll('.langSwap').forEach(b => b.onclick = () => { opt.lang = opt.lang === 'ko' ? 'en' : 'ko'; store.set('lang', opt.lang); $('keyMsg').textContent = ''; words(); });
+$('keyDrop').onclick = () => { stop(); player.stop(); opt.key = ''; store.del('key'); $('key').value = ''; $('settings').close(); show('setup'); };
+$('clear').onclick = () => { clearCaps(); $('shareMsg').textContent = ''; };
+$('share').onclick = async () => {
+  if (!sampling) closeCap();
+  const say = s => $('shareMsg').textContent = s;
+  if (!caps.length) return say(T.nothing);
+  const time = d => new Date(d).toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' });
+  const day = new Date(caps[0].at), stamp = [day.getFullYear(), day.getMonth()+1, day.getDate()].map(n => String(n).padStart(2,'0')).join('-');
+  const text = `KM Church Translator ${stamp}\n${T.fileHead}\n\n` + caps.map(c => `[${time(c.at)}] ${c.en.trim()}${opt.showKo && c.ko ? '\n' + c.ko : ''}`).join('\n\n') + '\n';
+  try{
+    if (navigator.share && matchMedia('(pointer:coarse)').matches){ await navigator.share({ title:`KM Church Translator ${stamp}`, text }); return say(T.shared); }
+  }catch(e){ if (e.name === 'AbortError') return; }
+  try{ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type:'text/plain' })); a.download = `captions-${stamp}.txt`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); say(T.shared); }
+  catch{ try{ await navigator.clipboard.writeText(text); say(T.copied); }catch{} }
+};
+
+$('keyForm').onsubmit = async e => {
+  e.preventDefault();
+  const key = $('key').value.trim(), b = $('keySave'), m = $('keyMsg'); if (!key) return;
+  b.disabled = true; b.textContent = T.checking; m.textContent = '';
+  const r = await checkKey(key); b.disabled = false; b.textContent = T.keySave;
+  if (r === 'bad'){ m.textContent = T.keyBad; return; }
+  if (r === 'model'){ m.textContent = T.keyModel; return; }
+  opt.key = key; store.set('key', key); $('key').value = ''; show('app'); state('idle');
+};
+$('sample').onclick = runSample;
+
+document.addEventListener('visibilitychange', async () => {
+  if (document.hidden || !running) return;
+  keepAwake();
+  try{ await ctx.resume(); const t = stream?.getAudioTracks()[0]; if (running && (!t || t.readyState === 'ended' || t.muted)) await openMic(); }catch(e){ halt(micError(e)); }
+});
+addEventListener('online', () => { if (!running) return; tries = 0; clearTimeout(retryTimer); link?.close(); link = new Link(handlers); state('retry'); });
+addEventListener('offline', () => { if (running) state('offline'); });
+addEventListener('beforeunload', e => { if (running) e.preventDefault(); });
+navigator.mediaDevices?.addEventListener?.('devicechange', listMics);
+
+/* ---------- Begin ---------- */
+try{ for (const c of JSON.parse(sessionStorage.getItem('kmt.caps') || '[]')){ caps.push(c); draw(c); } }catch{}
+if (caps.length) $('hint').hidden = true;
+words(); size(); state('idle'); show(opt.key ? 'app' : 'setup');
+}
+</script>
+</body>
+</html>
