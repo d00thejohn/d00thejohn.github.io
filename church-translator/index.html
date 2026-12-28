@@ -8,7 +8,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#e6efff">
 <link rel="preload" href="gowun-batang-bold.woff2" as="font" type="font/woff2" crossorigin>
-<meta name="description" content="Live captions and voice for Korean sermons, small groups and everyday talk, in 77 languages.">
+<meta name="description" content="Live captions and voice for sermons, small groups and everyday talk. Korean to English, or between any two of 78 languages.">
 <title>KM Church Translator</title>
 <style>
 /* A window of light over white, and a page like a Korean-English parallel Bible. "evening" is the same church at night. */
@@ -84,7 +84,7 @@ h1,h2{font-family:var(--serif);font-weight:700}
 .icon b{font-family:var(--serif);font-size:15px}
 .icon b.big{font-size:22px}
 #stage{min-height:0;display:grid;grid-template-rows:minmax(0,1fr)}
-#stage.split{grid-template-rows:minmax(0,1fr) minmax(0,1fr)}   /* Korean and English get the same height */
+#stage.split{grid-template-rows:minmax(0,1fr) minmax(0,1fr)}   /* what is said and its translation get the same height */
 #stage:not(.split) #paneKo,#stage:not(.split) .rule{display:none}
 .pane{position:relative;min-height:0}
 .rule{position:absolute;z-index:1;inset:-14px 18px auto;height:28px;display:grid;place-items:center;color:var(--gold);pointer-events:none;background:linear-gradient(90deg,transparent,var(--gold) 18% calc(50% - 20px),transparent calc(50% - 20px) calc(50% + 20px),var(--gold) calc(50% + 20px) 82%,transparent) center/100% 1.5px no-repeat}
@@ -93,25 +93,27 @@ h1,h2{font-family:var(--serif);font-weight:700}
 .log::before{content:"";flex:1 0 auto}
 .cap{max-width:34em;width:100%;margin:0 auto .7em;color:var(--past);font:700 var(--size)/1.48 var(--serif);overflow-wrap:break-word}
 .cap:last-child{margin-bottom:0}
-#paneKo .cap{font-size:calc(var(--size)*.94)}   /* Hangul fills its square, so this looks the same size as the English */
+.log:lang(ko) .cap{font-size:calc(var(--size)*.94)}   /* Hangul fills its square, so this looks the same size as the English */
 .cap.now{color:var(--ink)}
 .live .blank .log::after{content:attr(data-empty);width:100%;text-align:center;font:700 18px/1.5 var(--serif);color:var(--dim)}
 /* Gowun Batang has Hangul and all Latin letters. Other scripts use the device's own book type. */
-#paneEn .other .cap{font-family:ui-serif,"Noto Serif",Georgia,serif}
-#paneEn .log:is(:lang(ur),:lang(th),:lang(lo),:lang(km),:lang(my)) .cap{line-height:1.75}
+.other .cap{font-family:ui-serif,"Noto Serif",Georgia,serif}
+.log:is(:lang(ur),:lang(th),:lang(lo),:lang(km),:lang(my)) .cap{line-height:1.75}
 /* Gowun Batang has no kana and few Chinese characters, so these use the device's own book type */
-#paneEn .log:lang(ja) .cap,#hint :lang(ja),.ew:lang(ja){font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP","Noto Serif JP",serif}
-#paneEn .log:lang(zh-Hans) .cap,#hint :lang(zh-Hans),.ew:lang(zh-Hans){font-family:"Songti SC","Noto Serif CJK SC","Noto Serif SC",SimSun,serif}
-#paneEn .log:lang(zh-Hant) .cap,#hint :lang(zh-Hant),.ew:lang(zh-Hant){font-family:"Songti TC","Noto Serif CJK TC","Noto Serif TC",PMingLiU,serif}
-#paneEn .log:lang(ja) .cap,#paneEn .log:lang(zh) .cap{font-size:calc(var(--size)*.94);line-height:1.55;line-break:strict}
-.way{display:flex!important;align-items:center;gap:10px;font-weight:600}
-.way svg{flex:none;width:20px;height:20px;color:var(--gold);stroke-width:2.2}
-.way:has(.field){flex-wrap:wrap}
-.way .field{flex:1 1 210px}
-#hint select,.way .field{max-width:100%;text-overflow:ellipsis}
-#hint .way{max-width:100%;padding:2px 4px 2px 16px;border:1px solid var(--gold);border-radius:22px;background:var(--ground);color:var(--ink)}
-#hint .way span{flex:none;font:650 16px/1.3 system-ui,sans-serif}
-#hint select{field-sizing:content;min-width:0;min-height:36px;padding:0 8px;border:0;border-radius:18px;background:var(--ground);font:650 16px/1.3 system-ui,sans-serif;color:var(--accent)}
+.log:lang(ja) .cap,#hint blockquote:lang(ja),.ew:lang(ja),.kw:lang(ja),#card span:lang(ja){font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP","Noto Serif JP",serif}
+.log:lang(zh-Hans) .cap,#hint blockquote:lang(zh-Hans),.ew:lang(zh-Hans),.kw:lang(zh-Hans),#card span:lang(zh-Hans){font-family:"Songti SC","Noto Serif CJK SC","Noto Serif SC",SimSun,serif}
+.log:lang(zh-Hant) .cap,#hint blockquote:lang(zh-Hant),.ew:lang(zh-Hant),.kw:lang(zh-Hant),#card span:lang(zh-Hant){font-family:"Songti TC","Noto Serif CJK TC","Noto Serif TC",PMingLiU,serif}
+.log:lang(ja) .cap,.log:lang(zh) .cap{font-size:calc(var(--size)*.94);line-height:1.55;line-break:strict}
+.way{display:flex;align-items:center;justify-content:center;max-width:100%;width:fit-content;padding:2px 4px;border:1px solid var(--gold);border-radius:22px;background:var(--ground)}
+/* The list itself is invisible and lies over the short name, so a long entry never cuts the name off */
+.tongue{position:relative;flex:0 1 auto;min-width:0;display:flex;align-items:center;gap:7px;min-height:38px;padding:0 12px;border-radius:18px;color:var(--ink)}
+.tongue:last-child{color:var(--accent)}
+.tongue b{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:650 16px/1.4 system-ui,sans-serif}
+.tongue::after{content:"";flex:none;width:7px;height:7px;margin-top:-4px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.tongue select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.tongue:focus-within{outline:3px solid var(--gold);outline-offset:1px}
+.swap{flex:none;display:grid;place-items:center;width:40px;min-height:38px;padding:0;border-radius:18px;color:var(--gold)}
+.swap svg{width:22px;height:22px;stroke-width:2}
 #hint{max-width:32em;margin:auto;width:100%;display:grid;gap:12px;justify-items:center;text-align:center;padding:6px 0 10px}
 #hint>svg{height:clamp(130px,30dvh,300px);stroke:none}
 #hint blockquote{margin:0;font:700 18px/1.55 var(--serif);text-wrap:balance}
@@ -178,7 +180,7 @@ dialog .check{display:flex;gap:12px;align-items:center;min-height:44px}
   <svg id="hero" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#glass" width="1200" height="400"/></svg>
   <div>
     <h1 data-t="setupTitle"></h1>
-    <label class="way"><span data-t="toLabel"></span><select class="toPick field" data-a="toLabel"></select></label>
+    <div class="way"><span class="tongue"><b></b><select class="fromPick" data-a="fromLabel"></select></span><button class="swap" type="button" data-a="swapLabel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8.5h13M14.5 5l3.5 3.5L14.5 12M19 15.5H6M9.5 12L6 15.5 9.5 19"/></svg></button><span class="tongue"><b></b><select class="toPick" data-a="toLabel"></select></span></div>
     <p data-t="setupLead"></p>
     <ol>
       <li><span data-t="step1"></span> <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a></li>
@@ -226,7 +228,7 @@ dialog .check{display:flex;gap:12px;align-items:center;min-height:44px}
         <div id="hint" dir="ltr">
           <svg viewBox="484 4 232 394" aria-hidden="true"><g clip-path="url(#arch)"><use href="#glass" width="1200" height="400"/></g><path d="M490 392V190C490 105 540 45 600 10C660 45 710 105 710 190V392Z" stroke="#d3a94c" stroke-width="5"/></svg>
           <blockquote><span id="verse"></span><cite id="verseRef"></cite></blockquote>
-          <label class="way"><span data-t="korean"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><select class="toPick" data-a="toLabel"></select></label>
+          <div class="way"><span class="tongue"><b></b><select class="fromPick" data-a="fromLabel"></select></span><button class="swap" type="button" data-a="swapLabel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8.5h13M14.5 5l3.5 3.5L14.5 12M19 15.5H6M9.5 12L6 15.5 9.5 19"/></svg></button><span class="tongue"><b></b><select class="toPick" data-a="toLabel"></select></span></div>
           <h2 data-t="hintTitle"></h2><p class="small" data-t="hint"></p>
         </div>
       </div>
@@ -247,6 +249,9 @@ dialog .check{display:flex;gap:12px;align-items:center;min-height:44px}
 <dialog id="settings">
   <form method="dialog">
     <div class="head"><h2 data-t="settings"></h2><button class="solid" data-t="done"></button></div>
+    <label><span data-t="fromLabel"></span>
+      <select class="fromPick field" data-a="fromLabel"></select>
+    </label>
     <label><span data-t="toLabel"></span>
       <select class="toPick field" data-a="toLabel"></select>
     </label>
@@ -310,7 +315,7 @@ dialog .check{display:flex;gap:12px;align-items:center;min-height:44px}
 'use strict';
 const $ = id => document.getElementById(id);
 
-/* ---------- Languages to translate into ----------
+/* ---------- Languages ----------
    Every language that Gemini Live Translate offers, as Google lists them: code, own name, English name, Korean name.
    l: Latin letters. r: written from right to left. t: written without spaces between words. */
 const TABLE = `af|Afrikaans|Afrikaans|아프리칸스어|l
@@ -404,13 +409,16 @@ const DETAIL = {
     verse:'“Les oímos hablar en nuestras lenguas las maravillas de Dios.”', ref:'Hechos 2:11, Reina-Valera 1909' },
   ja:{ limit:90, tone:' Use the polite です and ます forms.', names:'Write Korean names in katakana and put the church title after the name, so 김 집사님 is キム執事.', bible:'Japanese Protestant Bibles',
     verse:'「あの人々がわたしたちの国語で、神の大きな働きを述べるのを聞くとは、どうしたことか」', ref:'使徒行伝 2:11、口語訳' },
+  ko:{ limit:90, friend:'a Korean friend would say it', tone:' Use 존댓말: 합니다 endings for preaching and prayer, 해요 endings in conversation. Call God 하나님 and speak of him with honorifics.', names:'Put the church title after the name with 님, so Deacon Kim is 김 집사님.', bible:'the New Korean Revised Version (개역개정)',
+    verse:'“우리가 다 우리의 각 방언으로 하나님의 큰 일을 말함을 듣는도다”', ref:'사도행전 2:11, 개역한글' },
   'pt-BR':{ full:'Brazilian Portuguese', spoken:'Brazilian Portuguese' }, 'pt-PT':{ full:'European Portuguese', spoken:'European Portuguese' }
 };
-const VERSE = { en:[DETAIL.en.verse, DETAIL.en.ref], ko:['“우리가 다 우리의 각 방언으로 하나님의 큰 일을 말함을 듣는도다”', '사도행전 2:11, 개역한글'] };
-const LANGS = Object.fromEntries(TABLE.split('\n').map(row => {
+const VERSE = { en:[DETAIL.en.verse, DETAIL.en.ref], ko:[DETAIL.ko.verse, DETAIL.ko.ref] };
+const SCRIPTS = ['Han','Hangul','Cyrillic','Greek','Arabic','Hebrew','Armenian','Georgian','Devanagari','Bengali','Gurmukhi','Gujarati','Tamil','Telugu','Kannada','Malayalam','Sinhala','Thai','Lao','Khmer','Myanmar','Ethiopic','Latin'];
+const LANGS = Object.fromEntries(('ko|한국어|Korean|한국어|\n' + TABLE).split('\n').map(row => {
   const [code, self, english, korean, f] = row.split('|'), name = english.replace(/ \(.*/, '');
   return [code, { base:code, self, name, ko: korean.replace(/ \(.*/, ''), latin: f.includes('l'), rtl: f.includes('r'), tight: f.includes('t'), limit:200, full: name, spoken: name,
-    tone:' Use the polite forms that fit a church.', names:`Write Korean names the way ${name} usually writes them, together with the church title.`, bible:`the Protestant Bibles most used in ${name}`, ...DETAIL[code] }];
+    tone:' Use the polite forms that fit a church.', names:`Write Korean names the way ${name} usually writes them, together with the church title.`, bible:`the Protestant Bibles most used in ${name}`, script: SCRIPTS.find(x => new RegExp(`\\p{Script=${x}}`, 'u').test(self)), ...DETAIL[code] }];
 }));
 LANGS.en.tone = LANGS['zh-Hans'].tone = LANGS['zh-Hant'].tone = '';
 LANGS.en.pick = ['English (US)', '영어 (미국)'];
@@ -459,7 +467,10 @@ function respell(text, done){
   const cut = done ? text.length : text.search(/[\p{L}'’]*$/u), fix = t => L.spell.reduce((x, [a, b]) => x.replace(a, b), t);
   return fix(text.slice(0, cut)) + text.slice(cut);
 }
-/* The languages set on this phone or computer, in its own order. Korean is what is being spoken, so it is left out. */
+const inScript = Object.fromEntries(SCRIPTS.map(x => [x, x === 'Han' ? /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー]/u : new RegExp(`\\p{Script=${x}}`, 'u')]));
+/* Any of them can be spoken too. Speech has no spelling, so one English and one Chinese are enough there. */
+const asSpoken = l => ENGLISH[l] ? 'en' : l === 'zh-Hant' ? 'zh-Hans' : l, SPOKEN = Object.keys(LANGS).filter(l => asSpoken(l) === l), tongue = l => LANGS[l].base.split('-')[0];
+/* The languages set on this phone or computer, in its own order. They come first in the lists. */
 const mine = [...new Set((navigator.languages || [navigator.language || 'en']).map(l => {
   l = l.toLowerCase(); const p = l.split('-')[0];
   if (p === 'zh') return /hant|tw|hk|mo/.test(l) ? 'zh-Hant' : 'zh-Hans';
@@ -469,11 +480,11 @@ const mine = [...new Set((navigator.languages || [navigator.language || 'en']).m
 }).filter(l => LANGS[l]))];
 
 /* ---------- Text ----------
-   {L} becomes the name of the language that is chosen */
+   {S} becomes the name of the spoken language, {L} the one it is translated into */
 const TEXT = {
 en: {
-  setupTitle:'Hear the Korean service in {L}',
-  setupLead:'Your phone listens to Korean and shows {L} captions. With earphones in, it can speak the {L} too.',
+  setupTitle:'Hear the {S} service in {L}',
+  setupLead:'Your phone listens to {S} and shows {L} captions. With earphones in, it can speak the {L} too.',
   step1:'Get a free Gemini API key with a Google account:', step2:'Copy the key.', step3:'Paste it here. You do this once per phone.',
   keyLabel:'Gemini API key', keySave:'Save and continue', checking:'Checking…', sample:'See a sample',
   keyNote:'The key is saved only in this browser and is sent only to Google.',
@@ -481,7 +492,7 @@ en: {
   keyEmpty:'Paste your Gemini API key first.', keyBad:'Google did not accept this key. Copy the whole key and paste it again.', keyModel:'This key works, but it cannot use the translation model. Create a key in a new project.',
   otherLang:'한국어로 보기', smaller:'Smaller text', bigger:'Larger text', settings:'Settings',
   lookLabel:'Screen', lookBright:'Bright', lookEvening:'Evening, for a dark room',
-  hintTitle:'Press Start when the Korean begins', hint:'Sit near a loudspeaker, or lay the phone in the middle of the table. In a small group, ask everyone first. Press Stop during songs.',
+  hintTitle:'Press Start when the {S} begins', hint:'Sit near a loudspeaker, or lay the phone in the middle of the table. In a small group, ask everyone first. Press Stop during songs.',
   latest:'Go to latest', behind:s=>`Voice is ${s} s behind. Skip to now`,
   start:'Start', stop:'Stop', voiceOn:'Voice on', voiceOff:'Voice off', blackBtn:'Black screen', blackHint:'Still translating. Tap twice to go back.',
   idle:'Ready', mic:'Opening microphone…', connecting:'Connecting…', live:'Listening', retry:'Reconnecting…', offline:'No internet. Waiting to reconnect…', sampleOn:'Sample captions',
@@ -493,16 +504,16 @@ en: {
   errKey:'Google did not accept the key. Enter it again in Settings.', errQuota:'The free limit for now is used up. Wait a while, then press Start.',
   errNet:'Could not reach Google. Check the internet, then press Start.', errOther:r=>`Google closed the connection: ${r}`, errAudio:'This browser cannot process audio. Update it, or use Chrome or Safari.',
   done:'Done', voiceLabel:'{L} voice', voiceMatch:'Same voice as the speaker', voiceNote:'“Same voice as the speaker” imitates the person who is talking. Ask them first.', women:'Women’s voices', men:'Men’s voices', voiceGone:'Google does not offer that voice now. Using the speaker’s own voice.', micLabel:'Microphone', micAuto:'Automatic', micNote:'With wireless earbuds, choose the phone’s own microphone. The earbud microphone cannot hear a distant speaker.',
-  only:'Ignore sounds that are not speech', ignoring:'Waiting for speech', showKo:'Show Korean and {L} together', korean:'Korean', english:'{L}', toLabel:'Translate into', fromDevice:'Set on this device', often:'Main languages', kinds:'English by region', allLangs:'All languages', accentAuto:'{L} accent (automatic)', accentNote:'For an accent, one of Google’s voices speaks. “Same voice as the speaker” sounds like the person talking, so the accent may not change.', noAccent:'Google has no {L} voice to offer now, so you will hear the speaker’s own voice. The wording and spelling still follow {L}.', sampleEn:'Sample captions, shown in English', emptyKo:'Korean appears here', emptyEn:'{L} appears here', koHead:'Korean as heard', enHead:'{L}', wordsLabel:'Church words', wordsNote:n=>`One per line, Korean = {L}. Add your pastor’s and members’ names here. ${n} words for the Bible, games, Korean traditions and everyday talk are already built in.`, wordsReset:'Restore the original words',
+  only:'Ignore sounds that are not speech', ignoring:'Waiting for speech', showKo:'Show {S} and {L} together', korean:'{S}', fromLabel:'Spoken language', swapLabel:'Switch the two languages', english:'{L}', toLabel:'Translate into', fromDevice:'Set on this device', often:'Main languages', kinds:'English by region', allLangs:'All languages', accentAuto:'{L} accent (automatic)', accentNote:'For an accent, one of Google’s voices speaks. “Same voice as the speaker” sounds like the person talking, so the accent may not change.', noAccent:'Google has no {L} voice to offer now, so you will hear the speaker’s own voice. The wording and spelling still follow {L}.', sampleEn:'Sample captions, shown in English', samplePair:(a,b)=>`Sample captions, ${a} to ${b}`, emptyKo:'{S} appears here', emptyEn:'{L} appears here', koHead:'{S} as heard', enHead:'{L}', wordsLabel:'Church words', wordsNote:n=>`One per line, {S} = {L}. Add your pastor’s and members’ names here.${n ? ` ${n} words for the Bible, games, Korean traditions and everyday talk are already built in.` : ''}`, wordsReset:'Restore the original words',
   share:'Save captions', clear:'Clear captions', shared:'Saved.', copied:'Copied.', nothing:'There are no captions yet.', keyDrop:'Change or remove the key',
-  myWords:'My words', remove:'Remove', undo:'Undo', bankHow:'Tap a Korean word in the captions to save it here with its {L} meaning.', learning:n=>`To learn ${n}`, learned:n=>`Learned ${n}`, cover:'Hide the meanings', reveal:'Show', know:'I know it', again:'Learn again', finding:'Finding the meaning…', noMeaning:'No meaning yet', needKey:'The meaning needs your API key', noWords:'No words here yet.', noLearned:'Words you mark “I know it” move here.', bankSave:'Save list as a file', deleted:w=>`Removed ${w}.`, bankNote:'The list stays in this browser on this device. Save it as a file now and then to keep it.',
-  aiNote:'This is AI translation and it makes mistakes. Check anything important with someone who speaks Korean.',
+  myWords:'My words', remove:'Remove', undo:'Undo', bankHow:'Tap a word in the {S} captions to save it here with its {L} meaning.', learning:n=>`To learn ${n}`, learned:n=>`Learned ${n}`, cover:'Hide the meanings', reveal:'Show', know:'I know it', again:'Learn again', finding:'Finding the meaning…', noMeaning:'No meaning yet', needKey:'The meaning needs your API key', noWords:'No words here yet.', noLearned:'Words you mark “I know it” move here.', bankSave:'Save list as a file', deleted:w=>`Removed ${w}.`, bankNote:'The list stays in this browser on this device. Save it as a file now and then to keep it.',
+  aiNote:'This is AI translation and it makes mistakes. Check anything important with someone who speaks {S}.',
   consentTitle:'Before you start', consentText:'The phone sends what it hears to Google. On the free plan, Google may use it to improve its products, and people may review it. In a small group, ask everyone first, and press Stop before anyone shares something private.',
   agree:'I understand. Start', notNow:'Not now', fileHead:'AI translation. It may contain mistakes.'
 },
 ko: {
-  setupTitle:'한국어 예배를 {L}로 듣기',
-  setupLead:'휴대폰이 한국어를 듣고 {L} 자막을 보여줍니다. 이어폰을 끼면 {L} 음성으로도 들을 수 있습니다.',
+  setupTitle:'{S} 예배를 {L}로 듣기',
+  setupLead:'휴대폰이 {S}를 듣고 {L} 자막을 보여줍니다. 이어폰을 끼면 {L} 음성으로도 들을 수 있습니다.',
   step1:'구글 계정으로 무료 Gemini API 키를 받습니다:', step2:'키를 복사합니다.', step3:'아래에 붙여넣습니다. 휴대폰마다 한 번만 하면 됩니다.',
   keyLabel:'Gemini API 키', keySave:'저장하고 계속', checking:'확인 중…', sample:'예시 보기',
   keyNote:'키는 이 브라우저에만 저장되고 Google에만 전송됩니다.',
@@ -510,7 +521,7 @@ ko: {
   keyEmpty:'먼저 Gemini API 키를 붙여넣어 주세요.', keyBad:'Google이 이 키를 받아들이지 않았습니다. 키 전체를 복사해 다시 붙여넣어 주세요.', keyModel:'키는 맞지만 통역 모델을 쓸 수 없습니다. 새 프로젝트에서 키를 만들어 주세요.',
   otherLang:'View in English', smaller:'글씨 작게', bigger:'글씨 크게', settings:'설정',
   lookLabel:'화면', lookBright:'밝게', lookEvening:'저녁, 어두운 예배당용',
-  hintTitle:'한국어가 시작되면 시작을 누르세요', hint:'스피커 가까이에 앉거나, 휴대폰을 테이블 가운데에 두세요. 소그룹에서는 먼저 모두의 동의를 구하세요. 찬양 시간에는 중지를 누르세요.',
+  hintTitle:'{S}가 시작되면 시작을 누르세요', hint:'스피커 가까이에 앉거나, 휴대폰을 테이블 가운데에 두세요. 소그룹에서는 먼저 모두의 동의를 구하세요. 찬양 시간에는 중지를 누르세요.',
   latest:'최신 자막으로', behind:s=>`음성이 ${s}초 늦습니다. 지금으로 건너뛰기`,
   start:'시작', stop:'중지', voiceOn:'음성 켜짐', voiceOff:'음성 꺼짐', blackBtn:'화면 어둡게', blackHint:'계속 통역 중입니다. 두 번 누르면 돌아갑니다.',
   idle:'준비됨', mic:'마이크 여는 중…', connecting:'연결 중…', live:'듣는 중', retry:'다시 연결 중…', offline:'인터넷이 끊겼습니다. 연결을 기다리는 중…', sampleOn:'예시 자막',
@@ -522,10 +533,10 @@ ko: {
   errKey:'Google이 키를 받아들이지 않았습니다. 설정에서 다시 입력해 주세요.', errQuota:'지금 쓸 수 있는 무료 한도를 다 썼습니다. 잠시 후 시작을 누르세요.',
   errNet:'Google에 연결하지 못했습니다. 인터넷을 확인하고 시작을 누르세요.', errOther:r=>`Google이 연결을 끊었습니다: ${r}`, errAudio:'이 브라우저는 오디오를 처리할 수 없습니다. 업데이트하거나 Chrome 또는 Safari를 쓰세요.',
   done:'완료', voiceLabel:'{L} 음성', voiceMatch:'말하는 사람과 같은 목소리', voiceNote:'“말하는 사람과 같은 목소리”는 지금 말하는 사람의 목소리를 흉내 냅니다. 먼저 동의를 구하세요.', women:'여성 목소리', men:'남성 목소리', voiceGone:'지금은 그 목소리를 쓸 수 없어 말하는 사람의 목소리로 바꿨습니다.', micLabel:'마이크', micAuto:'자동', micNote:'무선 이어폰을 쓸 때는 휴대폰 자체 마이크를 고르세요. 이어폰 마이크는 멀리 있는 소리를 잘 듣지 못합니다.',
-  only:'말소리가 아닌 소리 무시하기', ignoring:'말소리를 기다리는 중', showKo:'한국어와 {L} 함께 보기', korean:'한국어', english:'{L}', toLabel:'번역 언어', fromDevice:'이 기기에 설정된 언어', often:'주요 언어', kinds:'지역별 영어', allLangs:'모든 언어', accentAuto:'{L} 억양 (자동)', accentNote:'지역 억양은 구글이 제공하는 목소리로 나옵니다. “말하는 사람과 같은 목소리”를 고르면 억양은 바뀌지 않을 수 있습니다.', noAccent:'지금은 구글에 {L} 목소리가 없어서 말하는 사람의 목소리로 나옵니다. 표현과 철자는 그대로 {L}로 나옵니다.', sampleEn:'예시 자막 (영어로 표시)', emptyKo:'여기에 한국어가 나옵니다', emptyEn:'여기에 {L}가 나옵니다', koHead:'들은 한국어', enHead:'{L}', wordsLabel:'교회 용어', wordsNote:n=>`한 줄에 하나씩, 한국어 = {L}. 목사님과 성도 이름을 여기에 추가하세요. 성경, 레크레이션, 전통 놀이, 일상 단어 ${n}개는 이미 들어 있습니다.`, wordsReset:'처음 용어로 되돌리기',
+  only:'말소리가 아닌 소리 무시하기', ignoring:'말소리를 기다리는 중', showKo:'{S}와 {L} 함께 보기', korean:'{S}', fromLabel:'말하는 언어', swapLabel:'두 언어 서로 바꾸기', english:'{L}', toLabel:'번역 언어', fromDevice:'이 기기에 설정된 언어', often:'주요 언어', kinds:'지역별 영어', allLangs:'모든 언어', accentAuto:'{L} 억양 (자동)', accentNote:'지역 억양은 구글이 제공하는 목소리로 나옵니다. “말하는 사람과 같은 목소리”를 고르면 억양은 바뀌지 않을 수 있습니다.', noAccent:'지금은 구글에 {L} 목소리가 없어서 말하는 사람의 목소리로 나옵니다. 표현과 철자는 그대로 {L}로 나옵니다.', sampleEn:'예시 자막 (영어로 표시)', samplePair:(a,b)=>`예시 자막 (${a} → ${b})`, emptyKo:'여기에 {S}가 나옵니다', emptyEn:'여기에 {L}가 나옵니다', koHead:'들은 {S}', enHead:'{L}', wordsLabel:'교회 용어', wordsNote:n=>`한 줄에 하나씩, {S} = {L}. 목사님과 성도 이름을 여기에 추가하세요.${n ? ` 성경, 레크레이션, 전통 놀이, 일상 단어 ${n}개는 이미 들어 있습니다.` : ''}`, wordsReset:'처음 용어로 되돌리기',
   share:'자막 저장', clear:'자막 지우기', shared:'저장했습니다.', copied:'복사했습니다.', nothing:'아직 자막이 없습니다.', keyDrop:'키 변경 또는 삭제',
-  myWords:'단어장', remove:'삭제', undo:'되돌리기', bankHow:'자막에서 한국어 단어를 누르면 {L} 뜻과 함께 여기에 저장됩니다.', learning:n=>`공부할 단어 ${n}`, learned:n=>`외운 단어 ${n}`, cover:'뜻 가리기', reveal:'보기', know:'외웠어요', again:'다시 공부', finding:'뜻을 찾는 중…', noMeaning:'아직 뜻이 없습니다', needKey:'뜻을 찾으려면 API 키가 필요합니다', noWords:'아직 단어가 없습니다.', noLearned:'“외웠어요”를 누른 단어가 여기로 옵니다.', bankSave:'파일로 저장', deleted:w=>`${w} 삭제했습니다.`, bankNote:'단어장은 이 기기의 이 브라우저에만 저장됩니다. 가끔 파일로 저장해 두세요.',
-  aiNote:'AI 번역이라 틀릴 수 있습니다. 중요한 내용은 한국어를 아는 분께 확인하세요.',
+  myWords:'단어장', remove:'삭제', undo:'되돌리기', bankHow:'{S} 자막에서 단어를 누르면 {L} 뜻과 함께 여기에 저장됩니다.', learning:n=>`공부할 단어 ${n}`, learned:n=>`외운 단어 ${n}`, cover:'뜻 가리기', reveal:'보기', know:'외웠어요', again:'다시 공부', finding:'뜻을 찾는 중…', noMeaning:'아직 뜻이 없습니다', needKey:'뜻을 찾으려면 API 키가 필요합니다', noWords:'아직 단어가 없습니다.', noLearned:'“외웠어요”를 누른 단어가 여기로 옵니다.', bankSave:'파일로 저장', deleted:w=>`${w} 삭제했습니다.`, bankNote:'단어장은 이 기기의 이 브라우저에만 저장됩니다. 가끔 파일로 저장해 두세요.',
+  aiNote:'AI 번역이라 틀릴 수 있습니다. 중요한 내용은 {S}를 아는 분께 확인하세요.',
   consentTitle:'시작하기 전에', consentText:'휴대폰이 들은 소리를 Google로 보냅니다. 무료 등급에서는 제품 개선에 쓰일 수 있고 사람이 검토할 수도 있습니다. 소그룹에서는 먼저 모두의 동의를 구하고, 사적인 이야기를 나누기 전에는 중지를 누르세요.',
   agree:'확인했습니다. 시작', notNow:'나중에', fileHead:'AI 번역이며 틀린 부분이 있을 수 있습니다.'
 }};
@@ -868,14 +879,16 @@ const store = {
 const opt = {
   key: store.get('key',''), lang: store.get('lang','en'),
   agreed: store.get('agreed','0') === '1', voice: store.get('voice','0') === '1', voiceName: store.get('voiceName',''),
-  mic: store.get('mic',''), split: store.get('split','1') === '1', only: store.get('only','1') === '1', size: +store.get('size','26') || 26, to: store.get('to','')
+  mic: store.get('mic',''), split: store.get('split','1') === '1', only: store.get('only','1') === '1', size: +store.get('size','26') || 26, from: store.get('from','ko'), to: store.get('to','en')
 };
-if (!LANGS[opt.to]) opt.to = mine[0] || 'en';
-const wordsKey = () => L.base === 'en' ? 'words' : 'words.' + opt.to, voiceKey = () => L.from ? 'voiceName.' + opt.to : 'voiceName';
-let L, T;
+if (!SPOKEN.includes(opt.from)) opt.from = 'ko';
+if (!LANGS[opt.to]) opt.to = 'en';
+if (tongue(opt.from) === tongue(opt.to)){ opt.from = 'ko'; opt.to = 'en'; }
+const wordsKey = () => opt.from !== 'ko' ? `words.${opt.from}.${L.base}` : L.base === 'en' ? 'words' : 'words.' + opt.to, firstWords = () => opt.from === 'ko' && WORDS[L.base] || '', voiceKey = () => L.from ? 'voiceName.' + opt.to : 'voiceName';
+let S, L, T;      // the spoken language, the language of the translation, and the texts
 function useLanguage(){
-  L = LANGS[opt.to]; opt.words = store.get(wordsKey(), WORDS[L.base] || ''); opt.voiceName = store.get(voiceKey(), L.from ? 'auto' : '');
-  const name = opt.lang === 'ko' ? L.ko : L.name, put = v => String(v).replaceAll('{L}', name);
+  S = LANGS[opt.from]; L = LANGS[opt.to]; opt.words = store.get(wordsKey(), firstWords()); opt.voiceName = store.get(voiceKey(), L.from ? 'auto' : '');
+  const name = x => opt.lang === 'ko' ? x.ko : x.name, put = v => String(v).replaceAll('{S}', name(S)).replaceAll('{L}', name(L));
   T = Object.fromEntries(Object.entries(TEXT[opt.lang] || TEXT.en).map(([k, v]) => [k, typeof v === 'function' ? (...a) => put(v(...a)) : put(v)]));
 }
 useLanguage();
@@ -885,26 +898,31 @@ const HOST = 'generativelanguage.googleapis.com';
 const MODEL = 'gemini-4-live-translate';
 let brief = false;      // true once Google has refused the long word list
 
+/* From English into Korean the church list is read backwards. The first Korean word for each English one is the usual one. */
+const backwards = () => [...new Map(WORDS.en.split('\n').map(l => l.split(' = ')).reverse().map(([k, e]) => [e, k]))].reverse();
 function guidance(){
   const own = ownWords().map(([k, e]) => `${k} = ${e}`).join('\n');
-  return `You are interpreting live Korean speech into ${L.full} at a Korean church${L.from && L.from !== 'en-US' ? '' : ' in America'}, for listeners who speak only ${L.name}.
+  const korean = opt.from === 'ko', church = korean ? `a Korean church${L.from && L.from !== 'en-US' ? '' : ' in America'}` : L.base === 'ko' ? 'a Korean church' : 'a church';
+  return `You are interpreting live ${S.name} speech into ${L.full} at ${church}, for listeners who speak only ${L.name}.
 It may be one preacher, with long sentences, Scripture readings and prayers. It may be church members taking turns to share about their lives and pray for one another. It may just as well be ordinary conversation over a meal, games and recreation, or everyday talk that has nothing to do with church. Match what you hear: natural, reverent spoken ${L.spoken} for preaching and prayer, warm and casual ${L.name} for everything else.${L.tone}
 Translate speech only. Ignore music, applause, coughs and every other sound, and say nothing for them.
 Translate only what is said. Do not add explanations, comments or verses.
 In everyday talk, translate by meaning and not word by word, the way ${L.friend || 'a native speaker would say it to a friend'}. Give greetings, jokes, slang and idioms their natural ${L.name} equivalent. Do not turn everyday words into church words.
-${L.local ? L.local + '\n' : ''}Korean often leaves out the subject of a sentence. Work it out from the context, and do not invent a name.
+${L.local ? L.local + '\n' : ''}${korean ? `Korean often leaves out the subject of a sentence. Work it out from the context, and do not invent a name.
 형, 오빠, 누나, 언니, 이모 and 삼촌 are often said to friends who are not family. Then use the person's name, or leave the word out.
 Korean counts in 만 (10,000) and 억 (100 million). Convert such numbers exactly.
 In yutnori, the throws 도, 개, 걸, 윷 and 모 are do, gae, geol, yut and mo, worth 1, 2, 3, 4 and 5 steps, and 말 is a playing piece, not a horse.
 There is one exception to adding nothing: keep the Korean name of a Korean food, game or custom, and the first time say in two or three words what it is.
-${L.base === 'en' ? 'The speaker may mix English words or whole sentences into the Korean. Keep them in the translation, as spoken.' : 'The speaker may mix English words or whole sentences into the Korean. Translate those too.'}
-${L.names}
+` : ''}${!korean ? `The speaker may mix other languages into the ${S.name}. Keep words and sentences that are already in ${L.name} as spoken, and translate the rest.` : L.base === 'en' ? 'The speaker may mix English words or whole sentences into the Korean. Keep them in the translation, as spoken.' : 'The speaker may mix English words or whole sentences into the Korean. Translate those too.'}
+${korean || L.base === 'ko' ? L.names : `Write people’s names the way ${L.name} usually writes them, together with the church title.`}
 Give Bible books their ${L.name} names and keep chapter and verse numbers exact. When Scripture is read aloud, use wording familiar from ${L.bible}.
-${brief ? '' : `Usual meanings of words you may hear. Use one when it fits what is being said, and ignore it when the word clearly means something else there.${L.base === 'en' ? '' : ` The meanings are given in English. Say them in natural ${L.name}, with the words that ${L.name}-speaking Protestant churches use.`}
+${!korean ? L.base === 'ko' && S.base === 'en' && !brief ? `Usual Korean church titles and words. Use one when it fits what is being said:
+${backwards().map(x => x.join(' = ')).join('\n')}
+` : '' : `${brief ? '' : `Usual meanings of words you may hear. Use one when it fits what is being said, and ignore it when the word clearly means something else there.${L.base === 'en' ? '' : ` The meanings are given in English. Say them in natural ${L.name}, with the words that ${L.name}-speaking Protestant churches use.`}
 ${LEXICON}
 `}${WORDS[L.base] ? '' : `Church titles and words, with their meanings in English. Say each one the way ${L.name}-speaking Protestant churches do:
 ${WORDS.en}
-`}${own && `These words come from this church itself. Prefer them to the list above whenever the word is used in this sense:
+`}`}${own && `These words come from this church itself. Prefer them to the list above whenever the word is used in this sense:
 ${own}`}`;
 }
 
@@ -1368,8 +1386,11 @@ const plain = t => t.normalize('NFD').replace(/\p{M}/gu, '').normalize('NFC').to
 /* While the voice leaks, Google is told to stay silent on the language it translates into, so the app can never repeat itself. */
 const keepsTarget = () => !(leaks && needsCancel());
 
+const surelySpoken = t => S.script !== L.script && inScript[S.script].test(t) && (S.script !== 'Latin' || !inScript[L.script].test(t));
+const inTarget = t => S.script !== L.script && (L.script === 'Latin' ? L.base === 'en' : inScript[L.script].test(t));
+
 function hearText(t){
-  if (/[가-힣]/.test(t) || !player.recent() || !needsCancel()){ settle(); copying = false; addKorean(t); return; }
+  if (surelySpoken(t) || !player.recent() || !needsCancel()){ settle(); copying = false; addKorean(t); return; }
   heldText += t; clearTimeout(heldTimer);
   if (plain(heldText).length >= (L.tight ? 8 : 4)) settle(); else heldTimer = setTimeout(settle, 900);
 }
@@ -1378,7 +1399,7 @@ function settle(){
   const w = plain(t);
   if (w.length && isOwn(w)){ if (w.length > (L.tight ? 5 : 2) && !leaks){ leaks = true; swap(); } return; }
   addKorean(t);
-  if (!keepsTarget() && (L.limit === 90 ? CJK.test(t) : L.base === 'en') && (copying || w.length > 3)){ copying = true; en.add(t); }     // Google leaves this out now, so the captions take it from here
+  if (!keepsTarget() && inTarget(t) && (copying || w.length > 3)){ copying = true; en.add(t); }     // Google leaves this out now, so the captions take it from here
 }
 function isOwn(w){
   const from = Date.now() - 45000; said = said.filter(x => x.at > from);
@@ -1425,11 +1446,16 @@ class Pane {
   }
   write(el, t){
     if (this.box.id !== 'paneKo'){ el.append(t); el.normalize(); return; }
+    const word = x => { const w = document.createElement('span'); w.className = 'w'; w.textContent = x; mark(w); return w; };
+    if (S.tight){      // no spaces between words: the browser's dictionary finds them, again each time text is added
+      if (!window.Intl?.Segmenter){ el.append(t); el.normalize(); return; }
+      el.replaceChildren(...[...new Intl.Segmenter(opt.from, { granularity:'word' }).segment(el.cap.text)].map(x => x.isWordLike ? word(x.segment) : x.segment)); return;
+    }
     for (const part of t.match(/\s+|\S+/g) || []){
       const last = el.lastChild;
       if (/\s/.test(part)) el.append(part);
       else if (last?.nodeType === 1){ last.textContent += part; mark(last); }
-      else { const w = document.createElement('span'); w.className = 'w'; w.textContent = part; mark(w); el.append(w); }
+      else el.append(word(part));
     }
   }
   load(items){ for (const { at, text } of items){ const c = { at, text }; this.items.push(c); this.draw(c); } }
@@ -1451,32 +1477,33 @@ $('behind').onclick = () => { player.stop(); $('behind').hidden = true; };
 /* ---------- My words ---------- */
 let bankKnown = false, gone = null, cardTimer = 0;
 try{ bank = JSON.parse(store.get('bank','[]')); if (!Array.isArray(bank)) bank = []; }catch{ bank = []; }
-const bare = w => w.replace(/^[^가-힣A-Za-z0-9]+|[^가-힣A-Za-z0-9]+$/g, '');
+const bare = w => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}\p{M}]+$/gu, ''), heardIn = b => b.from || 'ko';
 const saveBank = () => { store.set('bank', JSON.stringify(bank)); drawBank(); };
-function mark(w){ const h = bare(w.textContent); w.classList.toggle('saved', !!h && bank.some(b => b.heard === h)); }
+function mark(w){ const h = bare(w.textContent); w.classList.toggle('saved', !!h && bank.some(b => b.heard === h && heardIn(b) === opt.from)); }
 const markAll = () => document.querySelectorAll('.w').forEach(mark);
 
-/* The sentence around a tapped word, and the English shown at about the same time */
+/* The sentence around a tapped word, and the translation shown at about the same time */
 function around(w){
   const p = w.closest('.cap'), c = p.cap; let at = 0; for (let n = p.firstChild; n && n !== w; n = n.nextSibling) at += n.textContent.length;
-  const text = p.textContent, before = text.slice(0, at), start = Math.max(before.search(/[^.!?…]*$/), at - 120), rest = text.slice(at), stop = rest.search(/[.!?…]/);
+  const text = p.textContent, before = text.slice(0, at), start = Math.max(before.search(/[^.!?…。！？؟۔।።။]*$/), at - 120), rest = text.slice(at), stop = rest.search(/[.!?…。！？؟۔।።။]/);
   const ko = text.slice(start, stop < 0 ? at + 120 : at + stop + 1).trim();
   const near = en.items.filter(e => e.at > c.at - 5000 && e.at < c.at + 45000).map(e => e.text).join(' ').slice(0, 900);
   return { ko, near, whole: stop >= 0 };
 }
 /* The church word list gives an answer at once; Gemini then gives the dictionary form and the meaning in this sentence. */
 function quick(h){
+  if (opt.from !== 'ko'){ const same = x => x.toLowerCase() === h.toLowerCase(); return [...ownWords(), ...(S.base === 'en' && L.base === 'ko' ? backwards() : [])].find(([k]) => same(k)); }
   let best = null; for (const [k, e] of [...ownWords(), ...(L.base === 'en' ? entries : [])]) if (k.length > 1 && h.startsWith(k) && ENDING.test(h.slice(k.length)) && (!best || k.length > best[0].length)) best = [k, e];
   return best;
 }
 async function meaning(b, near){
-  if (!opt.key || b.busy || (b.to || 'en') !== L.base) return;      // it is looked up when that language is chosen again
+  if (!opt.key || b.busy || (b.to || 'en') !== L.base || heardIn(b) !== opt.from) return;      // it is looked up when that language is chosen again
   b.busy = true; drawBank();
   const ask = JSON.stringify({ word:b.heard, sentence:b.ko, caption:near || b.enS || '' });
   const body = JSON.stringify({
-    systemInstruction:{ parts:[{ text:`You help people study Korean words heard at a Korean church. The input is JSON: "word" is one Korean word as spoken, possibly with particles or endings, "sentence" is where it was heard, and "caption" is the ${L.name} shown around that time, which may or may not cover it.
-Reply with JSON only: {"base": the dictionary form of the word in Korean, without particles, "meaning": its meaning in this sentence in ${L.full}, 1 to 4 words, "translation": a natural translation of the sentence into ${L.full}}.
-Use the same word as the caption when the caption translates this word correctly. Usual meanings, to use where they fit, some of them given in English:\n${[...ownWords(), ...entries].filter(([k]) => (b.ko || b.heard).includes(k)).map(([k, e]) => `${k} = ${e}`).join('\n')}` }] },
+    systemInstruction:{ parts:[{ text:`You help people study ${S.name} words heard at ${opt.from === 'ko' ? 'a Korean church' : 'church'}. The input is JSON: "word" is one ${S.name} word as spoken, possibly with ${opt.from === 'ko' ? 'particles or ' : ''}endings, "sentence" is where it was heard, and "caption" is the ${L.name} shown around that time, which may or may not cover it.
+Reply with JSON only: {"base": the dictionary form of the word in ${S.name}${opt.from === 'ko' ? ', without particles' : ''}, "meaning": its meaning in this sentence in ${L.full}, 1 to 4 words, "translation": a natural translation of the sentence into ${L.full}}.
+Use the same word as the caption when the caption translates this word correctly. Usual meanings, to use where they fit, some of them given in English:\n${[...ownWords(), ...(opt.from === 'ko' ? entries : [])].filter(([k]) => (b.ko || b.heard).includes(k)).map(([k, e]) => `${k} = ${e}`).join('\n')}` }] },
     contents:[{ role:'user', parts:[{ text:ask }] }], generationConfig:{ temperature:.1, responseMimeType:'application/json' } });
   for (const model of ['gemini-3.5-flash-lite','gemini-3.8-flash']){
     try{
@@ -1484,7 +1511,7 @@ Use the same word as the caption when the caption translates this word correctly
       if (!r.ok){ if (r.status === 400 || r.status === 401 || r.status === 403) break; continue; }
       const parts = (await r.json()).candidates?.[0]?.content?.parts || [];
       const a = JSON.parse(parts.filter(x => !x.thought).map(x => x.text || '').join('').replace(/^\s*```(?:json)?|```\s*$/g, ''));
-      if (typeof a.meaning === 'string' && a.meaning.trim()){ b.en = a.meaning.trim().slice(0, 80); if (typeof a.base === 'string' && /[가-힣]/.test(a.base)) b.base = a.base.trim().slice(0, 40); if (typeof a.translation === 'string') b.enS = a.translation.trim().slice(0, 400); b.ok = true; break; }
+      if (typeof a.meaning === 'string' && a.meaning.trim()){ b.en = a.meaning.trim().slice(0, 80); if (typeof a.base === 'string' && a.base.trim() && isWord(a.base)) b.base = a.base.trim().slice(0, 40); if (typeof a.translation === 'string') b.enS = a.translation.trim().slice(0, 400); b.ok = true; break; }
     }catch{}
   }
   delete b.busy; if (bank.includes(b)) saveBank(); if (cardFor === b) showCard(b);
@@ -1492,15 +1519,17 @@ Use the same word as the caption when the caption translates this word correctly
 let cardFor = null;
 function showCard(b){
   cardFor = b; const c = $('card'); c.hidden = false;
-  c.children[0].textContent = b.base || b.heard;
+  c.children[0].lang = heardIn(b); c.children[0].textContent = b.base || b.heard;
   c.children[1].lang = b.to || 'en'; c.children[1].textContent = b.en || (b.busy ? T.finding : opt.key ? T.noMeaning : T.needKey);
   clearTimeout(cardTimer); cardTimer = setTimeout(() => { c.hidden = true; cardFor = null; }, 6000);
 }
+/* Only words of the spoken language are for study */
+const isWord = x => inScript[S.script].test(x);
 function pick(w){
-  const heard = bare(w.textContent); if (!/[가-힣]/.test(heard)) return;
-  const old = bank.find(b => b.heard === heard && (b.to || 'en') === L.base); if (old){ showCard(old); if (!old.ok) meaning(old); return; }
+  const heard = bare(w.textContent); if (!isWord(heard)) return;
+  const old = bank.find(b => b.heard === heard && (b.to || 'en') === L.base && heardIn(b) === opt.from); if (old){ showCard(old); if (!old.ok) meaning(old); return; }
   const now = around(w), q = quick(heard);
-  const b = { id:Date.now().toString(36), at:Date.now(), to:L.base, heard, base:q ? q[0] : heard, en:q ? q[1] : '', ko:now.ko, enS:'', known:false, ok:false };
+  const b = { id:Date.now().toString(36), at:Date.now(), from:opt.from, to:L.base, heard, base:q ? q[0] : heard, en:q ? q[1] : '', ko:now.ko, enS:'', known:false, ok:false };
   bank.unshift(b); saveBank(); markAll(); try{ navigator.storage?.persist?.(); }catch{}
   if (now.whole) meaning(b, now.near);
   else { b.wait = true; setTimeout(() => { delete b.wait; if (!bank.includes(b)) return; if (w.isConnected){ const l = around(w); b.ko = l.ko; meaning(b, l.near); } else meaning(b, now.near); }, 1500); }   // the sentence is still being said
@@ -1516,11 +1545,11 @@ function drawBank(){
   const list = bank.filter(b => !!b.known === bankKnown), make = (tag, cls, text, lang) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (lang) e.lang = lang; return e; };
   $('bankList').classList.toggle('cover', $('cover').checked);
   $('bankList').replaceChildren(...(list.length ? list.map(b => {
-    const li = make('li'), top = make('div','pair'), k = make('div','kw', b.base || b.heard, 'ko'), e = make('div','ew', b.en || (b.busy || b.wait ? T.finding : opt.key ? T.noMeaning : T.needKey), b.to || 'en');
+    const li = make('li'), top = make('div','pair'), k = make('div','kw', b.base || b.heard, heardIn(b)), e = make('div','ew', b.en || (b.busy || b.wait ? T.finding : opt.key ? T.noMeaning : T.needKey), b.to || 'en');
     if (b.heard !== (b.base || b.heard)) k.append(make('small', '', b.heard));
     const show = make('button','reveal', T.reveal); show.type = 'button'; show.onclick = () => li.classList.add('open');
     top.append(k, e, show); li.append(top);
-    if (b.ko) li.append(make('p','ks', b.ko, 'ko')); if (b.enS) li.append(make('p','es', b.enS, b.to || 'en'));
+    if (b.ko) li.append(make('p','ks', b.ko, heardIn(b))); if (b.enS) li.append(make('p','es', b.enS, b.to || 'en'));
     const act = make('div','act'), know = make('button','', b.known ? T.again : T.know), del = make('button','', T.remove); know.type = del.type = 'button';
     know.onclick = () => { b.known = !b.known; saveBank(); }; del.onclick = () => drop(b); act.append(know, del); li.append(act); return li;
   }) : [make('li','none', bankKnown ? T.noLearned : T.noWords)]));
@@ -1535,7 +1564,7 @@ function paint(){
   $('go').textContent = on ? T.stop : T.start;
   const bad = mood === 'error' || mood === 'offline' || (mood === 'live' && quiet);
   $('status').classList.toggle('alert', bad);
-  $('state').textContent = note || (mood === 'error' ? moodText : mood === 'live' && quiet ? T.quietHint : mood === 'live' && ignoring ? T.ignoring : T[mood] || '');
+  $('state').textContent = note || (mood === 'error' ? moodText : mood === 'live' && quiet ? T.quietHint : mood === 'live' && ignoring ? T.ignoring : (typeof T[mood] === 'function' ? T[mood](...pairNames) : T[mood]) || '');
   $('hear').hidden = bad || !!note || opt.split;   // the Korean half already shows it
   $('voice').setAttribute('aria-pressed', opt.voice);
   $('voice').lastElementChild.textContent = opt.voice ? T.voiceOn : T.voiceOff;
@@ -1546,11 +1575,14 @@ function tell(text){ note = text; paint(); clearTimeout(noteTimer); noteTimer = 
 const bars = [...$('meter').children];
 function level(v){ const x = Math.min(1, Math.sqrt(v)*2.2); bars.forEach((b, i) => b.style.height = 4 + 13*Math.max(0, Math.min(1, x*1.5 - i*.22)) + 'px'); }
 function words(){
-  useLanguage(); document.documentElement.lang = $('hint').lang = opt.lang; en.log.lang = opt.to; en.log.dir = L.rtl ? 'rtl' : 'ltr'; en.log.classList.toggle('other', !L.latin); en.limit = L.limit;
+  useLanguage(); document.documentElement.lang = $('hint').lang = opt.lang; en.log.lang = opt.to; en.log.dir = L.rtl ? 'rtl' : 'ltr'; 
+  ko.log.lang = $('hear').lang = opt.from; ko.log.dir = S.rtl ? 'rtl' : 'ltr';
+  for (const [pane, x] of [[ko, S], [en, L]]) pane.log.classList.toggle('other', !x.latin && x.base !== 'ko');      // Gowun Batang has Hangul and Latin letters
+  en.limit = L.limit; ko.limit = S.tight ? 90 : S.limit; $('wordsReset').hidden = !firstWords();
   const [verse, ref] = L.verse ? [L.verse, L.ref] : VERSE[opt.lang] || VERSE.en;
   $('verse').textContent = verse; $('verseRef').textContent = ref; $('verse').parentNode.lang = L.verse ? opt.to : opt.lang; $('verse').parentNode.dir = 'auto';
   fillPickers();
-  document.querySelectorAll('[data-t]').forEach(e => { const v = T[e.dataset.t]; e.textContent = typeof v === 'function' ? v(entries.length) : v; });
+  document.querySelectorAll('[data-t]').forEach(e => { const v = T[e.dataset.t]; e.textContent = typeof v === 'function' ? v(opt.from === 'ko' ? entries.length : 0) : v; });
   document.querySelectorAll('[data-a]').forEach(e => e.setAttribute('aria-label', T[e.dataset.a]));
   ko.log.dataset.empty = T.emptyKo; en.log.dataset.empty = T.emptyEn;
   drawVoices(); loadAccent();
@@ -1581,10 +1613,14 @@ const SAMPLE = [
   ['“목사님, 그래도 감사합니다.” 그 한마디에 제가 큰 은혜를 받았습니다.', '“Pastor, I am still thankful.” Those few words blessed me deeply.']
 ];
 const SAMPLES = {"zh-Hans": ["今天的经文是罗马书8章28节。", "有时我们会遇到无法理解的事。即使在那样的时刻，神仍在工作。", "上周朴劝士从医院给我打来了电话。", "“牧师，即便如此，我仍然感恩。”这一句话让我大得恩典。"], "zh-Hant": ["今天的經文是羅馬書8章28節。", "有時我們會遇到無法理解的事。即使在那樣的時刻，神仍在工作。", "上週朴勸士從醫院給我打來了電話。", "「牧師，即便如此，我仍然感恩。」這一句話讓我大得恩典。"], "fr": ["Le passage d’aujourd’hui est Romains, chapitre 8, verset 28.", "Il nous arrive de vivre des choses que nous ne comprenons pas. Même alors, Dieu est à l’œuvre.", "La semaine dernière, la diaconesse Park m’a appelé de l’hôpital.", "« Pasteur, je reste reconnaissante. » Ces quelques mots m’ont profondément béni."], "es": ["El pasaje de hoy es Romanos, capítulo 8, versículo 28.", "A veces vivimos cosas que no podemos entender. Aun entonces, Dios está obrando.", "La semana pasada, la diaconisa mayor Park me llamó desde el hospital.", "“Pastor, aun así doy gracias.” Esas pocas palabras me bendijeron profundamente."], "ja": ["今日の箇所は、ローマ人への手紙8章28節です。", "私たちは、理解できない出来事に出会うことがあります。そのような時にも、神様は働いておられます。", "先週、パク勧士が病院から電話をくださいました。", "「牧師先生、それでも感謝です。」その一言に、私は大きな恵みを受けました。"]};      // the same lines in the other languages
+const sampleOf = l => l === 'ko' ? SAMPLE.map(x => x[0]) : LANGS[l].base === 'en' ? SAMPLE.map(x => x[1]) : SAMPLES[l];
+let pairNames = [];
 function runSample(){
-  show('app'); clearTimeout(sampleTimer); sampling = true; clearCaps(); state(L.base === 'en' || SAMPLES[opt.to] ? 'sampleOn' : 'sampleEn');
-  const say = (pane, text) => (pane === en && L.tight ? text.match(/.{1,3}/gu) : text.split(/(?= )/)).map(w => () => pane === ko ? addKorean(w) : en.add(w));
-  const steps = SAMPLE.flatMap(([k, e], n) => [...say(ko, k), () => ko.close(), ...say(en, SAMPLES[opt.to]?.[n] || e), () => en.close()]);
+  show('app'); clearTimeout(sampleTimer); sampling = true; clearCaps();
+  const from = sampleOf(opt.from) && sampleOf(opt.to) || opt.from === 'ko' ? opt.from : opt.to === 'ko' ? 'en' : 'ko', to = sampleOf(opt.to) ? opt.to : 'en';      // where there is no sample in a language, one that exists is shown and named
+  pairNames = [from, to].map(l => opt.lang === 'ko' ? LANGS[l].ko : LANGS[l].name); state(from !== opt.from ? 'samplePair' : to !== opt.to ? 'sampleEn' : 'sampleOn');
+  const say = (pane, l, text) => (LANGS[l].tight ? text.match(/.{1,3}/gu) : text.split(/(?= )/)).map(w => () => pane === ko ? addKorean(w) : en.add(w));
+  const steps = sampleOf(from).flatMap((x, n) => [...say(ko, from, x), () => ko.close(), ...say(en, to, sampleOf(to)[n]), () => en.close()]);
   let i = 0;
   (function next(){ if (!sampling || i >= steps.length) return; steps[i++](); sampleTimer = setTimeout(next, 120); })();
 }
@@ -1621,7 +1657,7 @@ $('bankUndo').onclick = () => { if (gone){ bank.splice(gone[1], 0, gone[0]); gon
 $('bankSave').onclick = async () => {
   if (!bank.length){ $('bankMsg').textContent = T.noWords; return; }
   const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`, day = d => { d = new Date(d); return [d.getFullYear(), d.getMonth()+1, d.getDate()].map(n => String(n).padStart(2,'0')).join('-'); };
-  const csv = '\ufeff' + [['Korean','As heard','Meaning','Language','Korean sentence','Translation','Learned','Date'], ...bank.map(b => [b.base, b.heard, b.en, LANGS[b.to || 'en'].self, b.ko, b.enS, b.known ? 'yes' : '', day(b.at)])].map(l => l.map(q).join(',')).join('\r\n');
+  const csv = '\ufeff' + [['Word','As heard','Word language','Meaning','Meaning language','Sentence','Translation','Learned','Date'], ...bank.map(b => [b.base, b.heard, LANGS[heardIn(b)].self, b.en, LANGS[b.to || 'en'].self, b.ko, b.enS, b.known ? 'yes' : '', day(b.at)])].map(l => l.map(q).join(',')).join('\r\n');
   await give(new File([csv], `my-words-${day(Date.now())}.csv`, { type:'text/csv' }), $('bankMsg'));
 };
 async function give(file, msg){
@@ -1636,23 +1672,34 @@ $('openSet').onclick = () => {
   before = snap(); listMics(); loadAccent(); $('settings').showModal();
 };
 $('look').onchange = e => { store.set('look', e.target.value); look(); };
-document.querySelectorAll('.toPick').forEach(p => p.onchange = () => {
-  opt.to = p.value; store.set('to', opt.to); clearTimeout(heldTimer); heldText = ''; said = [];
-  en.close(); words(); $('words').value = opt.words; before = snap(); player.stop();
+const kept = {};      // British English stays British after the languages have changed places twice
+function turn(from, to){
+  if (tongue(from) === tongue(to)){ if (from !== opt.from) to = kept[tongue(opt.from)] || opt.from; else from = asSpoken(opt.to); }      // the same language on both sides: the two change places
+  kept[tongue(opt.to)] = opt.to; opt.from = from; opt.to = to; store.set('from', from); store.set('to', to);
+  clearTimeout(heldTimer); heldText = ''; said = [];
+  closeCaps(); words(); markAll(); $('words').value = opt.words; before = snap(); player.stop();
   if (sampling) return runSample();
-  const wait = running && accentReady(), to = opt.to; if (wait) wait.then(() => { if (opt.to === to) renew(); }); else renew();
-});
+  const wait = running && accentReady(); if (wait) wait.then(() => { if (opt.to === to) renew(); }); else renew();
+}
+document.querySelectorAll('.toPick').forEach(p => p.onchange = () => turn(opt.from, p.value));
+document.querySelectorAll('.fromPick').forEach(p => p.onchange = () => turn(p.value, opt.to));
+document.querySelectorAll('.swap').forEach(b => b.onclick = () => turn(asSpoken(opt.to), kept[tongue(opt.from)] || opt.from));
 /* This device's languages first, then the main ones, the kinds of English, and then all */
 function fillPickers(){
-  const often = ['en','es','zh-Hans','zh-Hant','ja','fr','vi'].filter(l => !mine.includes(l)), kinds = Object.keys(ENGLISH).filter(l => !mine.includes(l)), rest = Object.keys(LANGS).filter(l => !mine.includes(l) && !often.includes(l) && !ENGLISH[l]);
-  const called = l => opt.lang === 'ko' ? LANGS[l].ko : LANGS[l].name, label = l => { const x = LANGS[l], a = x.pick?.[0] || x.self, b = opt.lang === 'ko' ? x.pick?.[1] || x.ko : x.pick?.[0] || x.name; return a === b ? a : `${a} · ${b}`; }; rest.sort((a, b) => called(a).localeCompare(called(b), opt.lang));
-  document.querySelectorAll('.toPick').forEach(p => {
-    p.replaceChildren(...[['fromDevice', mine], ['often', often], ['kinds', kinds], ['allLangs', rest]].filter(g => g[1].length).map(([title, list]) => {
-      const g = document.createElement('optgroup'); g.label = T[title];
-      g.append(...list.map(l => new Option(label(l), l))); return g;
-    }));
-    p.value = opt.to;
-  });
+  const called = l => opt.lang === 'ko' ? LANGS[l].ko : LANGS[l].name, byName = (a, b) => called(a).localeCompare(called(b), opt.lang);
+  const label = (l, spoken) => { const x = LANGS[l], pick = !spoken && x.pick, a = pick?.[0] || (spoken ? x.self.replace(/（.*/, '') : x.self), b = opt.lang === 'ko' ? pick?.[1] || x.ko : pick?.[0] || x.name; return a === b ? a : `${a} · ${b}`; };
+  const short = (l, spoken) => spoken || !LANGS[l].pick ? tongue(l) === 'zh' && !spoken ? LANGS[l].self : called(l) : LANGS[l].pick[opt.lang === 'ko' ? 1 : 0];
+  const fill = (cls, now, all, first, main, kinds) => {
+    const often = main.filter(l => !first.includes(l)), others = kinds.filter(l => !first.includes(l)), rest = all.filter(l => ![...first, ...often, ...others].includes(l)).sort(byName);
+    document.querySelectorAll(cls).forEach(p => {
+      p.replaceChildren(...[['fromDevice', first], ['often', often], ['kinds', others], ['allLangs', rest]].filter(g => g[1].length).map(([title, list]) => {
+        const g = document.createElement('optgroup'); g.label = T[title]; g.append(...list.map(l => new Option(label(l, cls === '.fromPick'), l))); return g;
+      }));
+      p.value = now; const box = p.closest('.tongue'); if (box) box.firstChild.textContent = short(now, cls === '.fromPick');
+    });
+  };
+  fill('.fromPick', opt.from, SPOKEN, [...new Set(mine.map(asSpoken))], ['ko','en','es','zh-Hans','ja','fr','vi'], []);
+  fill('.toPick', opt.to, Object.keys(LANGS), mine.filter(l => tongue(l) !== tongue(opt.from)), ['en','ko','es','zh-Hans','zh-Hant','ja','fr','vi'].filter(l => tongue(l) !== tongue(opt.from)), Object.keys(ENGLISH));
 }
 /* A new session with the new language, also when one is still being opened */
 function renew(){
@@ -1665,7 +1712,7 @@ $('mic').onchange = e => { opt.mic = e.target.value; opt.mic ? store.set('mic', 
 $('only').onchange = e => { opt.only = e.target.checked; store.set('only', opt.only ? '1' : '0'); };
 $('showKo').onchange = e => { opt.split = e.target.checked; store.set('split', opt.split ? '1' : '0'); paint(); toEnd(); };
 $('words').oninput = e => { opt.words = e.target.value; store.set(wordsKey(), opt.words); };
-$('wordsReset').onclick = () => { opt.words = WORDS[L.base] || ''; store.del(wordsKey()); $('words').value = opt.words; };
+$('wordsReset').onclick = () => { opt.words = firstWords(); store.del(wordsKey()); $('words').value = opt.words; };
 $('settings').addEventListener('close', () => { if (snap() !== before) swap(); });
 document.querySelectorAll('.langSwap').forEach(b => b.onclick = () => { opt.lang = opt.lang === 'ko' ? 'en' : 'ko'; store.set('lang', opt.lang); $('keyMsg').textContent = ''; words(); });
 $('keyDrop').onclick = () => { stop(); player.stop(); opt.key = ''; store.del('key'); $('key').value = ''; $('settings').close(); show('setup'); };
@@ -1694,7 +1741,7 @@ $('keyForm').onsubmit = async e => {
   if (r === 'model'){ m.textContent = T.keyModel; return; }
   opt.key = key; store.set('key', key); $('key').value = ''; show('app'); state('idle');
 };
-$('sample').onclick = runSample;
+$('sample').onclick = () => runSample();
 
 document.addEventListener('visibilitychange', async () => {
   if (document.hidden || !running) return;
