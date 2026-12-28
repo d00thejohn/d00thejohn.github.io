@@ -4,103 +4,163 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- The page may talk to Google's Gemini API and to nothing else, so the key and the audio cannot go anywhere else. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data:; connect-src https://generativelanguage.googleapis.com wss://generativelanguage.googleapis.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data:; font-src 'self'; connect-src https://generativelanguage.googleapis.com wss://generativelanguage.googleapis.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#000000">
-<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#e6efff">
+<link rel="preload" href="gowun-batang-bold.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="description" content="Live English captions and voice for Korean sermons and small groups.">
 <title>KM Church Translator</title>
 <style>
-:root{color-scheme:dark;--ink:#f4f1ea;--dim:#a39e94;--line:#2b2a27;--panel:#141412;--celadon:#a9cdbd;--celadon-deep:#1d3a30;--warn:#f0b7a4;--size:26px}
+/* A window of light over white, and a page like a Korean-English parallel Bible. "evening" is the same church at night. */
+@font-face{font-family:"Gowun Batang";src:url(gowun-batang-bold.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{color-scheme:light;--page:linear-gradient(#e6efff,#fff 34%,#fffaf0);--ground:#fff;--ink:#1c2459;--past:#666c93;--dim:#5a6186;--gold:#c79d3f;--line:#e8dfc8;--edge:#8f94b8;--accent:#2b3a91;--on:#fff;--soft:#e4e9fb;--panel:#fff;--warn:#a4243f;--size:26px;--serif:"Gowun Batang",ui-serif,"Noto Serif KR","Noto Serif",Georgia,serif}
+:root[data-look=evening]{color-scheme:dark;--page:linear-gradient(#283178,#151b4c 45%,#111640);--ground:#151b4c;--ink:#fdf8e8;--past:#afb3d6;--dim:#b9bddc;--gold:#e6c678;--line:#3d4584;--edge:#7f86bd;--accent:#f3d994;--on:#1a1f4d;--soft:#36408c;--panel:#1b2259;--warn:#ffb9b3}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;background:#000;color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-text-size-adjust:100%;overflow:hidden}
+body{margin:0;background:var(--ground);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-text-size-adjust:100%;overflow:hidden}
 button,input,select,textarea{font:inherit;color:inherit}
-button{min-height:44px;border:0;border-radius:10px;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-:focus-visible{outline:2px solid var(--celadon);outline-offset:2px}
-a{color:var(--celadon)}
-svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+button{min-height:40px;border:0;border-radius:12px;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+a{color:var(--accent)}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+button svg{width:21px;height:21px}
 h1,h2,p{margin:0}
+h1,h2{font-family:var(--serif);font-weight:700}
 :lang(ko){word-break:keep-all}
-.solid{background:var(--celadon);color:#07130e;font-weight:650;padding:10px 20px}
+.solid{background:var(--accent);color:var(--on);font-weight:650;padding:7px 16px;font-size:16px}
 .solid:disabled{opacity:.55;cursor:default}
-.quiet{border:1px solid #4a4843;padding:10px 16px}
-.field{width:100%;min-height:48px;padding:10px 12px;border:1px solid #57544d;border-radius:10px;background:#000;font-size:17px}
+.quiet{border:1px solid var(--edge);padding:7px 13px;font-size:15px}
+.field{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--edge);border-radius:12px;background:var(--ground);font-size:17px}
 .small{font-size:15px;color:var(--dim)}
 
+/* My words */
+.w{cursor:pointer;border-radius:5px}
+.w.saved{text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:3px;text-underline-offset:6px}
+#openBank{display:flex;align-items:center;justify-content:center;gap:2px;width:auto;min-width:38px;padding:0 5px}
+#openBank svg{color:var(--gold);stroke-width:2.1}
+#bankCount{font:600 13px/1 system-ui,sans-serif!important}
+#bankCount:empty{display:none}
+#card{position:absolute;z-index:3;top:2px;left:12px;right:12px;display:flex;align-items:center;gap:12px;padding:3px 4px 3px 14px;border:1.5px solid var(--gold);border-radius:14px;background:var(--panel);box-shadow:0 6px 24px rgba(28,36,89,.18)}
+#card span{font:700 20px/1.3 var(--serif)}
+#card strong{flex:1;font-size:17px;font-weight:600;color:var(--accent)}
+#card button{font-size:14px;color:var(--dim);padding:0 10px}
+.seg{display:flex;border:1px solid var(--edge);border-radius:11px;padding:1px}
+.seg button{min-height:34px;padding:0 10px;font-size:14px;border-radius:9px;color:var(--dim);white-space:nowrap}
+.seg [aria-pressed=true]{background:var(--accent);color:var(--on);font-weight:620}
+#bankTools .check{font-weight:500;font-size:16px;gap:9px}
+#bankList{list-style:none;margin:0;padding:0}
+#bankList li{padding:16px 0 8px;border-top:1px solid var(--line)}
+#bankList .none{color:var(--dim);padding:22px 0}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:baseline}
+.kw{font:700 24px/1.3 var(--serif)}
+.kw small{display:block;font:500 14px/1.5 system-ui,sans-serif;color:var(--dim)}
+.ew{font-size:19px;font-weight:600;color:var(--accent)}
+.reveal{display:none;justify-self:start;border:1px solid var(--edge);padding:0 16px;font-size:15px}
+.ks,.es{font-size:15px;color:var(--dim);margin-top:6px}
+.ks{color:var(--ink)}
+.cover li:not(.open) .ew,.cover li:not(.open) .es{display:none}
+.cover li:not(.open) .reveal{display:block}
+.act{display:flex;gap:4px;margin:2px 0 0 -10px}
+.act button{font-size:15px;padding:0 10px;color:var(--accent);font-weight:600}
+.act button+button{color:var(--dim);font-weight:500}
+
 /* First-run screen */
-#setup{height:100dvh;overflow-y:auto;padding:max(28px,env(safe-area-inset-top)) 22px max(28px,env(safe-area-inset-bottom))}
-#setup>div{max-width:520px;margin:0 auto;display:grid;gap:18px}
-#setup h1{font-size:34px;line-height:1.12;font-weight:680;letter-spacing:-.01em;text-wrap:balance}
+#setup{height:100dvh;overflow-y:auto;background:var(--page)}
+#hero{width:100%;height:clamp(210px,38dvh,400px);stroke:none;-webkit-mask-image:linear-gradient(#000 58%,transparent);mask-image:linear-gradient(#000 58%,transparent)}
+#setup>div{max-width:520px;margin:-14px auto 0;padding:0 22px max(28px,env(safe-area-inset-bottom));display:grid;gap:16px;position:relative}
+#setup h1{font-size:34px;line-height:1.22;text-wrap:balance}
 #setup ol{margin:0;padding-left:1.3em;display:grid;gap:6px}
+#setup ol ::marker{font-family:var(--serif);font-weight:700;color:var(--accent)}
 #setup label{display:grid;gap:6px;font-weight:600}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .msg{color:var(--warn)}
 .msg:empty{display:none}
 
 /* Working screen */
-#app{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-#top{display:flex;align-items:center;gap:2px;padding:8px 8px 8px 14px}
-#modes{display:flex;margin-right:auto;border:1px solid var(--line);border-radius:12px;padding:2px}
-#modes button{min-height:42px;padding:0 13px;font-size:15px;color:var(--dim);white-space:nowrap}
-#modes [aria-pressed=true]{background:var(--celadon-deep);color:var(--ink);font-weight:620}
-.icon{width:44px;display:grid;place-items:center;flex:none}
-.icon b{font-weight:600;font-size:16px}
-.icon b.big{font-size:23px}
+#app{height:100dvh;background:var(--page);display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#top{display:flex;align-items:center;padding:4px 6px 2px 12px}
+#modes{display:flex;margin-right:auto;border:1px solid var(--edge);border-radius:11px;padding:1px}
+#modes button{min-height:34px;padding:0 10px;font-size:14px;border-radius:9px;color:var(--dim);white-space:nowrap}
+#modes [aria-pressed=true]{background:var(--accent);color:var(--on);font-weight:620}
+.icon{width:38px;display:grid;place-items:center;flex:none}
+.icon b{font-family:var(--serif);font-size:15px}
+.icon b.big{font-size:22px}
 #stage{min-height:0;display:grid;grid-template-rows:minmax(0,1fr)}
 #stage.split{grid-template-rows:minmax(0,1fr) minmax(0,1fr)}   /* Korean and English get the same height */
-#stage:not(.split) #paneKo{display:none}
-.split #paneEn{border-top:1px solid #4a4843}
+#stage:not(.split) #paneKo,#stage:not(.split) .rule{display:none}
 .pane{position:relative;min-height:0}
-.log{height:100%;overflow-y:auto;overscroll-behavior:contain;padding:12px 18px 14px;display:flex;flex-direction:column}
+.rule{position:absolute;z-index:1;inset:-14px 18px auto;height:28px;display:grid;place-items:center;color:var(--gold);pointer-events:none;background:linear-gradient(90deg,transparent,var(--gold) 18% calc(50% - 20px),transparent calc(50% - 20px) calc(50% + 20px),var(--gold) calc(50% + 20px) 82%,transparent) center/100% 1.5px no-repeat}
+.rule svg{width:26px;height:26px}
+.log{height:100%;overflow-y:auto;overscroll-behavior:contain;padding:18px 18px 15px;display:flex;flex-direction:column;-webkit-mask-image:linear-gradient(transparent 12px,#000 38px);mask-image:linear-gradient(transparent 12px,#000 38px)}
 .log::before{content:"";flex:1 0 auto}
-.cap{max-width:34em;width:100%;margin:0 auto .8em;color:#b5b0a6;font-size:var(--size);line-height:1.42;font-weight:480;overflow-wrap:break-word}
+.cap{max-width:34em;width:100%;margin:0 auto .7em;color:var(--past);font:700 var(--size)/1.48 var(--serif);overflow-wrap:break-word}
 .cap:last-child{margin-bottom:0}
-#paneKo .cap{font-size:calc(var(--size)*.92);line-height:1.5}   /* Hangul fills its square, so this looks the same size as the English */
+#paneKo .cap{font-size:calc(var(--size)*.94)}   /* Hangul fills its square, so this looks the same size as the English */
 .cap.now{color:var(--ink)}
-.live .blank .log::after{content:attr(data-empty);width:100%;max-width:38em;margin:0 auto;color:#8f8a80}
-#hint{max-width:30em;margin:0 auto 1em;width:100%;display:grid;gap:10px}
-#hint h2{font-size:28px;line-height:1.2;font-weight:640;text-wrap:balance}
-.latest,#behind{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;background:var(--celadon-deep);padding:8px 18px;border-radius:22px;white-space:nowrap;font-size:15px}
-#behind{bottom:auto;top:8px}
-#status{display:flex;align-items:center;gap:10px;min-height:40px;padding:6px 18px;border-top:1px solid var(--line);font-size:15px;color:var(--dim)}
+.live .blank .log::after{content:attr(data-empty);width:100%;text-align:center;font:700 18px/1.5 var(--serif);color:var(--dim)}
+#hint{max-width:32em;margin:auto;width:100%;display:grid;gap:12px;justify-items:center;text-align:center;padding:6px 0 10px}
+#hint svg{height:clamp(130px,30dvh,300px);stroke:none}
+#hint blockquote{margin:0;font:700 18px/1.55 var(--serif);text-wrap:balance}
+#hint cite{display:block;font:500 14px/1.5 system-ui,sans-serif;color:var(--dim);margin-top:2px}
+#hint h2{font-size:25px;line-height:1.3;text-wrap:balance;margin-top:6px}
+.latest,#behind{min-height:36px;position:absolute;z-index:2;left:50%;transform:translateX(-50%);bottom:14px;background:var(--accent);color:var(--on);padding:5px 15px;border-radius:18px;white-space:nowrap;font-size:14px}
+#behind{bottom:auto;top:18px}
+#status{display:flex;align-items:center;gap:10px;min-height:27px;padding:3px 16px;border-top:1px solid var(--line);font-size:13px;line-height:1.35;color:var(--dim)}
 #status.alert{color:var(--warn)}
-#meter{display:flex;align-items:center;gap:3px;height:20px;flex:none}
-#meter i{width:3px;height:4px;border-radius:2px;background:#5b5850;transition:height .1s linear}
-.live #meter i{background:var(--celadon)}
+#meter{display:flex;align-items:center;gap:3px;height:18px;flex:none}
+#meter i{width:3.5px;height:4px;border-radius:2px;background:var(--edge);transition:height .1s linear}
+.live #meter i{background:var(--gold)}
 #state{flex:none}
 #status.alert #state{flex:1}
 #hear{flex:1;overflow:hidden;white-space:nowrap;display:flex;justify-content:flex-end}
-#bar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr) minmax(0,1fr);gap:10px;padding:6px 14px 14px}
-#bar button{min-height:64px;border-radius:14px;font-size:14px;line-height:1.2}
-#bar .side{border:1px solid var(--line);display:grid;place-items:center;align-content:center;gap:4px;color:var(--dim)}
-#bar .side[aria-pressed=true]{background:var(--celadon-deep);color:var(--ink);border-color:transparent}
-#go{font-size:19px!important;font-weight:680;background:var(--celadon);color:#07130e}
-.live #go{background:#000;color:var(--ink);border:2px solid var(--celadon)}
-#black{position:fixed;inset:0;z-index:20;background:#000;display:grid;place-items:end center;padding:0 20px 40px;color:#55524b;font-size:15px;border-radius:0;width:100%}
+#bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;padding:4px 12px 9px}
+#bar button{min-height:42px;border-radius:12px;font-size:13px;line-height:1.15}
+#bar .side{border:1px solid var(--line);background:var(--ground);display:flex;align-items:center;justify-content:center;gap:5px;padding:0 10px;white-space:nowrap;color:var(--dim)}
+#bar .side svg{width:18px;height:18px}
+#bar .side[aria-pressed=true]{background:var(--soft);color:var(--ink);border-color:var(--accent)}
+#go{font:700 18px/1.2 var(--serif)!important;background:var(--accent);color:var(--on)}
+.live #go{background:var(--ground);color:var(--accent);border:2px solid var(--accent)}
+#black{position:fixed;inset:0;z-index:20;background:#000;display:grid;place-items:end center;padding:0 20px 40px;color:#77736a;font-size:15px;border-radius:0;width:100%}
 #black span{transition:opacity 1.5s}
 #black.rest span{opacity:0}
 
-dialog{width:min(560px,100%);max-width:100%;max-height:100dvh;margin:auto auto 0;padding:0;border:0;border-top:1px solid var(--line);border-radius:20px 20px 0 0;background:var(--panel);color:var(--ink)}
-dialog::backdrop{background:rgba(0,0,0,.7)}
+dialog{width:min(560px,100%);max-width:100%;max-height:100dvh;margin:auto auto 0;padding:0;border:0;border-top:2px solid var(--gold);border-radius:22px 22px 0 0;background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:rgba(28,36,89,.45)}
 dialog>form,dialog>div{padding:20px 20px max(20px,env(safe-area-inset-bottom));display:grid;gap:18px}
-dialog h2{font-size:22px;font-weight:650}
+dialog h2{font-size:24px}
 dialog label{display:grid;gap:6px;font-weight:600}
 dialog label .small{font-weight:400}
 dialog .check{display:flex;gap:12px;align-items:center;min-height:44px}
-.check input{width:22px;height:22px;accent-color:var(--celadon);flex:none}
+.check input{width:22px;height:22px;accent-color:var(--accent);flex:none}
 #words{height:210px;resize:vertical;line-height:1.55;font-size:16px}
 .head{display:flex;justify-content:space-between;align-items:center;gap:10px}
-@media(min-width:760px){dialog{margin:auto;border-radius:20px;border:1px solid var(--line)}#bar{max-width:640px;width:100%;margin:0 auto}}
-@media(max-height:430px) and (min-width:560px){#stage.split{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.split #paneEn{border-top:0;border-left:1px solid #4a4843}}
-@media(max-height:430px){#bar button{min-height:48px}#bar .side{display:flex;justify-content:center;gap:8px}#hint h2{font-size:22px}}
+@media(min-width:760px){dialog{margin:auto;border-radius:22px;border:1px solid var(--gold)}#bar{max-width:640px;width:100%;margin:0 auto}}
+@media(max-height:430px) and (min-width:560px){#stage.split{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rule{inset:10px auto 10px -14px;width:28px;height:auto;background:linear-gradient(transparent,var(--gold) 18% calc(50% - 20px),transparent calc(50% - 20px) calc(50% + 20px),var(--gold) calc(50% + 20px) 82%,transparent) center/1.5px 100% no-repeat}}
+@media(max-width:345px){.icon{width:31px}#openBank{min-width:31px;padding:0 2px}#modes button{padding:0 6px;font-size:13px}#bar .side{padding:0 6px;font-size:12px}}
+@media(max-height:560px){#hint svg,#hint blockquote{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+<script>try{if(localStorage.getItem('kmt.look')==='evening')document.documentElement.dataset.look='evening'}catch{}</script>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="glow" gradientUnits="userSpaceOnUse" cx="600" cy="176" r="250"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#fff" stop-opacity=".78"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <clipPath id="arch"><path d="M490 392V190C490 105 540 45 600 10C660 45 710 105 710 190V392Z"/></clipPath>
+  </defs>
+  <!-- Stained glass around a cross of light: drawn for this app -->
+  <symbol id="glass" viewBox="0 0 1200 400" overflow="visible">
+    <circle cx="600" cy="186" r="36" fill="#fffdf2"/>
+    <g stroke="#39407f" stroke-width="1.7" stroke-linejoin="round"><path fill="#fff8de" d="M634 185L670 185A70 70 0 0 1 659 224L629 204A34 34 0 0 0 634 185ZM629 204L659 224A70 70 0 0 1 636 246L617 215A34 34 0 0 0 629 204ZM617 215L636 246A70 70 0 0 1 601 256L601 220A34 34 0 0 0 617 215ZM566 186L530 186A70 70 0 0 1 540 150L571 168A34 34 0 0 0 566 186ZM571 168L540 150A70 70 0 0 1 570 123L585 155A34 34 0 0 0 571 168Z"/><path fill="#fff0bd" d="M601 220L601 256A70 70 0 0 1 563 246L582 215A34 34 0 0 0 601 220ZM582 215L563 246A70 70 0 0 1 539 220L570 202A34 34 0 0 0 582 215Z"/><path fill="#ffe9a6" d="M570 202L539 220A70 70 0 0 1 530 186L566 186A34 34 0 0 0 570 202ZM585 155L570 123A70 70 0 0 1 599 116L599 152A34 34 0 0 0 585 155ZM599 152L599 116A70 70 0 0 1 634 125L617 156A34 34 0 0 0 599 152ZM617 156L634 125A70 70 0 0 1 660 149L629 168A34 34 0 0 0 617 156ZM629 168L660 149A70 70 0 0 1 670 185L634 185A34 34 0 0 0 629 168Z"/><path fill="#ffeab0" d="M669 198L706 204A108 108 0 0 1 684 254L654 230A70 70 0 0 0 669 198ZM590 255L584 293A108 108 0 0 1 534 272L557 241A70 70 0 0 0 590 255ZM532 171L495 163A108 108 0 0 1 517 117L546 141A70 70 0 0 0 532 171ZM546 141L517 117A108 108 0 0 1 566 84L578 120A70 70 0 0 0 546 141ZM578 120L566 84A108 108 0 0 1 627 81L618 118A70 70 0 0 0 578 120ZM645 132L669 103A108 108 0 0 1 700 146L665 160A70 70 0 0 0 645 132ZM665 160L700 146A108 108 0 0 1 706 204L669 198A70 70 0 0 0 665 160Z"/><path fill="#ffe08c" d="M654 230L684 254A108 108 0 0 1 632 289L621 253A70 70 0 0 0 654 230ZM621 253L632 289A108 108 0 0 1 584 293L590 255A70 70 0 0 0 621 253ZM557 241L534 272A108 108 0 0 1 496 217L533 206A70 70 0 0 0 557 241ZM533 206L496 217A108 108 0 0 1 495 163L532 171A70 70 0 0 0 533 206ZM618 118L627 81A108 108 0 0 1 669 103L645 132A70 70 0 0 0 618 118Z"/><path fill="#ffd98a" d="M705 212L748 222A152 152 0 0 1 725 272L689 247A108 108 0 0 0 705 212ZM594 294L591 338A152 152 0 0 1 536 324L555 284A108 108 0 0 0 594 294ZM523 261L491 292A152 152 0 0 1 463 251L502 232A108 108 0 0 0 523 261ZM495 162L452 152A152 152 0 0 1 471 105L509 129A108 108 0 0 0 495 162ZM541 96L517 59A152 152 0 0 1 557 40L570 82A108 108 0 0 0 541 96ZM570 82L557 40A152 152 0 0 1 614 35L610 78A108 108 0 0 0 570 82ZM610 78L614 35A152 152 0 0 1 668 50L648 89A108 108 0 0 0 610 78Z"/><path fill="#ffb784" d="M689 247L725 272A152 152 0 0 1 687 311L662 275A108 108 0 0 0 689 247ZM632 289L644 331A152 152 0 0 1 591 338L594 294A108 108 0 0 0 632 289ZM555 284L536 324A152 152 0 0 1 491 292L523 261A108 108 0 0 0 555 284ZM492 192L448 195A152 152 0 0 1 452 152L495 162A108 108 0 0 0 492 192Z"/><path fill="#ffc868" d="M662 275L687 311A152 152 0 0 1 644 331L632 289A108 108 0 0 0 662 275ZM502 232L463 251A152 152 0 0 1 448 195L492 192A108 108 0 0 0 502 232ZM509 129L471 105A152 152 0 0 1 517 59L541 96A108 108 0 0 0 509 129ZM648 89L668 50A152 152 0 0 1 702 74L673 106A108 108 0 0 0 648 89ZM673 106L702 74A152 152 0 0 1 739 124L699 142A108 108 0 0 0 673 106ZM699 142L739 124A152 152 0 0 1 751 166L707 172A108 108 0 0 0 699 142ZM707 172L751 166A152 152 0 0 1 748 222L705 212A108 108 0 0 0 707 172Z"/><path fill="#ee8aa2" d="M750 208L802 215A204 204 0 0 1 790 261L741 242A152 152 0 0 0 750 208ZM741 242L790 261A204 204 0 0 1 765 306L723 275A152 152 0 0 0 741 242ZM723 275L765 306A204 204 0 0 1 720 351L690 309A152 152 0 0 0 723 275ZM616 337L621 389A204 204 0 0 1 571 388L579 336A152 152 0 0 0 616 337ZM579 336L571 388A204 204 0 0 1 523 375L542 327A152 152 0 0 0 579 336ZM543 45L523 -3A204 204 0 0 1 573 -16L580 35A152 152 0 0 0 543 45ZM580 35L573 -16A204 204 0 0 1 622 -17L616 35A152 152 0 0 0 580 35ZM616 35L622 -17A204 204 0 0 1 681 -1L661 47A152 152 0 0 0 616 35Z"/><path fill="#f6b394" d="M690 309L720 351A204 204 0 0 1 678 375L658 327A152 152 0 0 0 690 309ZM542 327L523 375A204 204 0 0 1 474 346L506 306A152 152 0 0 0 542 327ZM506 306L474 346A204 204 0 0 1 442 315L482 282A152 152 0 0 0 506 306ZM460 245L412 265A204 204 0 0 1 398 212L449 205A152 152 0 0 0 460 245ZM449 205L398 212A204 204 0 0 1 398 158L449 165A152 152 0 0 0 449 205ZM511 63L480 21A204 204 0 0 1 523 -3L543 45A152 152 0 0 0 511 63ZM739 124L786 103A204 204 0 0 1 802 159L751 166A152 152 0 0 0 739 124ZM751 166L802 159A204 204 0 0 1 802 215L750 208A152 152 0 0 0 751 166Z"/><path fill="#f79a8f" d="M658 327L678 375A204 204 0 0 1 621 389L616 337A152 152 0 0 0 658 327ZM482 282L442 315A204 204 0 0 1 412 265L460 245A152 152 0 0 0 482 282ZM449 165L398 158A204 204 0 0 1 410 113L458 132A152 152 0 0 0 449 165ZM458 132L410 113A204 204 0 0 1 439 60L480 92A152 152 0 0 0 458 132ZM480 92L439 60A204 204 0 0 1 480 21L511 63A152 152 0 0 0 480 92ZM661 47L681 -1A204 204 0 0 1 720 21L690 63A152 152 0 0 0 661 47ZM690 63L720 21A204 204 0 0 1 762 62L721 94A152 152 0 0 0 690 63Z"/><path fill="#ffd061" d="M721 94L762 62A204 204 0 0 1 786 103L739 124A152 152 0 0 0 721 94ZM995 356L1096 400A540 540 0 0 1 1062 465L968 408A430 430 0 0 0 995 356ZM1138 137L1287 124A690 690 0 0 1 1287 255L1137 240A540 540 0 0 0 1138 137Z"/><path fill="#bd84d6" d="M802 212L864 219A266 266 0 0 1 845 290L788 266A204 204 0 0 0 802 212ZM763 309L812 347A266 266 0 0 1 763 396L725 347A204 204 0 0 0 763 309ZM725 347L763 396A266 266 0 0 1 705 431L680 374A204 204 0 0 0 725 347ZM628 388L636 449A266 266 0 0 1 577 451L583 389A204 204 0 0 0 628 388ZM445 318L397 358A266 266 0 0 1 360 301L416 274A204 204 0 0 0 445 318ZM669 -6L690 -64A266 266 0 0 1 761 -25L724 24A204 204 0 0 0 669 -6ZM758 57L806 17A266 266 0 0 1 841 74L785 100A204 204 0 0 0 758 57ZM785 100L841 74A266 266 0 0 1 862 143L801 153A204 204 0 0 0 785 100Z"/><path fill="#ea9fbd" d="M788 266L845 290A266 266 0 0 1 812 347L763 309A204 204 0 0 0 788 266ZM680 374L705 431A266 266 0 0 1 636 449L628 388A204 204 0 0 0 680 374ZM529 377L507 435A266 266 0 0 1 443 401L480 351A204 204 0 0 0 529 377ZM480 351L443 401A266 266 0 0 1 397 358L445 318A204 204 0 0 0 480 351ZM398 216L337 225A266 266 0 0 1 336 156L397 163A204 204 0 0 0 398 216ZM397 163L336 156A266 266 0 0 1 352 89L410 112A204 204 0 0 0 397 163ZM410 112L352 89A266 266 0 0 1 387 27L437 64A204 204 0 0 0 410 112ZM471 28L432 -20A266 266 0 0 1 498 -60L522 -2A204 204 0 0 0 471 28ZM724 24L761 -25A266 266 0 0 1 806 17L758 57A204 204 0 0 0 724 24Z"/><path fill="#dc82b4" d="M583 389L577 451A266 266 0 0 1 507 435L529 377A204 204 0 0 0 583 389ZM416 274L360 301A266 266 0 0 1 337 225L398 216A204 204 0 0 0 416 274ZM801 153L862 143A266 266 0 0 1 864 219L802 212A204 204 0 0 0 801 153Z"/><path fill="#e2566c" d="M437 64L387 27A266 266 0 0 1 432 -20L471 28A204 204 0 0 0 437 64ZM768 392L815 450A340 340 0 0 1 764 484L728 419A266 266 0 0 0 768 392ZM855 111L926 90A340 340 0 0 1 938 153L865 160A266 266 0 0 0 855 111ZM1018 84L1125 58A540 540 0 0 1 1139 157L1029 163A430 430 0 0 0 1018 84Z"/><path fill="#7b8ae8" d="M856 259L927 280A340 340 0 0 1 900 346L835 311A266 266 0 0 0 856 259ZM835 311L900 346A340 340 0 0 1 867 396L809 350A266 266 0 0 0 835 311ZM479 423L446 489A340 340 0 0 1 388 452L434 394A266 266 0 0 0 479 423ZM336 215L262 223A340 340 0 0 1 261 161L335 166A266 266 0 0 0 336 215ZM394 17L337 -30A340 340 0 0 1 377 -71L425 -15A266 266 0 0 0 394 17ZM865 213L938 221A340 340 0 0 1 927 280L856 259A266 266 0 0 0 865 213Z"/><path fill="#ae93ea" d="M809 350L867 396A340 340 0 0 1 815 450L768 392A266 266 0 0 0 809 350ZM367 315L303 351A340 340 0 0 1 277 291L347 268A266 266 0 0 0 367 315ZM347 268L277 291A340 340 0 0 1 262 223L336 215A266 266 0 0 0 347 268Z"/><path fill="#9585e4" d="M434 394L388 452A340 340 0 0 1 341 406L397 358A266 266 0 0 0 434 394ZM397 358L341 406A340 340 0 0 1 303 351L367 315A266 266 0 0 0 397 358ZM335 166L261 161A340 340 0 0 1 272 98L343 117A266 266 0 0 0 335 166ZM343 117L272 98A340 340 0 0 1 297 31L363 65A266 266 0 0 0 343 117ZM363 65L297 31A340 340 0 0 1 337 -30L394 17A266 266 0 0 0 363 65ZM764 -24L809 -82A340 340 0 0 1 857 -37L801 12A266 266 0 0 0 764 -24ZM801 12L857 -37A340 340 0 0 1 895 17L831 53A266 266 0 0 0 801 12ZM831 53L895 17A340 340 0 0 1 926 90L855 111A266 266 0 0 0 831 53Z"/><path fill="#58b98f" d="M865 160L938 153A340 340 0 0 1 938 221L865 213A266 266 0 0 0 865 160Z"/><path fill="#5590e8" d="M933 257L1021 276A430 430 0 0 1 992 362L910 325A340 340 0 0 0 933 257ZM880 378L955 429A430 430 0 0 1 898 496L835 431A340 340 0 0 0 880 378ZM320 378L245 429A430 430 0 0 1 200 343L283 310A340 340 0 0 0 320 378ZM940 191L1030 192A430 430 0 0 1 1021 276L933 257A340 340 0 0 0 940 191Z"/><path fill="#7ba0ee" d="M910 325L992 362A430 430 0 0 1 955 429L880 378A340 340 0 0 0 910 325ZM358 425L295 489A430 430 0 0 1 245 429L320 378A340 340 0 0 0 358 425ZM283 310L200 343A430 430 0 0 1 179 274L267 256A340 340 0 0 0 283 310ZM267 256L179 274A430 430 0 0 1 170 175L260 177A340 340 0 0 0 267 256ZM266 121L178 104A430 430 0 0 1 204 18L287 53A340 340 0 0 0 266 121ZM934 121L1022 104A430 430 0 0 1 1030 192L940 191A340 340 0 0 0 934 121Z"/><path fill="#66b2f0" d="M260 177L170 175A430 430 0 0 1 178 104L266 121A340 340 0 0 0 260 177ZM287 53L204 18A430 430 0 0 1 241 -51L316 -2A340 340 0 0 0 287 53ZM882 -3L957 -54A430 430 0 0 1 998 23L915 57A340 340 0 0 0 882 -3ZM915 57L998 23A430 430 0 0 1 1022 104L934 121A340 340 0 0 0 915 57Z"/><path fill="#95d8f2" d="M1018 287L1125 313A540 540 0 0 1 1096 400L995 356A430 430 0 0 0 1018 287ZM229 404L134 459A540 540 0 0 1 98 386L200 345A430 430 0 0 0 229 404ZM185 75L78 46A540 540 0 0 1 104 -26L205 17A430 430 0 0 0 185 75Z"/><path fill="#73caec" d="M200 345L98 386A540 540 0 0 1 73 304L180 280A430 430 0 0 0 200 345ZM180 280L73 304A540 540 0 0 1 61 224L171 216A430 430 0 0 0 180 280ZM1001 30L1103 -10A540 540 0 0 1 1125 58L1018 84A430 430 0 0 0 1001 30ZM1029 163L1139 157A540 540 0 0 1 1139 225L1029 217A430 430 0 0 0 1029 163Z"/><path fill="#61bfd0" d="M171 216L61 224A540 540 0 0 1 62 141L171 150A430 430 0 0 0 171 216ZM171 150L62 141A540 540 0 0 1 78 46L185 75A430 430 0 0 0 171 150ZM205 17L104 -26A540 540 0 0 1 137 -92L232 -36A430 430 0 0 0 205 17ZM972 -29L1067 -84A540 540 0 0 1 1103 -10L1001 30A430 430 0 0 0 972 -29ZM1029 217L1139 225A540 540 0 0 1 1125 313L1018 287A430 430 0 0 0 1029 217Z"/><path fill="#aee0f6" d="M1127 305L1273 338A690 690 0 0 1 1233 461L1095 402A540 540 0 0 0 1127 305ZM135 460L5 536A690 690 0 0 1 -37 450L101 393A540 540 0 0 0 135 460ZM101 393L-37 450A690 690 0 0 1 -71 347L75 312A540 540 0 0 0 101 393ZM1097 -25L1235 -84A690 690 0 0 1 1271 26L1125 61A540 540 0 0 0 1097 -25ZM1125 61L1271 26A690 690 0 0 1 1287 124L1138 137A540 540 0 0 0 1125 61Z"/><path fill="#94cdf1" d="M75 312L-71 347A690 690 0 0 1 -88 237L61 226A540 540 0 0 0 75 312ZM61 226L-88 237A690 690 0 0 1 -87 125L62 139A540 540 0 0 0 61 226ZM62 139L-87 125A690 690 0 0 1 -67 10L78 48A540 540 0 0 0 62 139Z"/><path fill="#c6e9f8" d="M78 48L-67 10A690 690 0 0 1 -32 -91L105 -30A540 540 0 0 0 78 48ZM1137 240L1287 255A690 690 0 0 1 1273 338L1127 305A540 540 0 0 0 1137 240Z"/></g>
+    <rect x="300" width="600" height="440" fill="url(#glow)"/>
+    <path d="M588 92h24v62h52v24h-52v112h-24V178h-52v-24h52Z" fill="#fff" stroke="#d3a94c" stroke-width="3" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="cross" viewBox="0 0 24 24"><path d="M10.6 3h2.8v5.2H18V11h-4.6v10h-2.8V11H6V8.2h4.6Z" fill="currentColor" stroke="none"/></symbol>
+</svg>
 
 <main id="setup" hidden>
+  <svg id="hero" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#glass" width="1200" height="400"/></svg>
   <div>
     <h1 data-t="setupTitle"></h1>
     <p data-t="setupLead"></p>
@@ -133,17 +193,24 @@ dialog .check{display:flex;gap:12px;align-items:center;min-height:44px}
     </div>
     <button class="icon" id="smaller" type="button" data-a="smaller"><b>A</b></button>
     <button class="icon" id="bigger" type="button" data-a="bigger"><b class="big">A</b></button>
+    <button class="icon" id="openBank" type="button" data-a="myWords"><svg viewBox="0 0 24 24"><path d="M6 3.5h12v17l-6-4.2-6 4.2Z"/></svg><b id="bankCount"></b></button>
     <button class="icon" id="openSet" type="button" data-a="settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
   </header>
 
   <div id="stage">
     <section class="pane blank" id="paneKo" data-a="korean">
       <div class="log" role="log" aria-live="off" tabindex="0" lang="ko"></div>
+      <div id="card" role="status" hidden><span lang="ko"></span><strong lang="en"></strong><button type="button" data-t="remove"></button></div>
       <button class="latest" type="button" data-t="latest" hidden></button>
     </section>
     <section class="pane blank" id="paneEn" data-a="english">
+      <div class="rule" aria-hidden="true"><svg><use href="#cross"/></svg></div>
       <div class="log" role="log" tabindex="0" lang="en">
-        <div id="hint"><h2 data-t="hintTitle"></h2><p class="small" id="hintText"></p></div>
+        <div id="hint">
+          <svg viewBox="484 4 232 394" aria-hidden="true"><g clip-path="url(#arch)"><use href="#glass" width="1200" height="400"/></g><path d="M490 392V190C490 105 540 45 600 10C660 45 710 105 710 190V392Z" stroke="#d3a94c" stroke-width="5"/></svg>
+          <blockquote><span data-t="verse"></span><cite data-t="verseRef"></cite></blockquote>
+          <h2 data-t="hintTitle"></h2><p class="small" id="hintText"></p>
+        </div>
       </div>
       <button id="behind" type="button" hidden></button>
       <button class="latest" type="button" data-t="latest" hidden></button>
@@ -168,8 +235,11 @@ dialog .check{display:flex;gap:12px;align-items:center;min-height:44px}
 <dialog id="settings">
   <form method="dialog">
     <div class="head"><h2 data-t="settings"></h2><button class="solid" data-t="done"></button></div>
+    <label><span data-t="lookLabel"></span>
+      <select class="field" id="look"><option value="bright" data-t="lookBright"></option><option value="evening" data-t="lookEvening"></option></select>
+    </label>
     <label><span data-t="voiceLabel"></span>
-      <select class="field" id="voiceName"><option value="Kore">Kore</option><option value="Fola">Fola</option><option value="" data-t="voiceMatch"></option></select>
+      <select class="field" id="voiceName"></select>
       <span class="small" data-t="voiceNote"></span>
     </label>
     <label><span data-t="micLabel"></span>
@@ -197,6 +267,20 @@ dialog .check{display:flex;gap:12px;align-items:center;min-height:44px}
   </form>
 </dialog>
 
+<dialog id="bank">
+  <form method="dialog">
+    <div class="head"><h2 data-t="myWords"></h2><button class="solid" data-t="done"></button></div>
+    <p class="small" data-t="bankHow"></p>
+    <div class="row" id="bankTools">
+      <div class="seg" role="group"><button type="button" data-known="0"></button><button type="button" data-known="1"></button></div>
+      <label class="check"><input type="checkbox" id="cover"><span data-t="cover"></span></label>
+    </div>
+    <ul id="bankList"></ul>
+    <div class="row"><button class="quiet" type="button" id="bankSave" data-t="bankSave"></button><button class="quiet" type="button" id="bankUndo" data-t="undo" hidden></button><span class="small" id="bankMsg" role="status"></span></div>
+    <p class="small" data-t="bankNote"></p>
+  </form>
+</dialog>
+
 <dialog id="consent">
   <div>
     <h2 data-t="consentTitle"></h2>
@@ -221,20 +305,22 @@ en: {
   dataNote:'On Google’s free plan, Google may use the audio to improve its products, and people may review it. You must be 18 or older to use the key.',
   keyEmpty:'Paste your Gemini API key first.', keyBad:'Google did not accept this key. Copy the whole key and paste it again.', keyModel:'This key works, but it cannot use the translation model. Create a key in a new project.',
   otherLang:'한국어로 보기', sermon:'Sermon', group:'Small group', smaller:'Smaller text', bigger:'Larger text', settings:'Settings', modesLabel:'What are you listening to?',
+  verse:'“We hear them speaking in our languages the mighty works of God!”', verseRef:'Acts 2:11, World English Bible', lookLabel:'Screen', lookBright:'Bright', lookEvening:'Evening, for a dark room',
   hintTitle:'Press Start when the Korean begins', hintSermon:'Sit near a loudspeaker and keep the microphone uncovered. Press Stop during songs.', hintGroup:'Lay the phone in the middle of the table, so it hears everyone.',
   latest:'Go to latest', behind:s=>`Voice is ${s} s behind. Skip to now`,
   start:'Start', stop:'Stop', voiceOn:'Voice on', voiceOff:'Voice off', blackBtn:'Black screen', blackHint:'Still translating. Tap twice to go back.',
   idle:'Ready', mic:'Opening microphone…', connecting:'Connecting…', live:'Listening', retry:'Reconnecting…', offline:'No internet. Waiting to reconnect…', sampleOn:'Sample captions',
   quietHint:'It is hard to hear. Move the phone closer to the speaker.',
-  earphones:'Voice on. Use earphones, so the phone does not hear itself.',
+  earphones:'Voice on. Earphones work best.',
   errMic:'The microphone is blocked. Allow it for this site in your browser settings, then press Start.', errNoMic:'No microphone was found.',
   errMicBusy:'The microphone could not be opened. Close other apps that use it, then press Start.',
   errSecure:'The microphone only works on an https:// address. Open this page from a web link.',
   errKey:'Google did not accept the key. Enter it again in Settings.', errQuota:'The free limit for now is used up. Wait a while, then press Start.',
   errNet:'Could not reach Google. Check the internet, then press Start.', errOther:r=>`Google closed the connection: ${r}`, errAudio:'This browser cannot process audio. Update it, or use Chrome or Safari.',
-  done:'Done', voiceLabel:'English voice', voiceMatch:'Sound like the speaker', voiceNote:'“Sound like the speaker” imitates the person’s voice. Ask them first.', micLabel:'Microphone', micAuto:'Automatic', micNote:'With wireless earbuds, choose the phone’s own microphone. The earbud microphone cannot hear a distant speaker.',
+  done:'Done', voiceLabel:'English voice', voiceMatch:'Same voice as the speaker', voiceNote:'“Same voice as the speaker” imitates the person who is talking. Ask them first.', women:'Women’s voices', men:'Men’s voices', voiceGone:'Google does not offer that voice now. Using the speaker’s own voice.', micLabel:'Microphone', micAuto:'Automatic', micNote:'With wireless earbuds, choose the phone’s own microphone. The earbud microphone cannot hear a distant speaker.',
   showKo:'Show Korean and English together', korean:'Korean', english:'English', emptyKo:'Korean appears here', emptyEn:'English appears here', koHead:'Korean as heard', enHead:'English', wordsLabel:'Church words', wordsNote:'One per line, Korean = English. Add your pastor’s and members’ names here.', wordsReset:'Restore the original words',
   share:'Save captions', clear:'Clear captions', shared:'Saved.', copied:'Copied.', nothing:'There are no captions yet.', keyDrop:'Change or remove the key',
+  myWords:'My words', remove:'Remove', undo:'Undo', bankHow:'Tap a Korean word in the captions to save it here with its English meaning.', learning:n=>`To learn ${n}`, learned:n=>`Learned ${n}`, cover:'Hide the English', reveal:'Show', know:'I know it', again:'Learn again', finding:'Finding the meaning…', noMeaning:'No meaning yet', needKey:'The meaning needs your API key', noWords:'No words here yet.', noLearned:'Words you mark “I know it” move here.', bankSave:'Save list as a file', deleted:w=>`Removed ${w}.`, bankNote:'The list stays in this browser on this device. Save it as a file now and then to keep it.',
   aiNote:'This is AI translation and it makes mistakes. Check anything important with someone who speaks Korean.',
   consentTitle:'Ask the group first', consentText:'The phone sends everyone’s voice to Google. On the free plan, Google may use it to improve its products, and people may review it. Stop before anyone shares something private.',
   agree:'Everyone agreed. Start', notNow:'Not now', fileHead:'AI translation. It may contain mistakes.'
@@ -248,20 +334,22 @@ ko: {
   dataNote:'Google 무료 등급에서는 음성이 제품 개선에 쓰일 수 있고 사람이 검토할 수도 있습니다. 키는 만 18세 이상만 사용할 수 있습니다.',
   keyEmpty:'먼저 Gemini API 키를 붙여넣어 주세요.', keyBad:'Google이 이 키를 받아들이지 않았습니다. 키 전체를 복사해 다시 붙여넣어 주세요.', keyModel:'키는 맞지만 통역 모델을 쓸 수 없습니다. 새 프로젝트에서 키를 만들어 주세요.',
   otherLang:'View in English', sermon:'설교', group:'나눔', smaller:'글씨 작게', bigger:'글씨 크게', settings:'설정', modesLabel:'무엇을 듣나요?',
+  verse:'“우리가 다 우리의 각 방언으로 하나님의 큰 일을 말함을 듣는도다”', verseRef:'사도행전 2:11, 개역한글', lookLabel:'화면', lookBright:'밝게', lookEvening:'저녁, 어두운 예배당용',
   hintTitle:'한국어가 시작되면 시작을 누르세요', hintSermon:'스피커 가까이에 앉고 마이크를 가리지 마세요. 찬양 시간에는 중지를 누르세요.', hintGroup:'모두의 목소리가 들리도록 휴대폰을 테이블 가운데에 두세요.',
   latest:'최신 자막으로', behind:s=>`음성이 ${s}초 늦습니다. 지금으로 건너뛰기`,
   start:'시작', stop:'중지', voiceOn:'음성 켜짐', voiceOff:'음성 꺼짐', blackBtn:'화면 어둡게', blackHint:'계속 통역 중입니다. 두 번 누르면 돌아갑니다.',
   idle:'준비됨', mic:'마이크 여는 중…', connecting:'연결 중…', live:'듣는 중', retry:'다시 연결 중…', offline:'인터넷이 끊겼습니다. 연결을 기다리는 중…', sampleOn:'예시 자막',
   quietHint:'소리가 작습니다. 휴대폰을 말하는 사람 쪽으로 옮겨 주세요.',
-  earphones:'음성을 켰습니다. 휴대폰이 자기 소리를 듣지 않도록 이어폰을 쓰세요.',
+  earphones:'음성을 켰습니다. 이어폰을 쓰면 가장 좋습니다.',
   errMic:'마이크가 차단되어 있습니다. 브라우저 설정에서 이 사이트의 마이크를 허용한 뒤 시작을 누르세요.', errNoMic:'마이크를 찾지 못했습니다.',
   errMicBusy:'마이크를 열지 못했습니다. 마이크를 쓰는 다른 앱을 닫고 시작을 누르세요.',
   errSecure:'마이크는 https:// 주소에서만 작동합니다. 웹 링크로 이 페이지를 열어 주세요.',
   errKey:'Google이 키를 받아들이지 않았습니다. 설정에서 다시 입력해 주세요.', errQuota:'지금 쓸 수 있는 무료 한도를 다 썼습니다. 잠시 후 시작을 누르세요.',
   errNet:'Google에 연결하지 못했습니다. 인터넷을 확인하고 시작을 누르세요.', errOther:r=>`Google이 연결을 끊었습니다: ${r}`, errAudio:'이 브라우저는 오디오를 처리할 수 없습니다. 업데이트하거나 Chrome 또는 Safari를 쓰세요.',
-  done:'완료', voiceLabel:'영어 음성', voiceMatch:'말하는 사람과 비슷하게', voiceNote:'“말하는 사람과 비슷하게”는 그 사람의 목소리를 흉내 냅니다. 먼저 동의를 구하세요.', micLabel:'마이크', micAuto:'자동', micNote:'무선 이어폰을 쓸 때는 휴대폰 자체 마이크를 고르세요. 이어폰 마이크는 멀리 있는 소리를 잘 듣지 못합니다.',
+  done:'완료', voiceLabel:'영어 음성', voiceMatch:'말하는 사람과 같은 목소리', voiceNote:'“말하는 사람과 같은 목소리”는 지금 말하는 사람의 목소리를 흉내 냅니다. 먼저 동의를 구하세요.', women:'여성 목소리', men:'남성 목소리', voiceGone:'지금은 그 목소리를 쓸 수 없어 말하는 사람의 목소리로 바꿨습니다.', micLabel:'마이크', micAuto:'자동', micNote:'무선 이어폰을 쓸 때는 휴대폰 자체 마이크를 고르세요. 이어폰 마이크는 멀리 있는 소리를 잘 듣지 못합니다.',
   showKo:'한국어와 영어 함께 보기', korean:'한국어', english:'영어', emptyKo:'여기에 한국어가 나옵니다', emptyEn:'여기에 영어가 나옵니다', koHead:'들은 한국어', enHead:'영어', wordsLabel:'교회 용어', wordsNote:'한 줄에 하나씩, 한국어 = 영어. 목사님과 성도 이름도 여기에 추가하세요.', wordsReset:'처음 용어로 되돌리기',
   share:'자막 저장', clear:'자막 지우기', shared:'저장했습니다.', copied:'복사했습니다.', nothing:'아직 자막이 없습니다.', keyDrop:'키 변경 또는 삭제',
+  myWords:'단어장', remove:'삭제', undo:'되돌리기', bankHow:'자막에서 한국어 단어를 누르면 영어 뜻과 함께 여기에 저장됩니다.', learning:n=>`공부할 단어 ${n}`, learned:n=>`외운 단어 ${n}`, cover:'영어 가리기', reveal:'보기', know:'외웠어요', again:'다시 공부', finding:'뜻을 찾는 중…', noMeaning:'아직 뜻이 없습니다', needKey:'뜻을 찾으려면 API 키가 필요합니다', noWords:'아직 단어가 없습니다.', noLearned:'“외웠어요”를 누른 단어가 여기로 옵니다.', bankSave:'파일로 저장', deleted:w=>`${w} 삭제했습니다.`, bankNote:'단어장은 이 기기의 이 브라우저에만 저장됩니다. 가끔 파일로 저장해 두세요.',
   aiNote:'AI 번역이라 틀릴 수 있습니다. 중요한 내용은 한국어를 아는 분께 확인하세요.',
   consentTitle:'먼저 모두에게 동의를 구하세요', consentText:'휴대폰이 모든 사람의 목소리를 Google로 보냅니다. 무료 등급에서는 제품 개선에 쓰일 수 있고 사람이 검토할 수도 있습니다. 사적인 이야기를 나누기 전에는 중지하세요.',
   agree:'모두 동의했습니다. 시작', notNow:'나중에', fileHead:'AI 번역이며 틀린 부분이 있을 수 있습니다.'
@@ -319,6 +407,12 @@ const WORDS = `하나님 = God
 한어부 = Korean ministry (KM)
 영어부 = English ministry (EM)`;
 
+/* Google's 30 core voices, with Google's own one-word descriptions */
+const VOICES = {
+  women:[['Sulafat','Warm','따뜻한'],['Vindemiatrix','Gentle','온화한'],['Achernar','Soft','부드러운'],['Gacrux','Mature','성숙한'],['Kore','Firm','단단한'],['Erinome','Clear','또렷한'],['Despina','Smooth','매끄러운'],['Callirrhoe','Easy-going','편안한'],['Aoede','Breezy','산뜻한'],['Autonoe','Bright','밝은'],['Zephyr','Bright','환한'],['Laomedeia','Upbeat','경쾌한'],['Leda','Youthful','젊은'],['Pulcherrima','Forward','시원시원한']],
+  men:[['Charon','Informative','설명하는 듯한'],['Schedar','Even','차분한'],['Achird','Friendly','친근한'],['Sadaltager','Knowledgeable','지적인'],['Rasalgethi','Informative','안내하는 듯한'],['Iapetus','Clear','또렷한'],['Algieba','Smooth','매끄러운'],['Umbriel','Easy-going','편안한'],['Orus','Firm','단단한'],['Alnilam','Firm','굳건한'],['Zubenelgenubi','Casual','편한'],['Algenib','Gravelly','걸걸한'],['Enceladus','Breathy','숨결 섞인'],['Puck','Upbeat','경쾌한'],['Sadachbia','Lively','생기 있는'],['Fenrir','Excitable','활기찬']]
+};
+
 /* ---------- Saved choices ---------- */
 const store = {
   get(k, d){ try{ const v = localStorage.getItem('kmt.'+k); return v === null ? d : v; }catch{ return d; } },
@@ -327,7 +421,7 @@ const store = {
 };
 const opt = {
   key: store.get('key',''), lang: store.get('lang','en'),
-  mode: store.get('mode','sermon'), voice: store.get('voice','0') === '1', voiceName: store.get('voiceName','Kore'),
+  mode: store.get('mode','sermon'), voice: store.get('voice','0') === '1', voiceName: store.get('voiceName',''),
   mic: store.get('mic',''), split: store.get('split','1') === '1', size: +store.get('size','26') || 26, words: store.get('words', WORDS)
 };
 let T = TEXT[opt.lang] || TEXT.en;
@@ -346,13 +440,14 @@ ${scene}
 Translate only what is said. Do not add explanations, comments or verses.
 Korean often leaves out the subject of a sentence. Work it out from the context, and do not invent a name.
 Give Bible books their English names and keep chapter and verse numbers exact. When Scripture is read aloud, use wording familiar from modern English Bibles.
+The speaker may mix English words or whole sentences into the Korean. Keep them in the translation, as spoken.
 Romanize Korean names and put the church title first, so 김 집사님 is Deacon Kim.
 Always translate these words this way:
 ${words}`;
 }
 
 function setupMessage(){
-  const generationConfig = { responseModalities:['AUDIO'], translationConfig:{ targetLanguageCode:'en', echoTargetLanguage:false } };
+  const generationConfig = { responseModalities:['AUDIO'], translationConfig:{ targetLanguageCode:'en', echoTargetLanguage:keepsEnglish() } };
   if (opt.voiceName) generationConfig.speechConfig = { voiceConfig:{ prebuiltVoiceConfig:{ voiceName: opt.voiceName } } };
   return { setup:{ model:'models/'+MODEL, systemInstruction:{ parts:[{ text: guidance() }] }, inputAudioTranscription:{}, outputAudioTranscription:{}, generationConfig } };
 }
@@ -360,7 +455,7 @@ function setupMessage(){
 /* One connection. `on` gets ready, input, output, audio, away and close. */
 class Link {
   constructor(on){
-    this.on = on; this.ready = false; this.done = false;
+    this.on = on; this.ready = false; this.done = false; this.keeps = keepsEnglish();
     const ws = this.ws = new WebSocket(`wss://${HOST}/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(opt.key)}`);
     ws.binaryType = 'arraybuffer';
     this.timer = setTimeout(() => { if (!this.ready) this.fail(4000, ''); }, 12000);
@@ -405,11 +500,86 @@ async function checkKey(key){
   }catch{ return 'unknown'; }
 }
 
-/* ---------- Microphone: any sample rate in, 16 kHz 16-bit mono out, 100 ms at a time ---------- */
+/* ---------- Microphone: any sample rate in, 16 kHz 16-bit mono out, 100 ms at a time.
+   Input 0 is the microphone. Input 1 is exactly what this app is playing, so its own voice can be taken out. ---------- */
 const CAPTURE = `
-class Capture extends AudioWorkletProcessor{
+/* Removes this app's own voice from the microphone. It knows what it played (the reference), learns how the
+   phone and the room change it, subtracts that, then turns down the remainder only where nobody else is speaking.
+   Partitioned-block frequency-domain Kalman filter: 16 kHz, 16 ms blocks, 640 ms of echo path. */
+class EchoRemover{
   constructor(){
-    super();
+    const N=this.N=256, M=this.M=512, P=this.P=40, B=this.B=257, f=n=>new Float32Array(n);
+    this.cos=f(M/2); this.sin=f(M/2); this.rev=new Uint16Array(M);
+    for(let i=0;i<M/2;i++){ this.cos[i]=Math.cos(2*Math.PI*i/M); this.sin[i]=-Math.sin(2*Math.PI*i/M); }
+    for(let i=0;i<M;i++){ let r=0; for(let b=0;b<9;b++) if(i>>b&1) r|=1<<(8-b); this.rev[i]=r; }
+    this.re=f(M); this.im=f(M); this.Xr=f(P*B); this.Xi=f(P*B); this.Wr=f(P*B); this.Wi=f(P*B);
+    this.C=f(P*B); for(let p=0;p<P;p++) this.C.fill(2*Math.exp(-p/20),p*B,p*B+B);      // how unsure we are of each part of the path
+    this.xo=f(N); this.y=f(N); this.e=f(N); this.head=0; this.turn=0; this.idle=1e9; this.S=f(B).fill(1e-3); this.D=f(B); this.R=f(B);
+    this.win=f(M); for(let i=0;i<M;i++) this.win[i]=Math.sin(Math.PI*(i+.5)/M);
+    this.eo=f(N); this.yo=f(N); this.ov=f(N); this.out=f(N); this.Pe=f(B); this.Py=f(B); this.G=f(B).fill(1); this.leak=f(B).fill(.5); this.wide=.5; this.hold=0; this.near=false;
+  }
+  fft(re,im,inv){
+    const M=this.M, rev=this.rev, cs=this.cos, sn=this.sin;
+    for(let i=0;i<M;i++){ const j=rev[i]; if(j>i){ let t=re[i]; re[i]=re[j]; re[j]=t; t=im[i]; im[i]=im[j]; im[j]=t; } }
+    for(let s=2;s<=M;s<<=1){ const h=s>>1, q=M/s;
+      for(let k=0;k<h;k++){ const c=cs[k*q], w=inv?-sn[k*q]:sn[k*q];
+        for(let a=k;a<M;a+=s){ const b=a+h, tr=re[b]*c-im[b]*w, ti=re[b]*w+im[b]*c; re[b]=re[a]-tr; im[b]=im[a]-ti; re[a]+=tr; im[a]+=ti; } } }
+    if(inv) for(let i=0;i<M;i++){ re[i]/=M; im[i]/=M; }
+  }
+  back(){ const {re,im,B,M}=this; im[0]=im[B-1]=0; for(let k=1;k<B-1;k++){ re[M-k]=re[k]; im[M-k]=-im[k]; } this.fft(re,im,true); }
+  /* d: microphone block, x: what the app played. Returns the cleaned block, 16 ms later. */
+  run(d,x){
+    const {N,P,B,re,im,Xr,Xi,Wr,Wi,C,S,D,R,y,e}=this;
+    let ex=0; for(let i=0;i<N;i++) ex+=x[i]*x[i];
+    this.idle = ex/N>1e-7 ? 0 : this.idle+1;
+    this.head=(this.head+P-1)%P;
+    re.set(this.xo); re.set(x,N); im.fill(0); this.xo.set(x); this.fft(re,im,false);
+    const h=this.head*B; for(let k=0;k<B;k++){ Xr[h+k]=re[k]; Xi[h+k]=im[k]; }
+    if(this.idle>P+20){ y.fill(0); R.fill(0); return this.post(d,y,false); }
+    re.fill(0); im.fill(0); R.fill(0);
+    for(let p=0;p<P;p++){ const w=p*B, o=((this.head+p)%P)*B;
+      for(let k=0;k<B;k++){ const a=Wr[w+k], b=Wi[w+k], c=Xr[o+k], g=Xi[o+k]; re[k]+=a*c-b*g; im[k]+=a*g+b*c; R[k]+=(c*c+g*g)*C[w+k]; } }
+    this.back(); for(let i=0;i<N;i++){ y[i]=re[N+i]; e[i]=d[i]-y[i]; }
+    re.fill(0); im.fill(0); re.set(e,N); this.fft(re,im,false);
+    const Er=this.Er||=new Float32Array(B), Ei=this.Ei||=new Float32Array(B);
+    for(let k=0;k<B;k++){
+      const p=re[k]*re[k]+im[k]*im[k]; D[k]=.7*D[k]+.3*p;                            // everything the filter does not explain
+      S[k]=Math.max(.5*Math.max(p,D[k]),1e-5);
+      const g=1/(R[k]+2*S[k]); Er[k]=re[k]*g; Ei[k]=im[k]*g;
+    }
+    const A2=.9996, A=Math.sqrt(A2);
+    for(let p=0;p<P;p++){ const w=p*B, o=((this.head+p)%P)*B;
+      for(let k=0;k<B;k++){ const a=Xr[o+k], b=Xi[o+k], c=C[w+k], q=w+k;
+        Wr[q]=A*Wr[q]+c*(a*Er[k]+b*Ei[k]); Wi[q]=A*Wi[q]+c*(a*Ei[k]-b*Er[k]);
+        C[q]=A2*(1-.5*c*(a*a+b*b)/(R[k]+2*S[k]))*c+(1-A2)*(Wr[q]*Wr[q]+Wi[q]*Wi[q])+1e-9; } }
+    for(let n=0;n<8;n++){ const w=(this.turn++%P)*B; for(let k=0;k<B;k++){ re[k]=Wr[w+k]; im[k]=Wi[w+k]; } this.back();
+      re.fill(0,N); im.fill(0); this.fft(re,im,false); for(let k=0;k<B;k++){ Wr[w+k]=re[k]; Wi[w+k]=im[k]; } }
+    return this.post(e,y,true);
+  }
+  post(e,y,active){
+    const {N,M,B,re,im,win,Pe,Py,G,R,leak,out}=this;
+    if(active){ re.set(this.yo); re.set(y,N); im.fill(0); for(let i=0;i<M;i++) re[i]*=win[i]; this.fft(re,im,false); for(let k=0;k<B;k++) Py[k]=.5*Py[k]+.5*(re[k]*re[k]+im[k]*im[k]); }
+    this.yo.set(y);
+    re.set(this.eo); re.set(e,N); im.fill(0); this.eo.set(e); for(let i=0;i<M;i++) re[i]*=win[i]; this.fft(re,im,false);
+    let te=0,ty=0; for(let k=3;k<B;k++){ Pe[k]=.5*Pe[k]+.5*(re[k]*re[k]+im[k]*im[k]); te+=Pe[k]; if(active) ty+=Py[k]; }
+    if(active && ty>1e-3){
+      const q=te/ty; this.wide = q<this.wide ? .8*this.wide+.2*q : Math.min(1,this.wide*1.003);     // share of the echo that survives
+      this.hold = te > 6*this.wide*ty+1e-3 ? 12 : this.hold-1; this.near = this.hold>0;
+      for(let k=3;k<B;k++){
+        const r=Pe[k]/(Py[k]+1e-9); leak[k] = r<leak[k] ? .8*leak[k]+.2*r : Math.min(1,leak[k]*1.003);
+        const rest=3*Math.max(leak[k],.6*this.wide)*Py[k], g=this.near ? Math.max(.05,1-rest/(Pe[k]+1e-9)) : .005;
+        G[k] += (g-G[k])*(g>G[k]?.6:.6);
+      }
+    } else { this.near=true; for(let k=0;k<B;k++) G[k]+=(1-G[k])*.6; }
+    G[0]=G[1]=G[2]=G[3];
+    for(let k=0;k<B;k++){ re[k]*=G[k]; im[k]*=G[k]; } this.back();
+    for(let i=0;i<N;i++){ out[i]=this.ov[i]+re[i]*win[i]; this.ov[i]=re[N+i]*win[N+i]; }
+    this.lin=te; this.ech=ty; return out;
+  }
+}
+
+class Resampler{
+  constructor(){
     this.step = sampleRate/16000;
     const fc = Math.min(.5, .5/this.step)*.92;           // low-pass just under the new Nyquist limit
     this.H = Math.ceil(18*Math.max(1,this.step)); this.O = 256;
@@ -417,47 +587,65 @@ class Capture extends AudioWorkletProcessor{
     for(let i=0;i<=n;i++){ const x=i/this.O, w=.42+.5*Math.cos(Math.PI*x/this.H)+.08*Math.cos(2*Math.PI*x/this.H);
       this.k[i] = (x===0 ? 2*fc : Math.sin(2*Math.PI*fc*x)/(Math.PI*x))*w; }
     this.b = new Float32Array(16384); this.n = this.H; this.t = this.H;
-    this.out = new Int16Array(1600); this.m = 0; this.sum = 0;
   }
-  process(inputs){
-    const ch = inputs[0]; if(!ch || !ch[0]) return true;
-    const L = ch[0].length;
-    for(let i=0;i<L;i++){ let s=0; for(const c of ch) s+=c[i]; this.b[this.n++] = s/ch.length; }
+  push(ch,L,out,at){
+    const c=ch.length; for(let i=0;i<L;i++){ let v=0; for(let j=0;j<c;j++) v+=ch[j][i]; this.b[this.n++] = c ? v/c : 0; }
     while(this.t+this.H < this.n){
       let y=0; const a=Math.ceil(this.t-this.H), z=Math.floor(this.t+this.H);
       for(let j=a;j<=z;j++){ const p=Math.abs(this.t-j)*this.O, q=p|0; y+=this.b[j]*(this.k[q]+(this.k[q+1]-this.k[q])*(p-q)); }
-      y = Math.max(-1,Math.min(1,y)); this.sum += y*y;
-      this.out[this.m++] = Math.round(y*32767); this.t += this.step;
-      if(this.m===1600){ const pcm=this.out.buffer; this.port.postMessage({pcm,level:Math.sqrt(this.sum/1600)},[pcm]); this.out=new Int16Array(1600); this.m=0; this.sum=0; }
+      out[at++]=y; this.t+=this.step;
     }
-    const cut = Math.floor(this.t-this.H)-1;
+    const cut=Math.floor(this.t-this.H)-1;
     if(cut>8192){ this.b.copyWithin(0,cut,this.n); this.n-=cut; this.t-=cut; }
+    return at;
+  }
+}
+class Capture extends AudioWorkletProcessor{
+  constructor(){
+    super(); this.mic=new Resampler(); this.ref=new Resampler(); this.echo=new EchoRemover();
+    this.d=new Float32Array(1024); this.x=new Float32Array(1024); this.n=0;
+    this.out=new Int16Array(1600); this.m=0; this.sum=0;
+  }
+  process(inputs){
+    const mic=inputs[0]||[], ref=inputs[1]||[], L=(mic[0]||ref[0]||{length:128}).length;
+    if(!mic.length) return true;
+    const n=this.mic.push(mic,L,this.d,this.n); this.ref.push(ref,L,this.x,this.n); this.n=n;
+    while(this.n>=256){
+      const y=this.echo.run(this.d.subarray(0,256),this.x.subarray(0,256));
+      this.d.copyWithin(0,256,this.n); this.x.copyWithin(0,256,this.n); this.n-=256;
+      for(let i=0;i<256;i++){
+        const v=Math.max(-1,Math.min(1,y[i])); this.sum+=v*v; this.out[this.m++]=Math.round(v*32767);
+        if(this.m===1600){ const pcm=this.out.buffer; this.port.postMessage({pcm,level:Math.sqrt(this.sum/1600)},[pcm]); this.out=new Int16Array(1600); this.m=0; this.sum=0; }
+      }
+    }
     return true;
   }
 }
 registerProcessor('capture',Capture);`;
 
 const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
-let ctx, node, stream, source, wake;
+let ctx, node, bus, stream, source, wake, micCancels = false, headset = false;
 
 async function openAudio(){
   try{ if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; }catch{}
   if (!ctx || ctx.state === 'closed'){
-    ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint:'playback' });
+    ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint:'balanced' });
     const url = URL.createObjectURL(new Blob([CAPTURE], { type:'text/javascript' }));
     await ctx.audioWorklet.addModule(url); URL.revokeObjectURL(url);
-    node = new AudioWorkletNode(ctx, 'capture', { numberOfInputs:1, numberOfOutputs:1 });
+    node = new AudioWorkletNode(ctx, 'capture', { numberOfInputs:2, numberOfOutputs:1 });
     const mute = ctx.createGain(); mute.gain.value = 0; node.connect(mute).connect(ctx.destination);
+    bus = ctx.createGain(); bus.connect(ctx.destination); bus.connect(node, 0, 1);   // everything the app says passes here
     node.port.onmessage = e => heard(e.data);
   }
   await ctx.resume();
 }
 
-/* Browser voice processing is tuned for a mouth next to the phone and removes distant speech, so it stays off. */
-const micRules = id => ({ audio:{ channelCount:1, echoCancellation:false, noiseSuppression:false, autoGainControl:true, ...(id ? { deviceId:{ exact:id } } : {}) } });
+/* The browser's own echo removal also weakens distant speech, so it is on only while the English voice can reach the microphone. */
+const needsCancel = () => opt.voice && !headset;
+const micRules = id => ({ audio:{ channelCount:1, echoCancellation:needsCancel(), noiseSuppression:false, autoGainControl:true, ...(id ? { deviceId:{ exact:id } } : {}) } });
 
 async function openMic(){
-  closeMic();
+  closeMic(); await listMics(); micCancels = needsCancel();
   const ask = id => navigator.mediaDevices.getUserMedia(micRules(id));
   let s;
   try{ s = await ask(opt.mic); }
@@ -468,9 +656,17 @@ async function openMic(){
     if (own && !/iphone|ipad/i.test(now.label)){ now.stop(); try{ s = await ask(own.deviceId); }catch{ s = await ask(''); } }
   }
   if (!running){ s.getTracks().forEach(t => t.stop()); return; }
-  stream = s; source = ctx.createMediaStreamSource(s); source.connect(node);
+  if (micCancels){ const t = s.getAudioTracks()[0], c = t.getCapabilities?.().echoCancellation; if (c?.includes?.('all')) await t.applyConstraints({ echoCancellation:'all' }).catch(() => {}); }
+  if (stream){ s.getTracks().forEach(t => t.stop()); return; }
+  stream = s; source = ctx.createMediaStreamSource(s); source.connect(node, 0, 0);
   s.getAudioTracks()[0].onended = () => { if (running) openMic().catch(e => halt(micError(e))); };
   listMics();
+}
+/* The voice or the earphones changed: reopen the microphone and the session if they now need other settings. */
+function refit(){
+  if (!running) return;
+  if (stream && micCancels !== needsCancel()) openMic().catch(e => halt(micError(e)));
+  if (link?.ready && link.keeps !== keepsEnglish()) swap();
 }
 function closeMic(){
   if (source){ source.disconnect(); source = null; }
@@ -481,6 +677,7 @@ const micError = e => e.name === 'NotAllowedError' ? T.errMic : e.name === 'NotF
 async function listMics(){
   const box = $('mic'); let all = [];
   try{ all = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput' && d.label && d.deviceId !== 'default'); }catch{}
+  headset = all.some(d => /airpods|buds|headset|headphone|earphone|beats|hands-?free|bluetooth|에어팟|이어폰|헤드셋|헤드폰|블루투스/i.test(d.label) && !/headset earpiece/i.test(d.label));
   box.replaceChildren(new Option(T.micAuto, ''), ...all.map(d => new Option(d.label, d.deviceId)));
   box.value = all.some(d => d.deviceId === opt.mic) ? opt.mic : '';
 }
@@ -494,12 +691,13 @@ const player = {
     if (n < 3) return;
     const v = new DataView(raw.buffer), buf = ctx.createBuffer(1, n, 24000), out = buf.getChannelData(0);
     for (let i = 0; i < n; i++) out[i] = v.getInt16(i*2, true)/32768;
-    const s = ctx.createBufferSource(); s.buffer = buf; s.connect(ctx.destination);
+    const s = ctx.createBufferSource(); s.buffer = buf; s.connect(bus);
     s.playbackRate.value = this.lag() > 5 ? 1.07 : 1;             // catch up gently when the voice falls behind
     this.at = Math.max(this.at, ctx.currentTime + .15);
     s.start(this.at); this.at += buf.duration/s.playbackRate.value;
     this.live.add(s); s.onended = () => this.live.delete(s);
   },
+  recent(){ return !!ctx && this.at > 0 && ctx.currentTime - this.at < 4; },   // could its sound still be in the room?
   lag(){ return ctx ? Math.max(0, this.at - ctx.currentTime) : 0; },
   stop(){ for (const s of this.live){ s.onended = null; try{ s.stop(); }catch{} } this.live.clear(); this.at = 0; }
 };
@@ -516,8 +714,8 @@ const handlers = {
     for (const c of waiting.splice(0)) l.send(c);
     setTimeout(() => { if (l === link && l.ready && !l.done) tries = 0; }, 8000);
   },
-  input(t){ addKorean(t); },
-  output(t){ en.add(t); },
+  input(t){ hearText(t); },
+  output(t){ en.add(t); if (opt.voice) said.push({ at:Date.now(), words:plain(t) }); },
   audio(d){ player.add(d); },
   away(l){ if (l === link) swap(); },
   close(l, code, reason, was){
@@ -526,6 +724,7 @@ const handlers = {
     link = null;
     if (/quota|exhausted|rate limit|429/i.test(reason)) return halt(T.errQuota);
     if (/api key|permission|unauthenticated|forbidden/i.test(reason)) return halt(T.errKey);
+    if (!was && opt.voiceName && /voice/i.test(reason)){ opt.voiceName = ''; store.del('voiceName'); link = new Link(handlers); tell(T.voiceGone); return; }
     if (!was && (code === 1007 || (code === 1008 && reason))) return halt(T.errOther(reason || code));
     retry();
   }
@@ -584,6 +783,33 @@ function heard({ pcm, level:v }){
 
 async function keepAwake(){ try{ if (navigator.wakeLock && running && !document.hidden) wake = await navigator.wakeLock.request('screen'); }catch{} }
 
+/* ---------- Second net: if some of the app's own voice still gets through, recognise it by its words ----------
+   English that the speaker says is kept. Only English that repeats what the app has just said aloud is dropped. */
+let said = [], heldText = '', heldTimer = 0, leaks = false, copying = false;
+const plain = t => t.toLowerCase().replace(/[^a-z0-9가-힣' ]+/g, ' ').split(/\s+/).filter(Boolean);
+/* While the voice leaks, Google is told to stay silent on English, so the app can never repeat itself. */
+const keepsEnglish = () => !(leaks && needsCancel());
+
+function hearText(t){
+  if (/[가-힣]/.test(t) || !player.recent() || !needsCancel()){ settle(); copying = false; addKorean(t); return; }
+  heldText += t; clearTimeout(heldTimer);
+  if (plain(heldText).length >= 4) settle(); else heldTimer = setTimeout(settle, 900);
+}
+function settle(){
+  clearTimeout(heldTimer); const t = heldText; heldText = ''; if (!t) return;
+  const w = plain(t);
+  if (w.length && isOwn(w)){ if (w.length > 2 && !leaks){ leaks = true; swap(); } return; }
+  addKorean(t);
+  if (!keepsEnglish() && (copying || w.length > 3)){ copying = true; en.add(t); }     // Google leaves this out now, so the captions take it from here
+}
+function isOwn(w){
+  const from = Date.now() - 45000; said = said.filter(x => x.at > from);
+  const own = said.flatMap(x => x.words), one = new Set(own), two = new Set(own.map((x, i) => x + ' ' + own[i+1]));
+  if (w.length < 3) return w.every(x => one.has(x));
+  let hit = 0; for (let i = 0; i + 1 < w.length; i++) if (two.has(w[i] + ' ' + w[i+1])) hit++;
+  return hit/(w.length - 1) >= .5;
+}
+
 /* ---------- Captions ---------- */
 const ENDS = /[.!?…]["'”’)]*\s*$/;
 
@@ -608,20 +834,30 @@ class Pane {
     }
     const c = this.open;
     if (/[.!?,;:]$/.test(c.text) && /^[A-Za-z가-힣"“‘]/.test(t)) t = ' ' + t;
-    c.text += t; c.el.textContent = c.text;
+    c.text += t; this.write(c.el, t);
     if (c.text.length > this.limit && ENDS.test(c.text)) this.close();
     this.toEnd();
   }
   close(){ if (this.open){ this.open = null; keep(); } }
   draw(c){
     this.log.querySelector('.now')?.classList.remove('now');
-    c.el = document.createElement('p'); c.el.className = 'cap now'; c.el.textContent = c.text;
+    c.el = document.createElement('p'); c.el.className = 'cap now'; c.el.cap = c; this.write(c.el, c.text);
     this.log.append(c.el); this.box.classList.remove('blank');
+  }
+  write(el, t){
+    if (this.box.id !== 'paneKo'){ el.append(t); el.normalize(); return; }
+    for (const part of t.match(/\s+|\S+/g) || []){
+      const last = el.lastChild;
+      if (/\s/.test(part)) el.append(part);
+      else if (last?.nodeType === 1){ last.textContent += part; mark(last); }
+      else { const w = document.createElement('span'); w.className = 'w'; w.textContent = part; mark(w); el.append(w); }
+    }
   }
   load(items){ for (const { at, text } of items){ const c = { at, text }; this.items.push(c); this.draw(c); } }
   clear(){ this.log.querySelectorAll('.cap').forEach(e => e.remove()); this.items = []; this.open = null; this.follow = true; this.jump.hidden = true; this.box.classList.add('blank'); }
   toEnd(){ if (this.follow) this.log.scrollTop = this.log.scrollHeight; else this.jump.hidden = false; }
 }
+let bank = [];
 const ko = new Pane('paneKo', 90), en = new Pane('paneEn', 200);
 const hasCaps = () => en.items.length + ko.items.length > 0;
 
@@ -633,9 +869,86 @@ function clearCaps(){ ko.clear(); en.clear(); $('hear').textContent = ''; $('hin
 
 $('behind').onclick = () => { player.stop(); $('behind').hidden = true; };
 
+/* ---------- My words ---------- */
+let bankKnown = false, gone = null, cardTimer = 0;
+try{ bank = JSON.parse(store.get('bank','[]')); if (!Array.isArray(bank)) bank = []; }catch{ bank = []; }
+const bare = w => w.replace(/^[^가-힣A-Za-z0-9]+|[^가-힣A-Za-z0-9]+$/g, '');
+const saveBank = () => { store.set('bank', JSON.stringify(bank)); drawBank(); };
+function mark(w){ const h = bare(w.textContent); w.classList.toggle('saved', !!h && bank.some(b => b.heard === h)); }
+const markAll = () => document.querySelectorAll('.w').forEach(mark);
+
+/* The sentence around a tapped word, and the English shown at about the same time */
+function around(w){
+  const p = w.closest('.cap'), c = p.cap; let at = 0; for (let n = p.firstChild; n && n !== w; n = n.nextSibling) at += n.textContent.length;
+  const text = p.textContent, before = text.slice(0, at), start = Math.max(before.search(/[^.!?…]*$/), at - 120), rest = text.slice(at), stop = rest.search(/[.!?…]/);
+  const ko = text.slice(start, stop < 0 ? at + 120 : at + stop + 1).trim();
+  const near = en.items.filter(e => e.at > c.at - 5000 && e.at < c.at + 45000).map(e => e.text).join(' ').slice(0, 900);
+  return { ko, near, whole: stop >= 0 };
+}
+/* The church word list gives an answer at once; Gemini then gives the dictionary form and the meaning in this sentence. */
+function quick(h){
+  let best = null; for (const line of opt.words.split('\n')){ const [k, e] = line.split('=').map(x => x?.trim()); if (k && e && h.startsWith(k) && (!best || k.length > best[0].length)) best = [k, e]; }
+  return best;
+}
+async function meaning(b, near){
+  if (!opt.key || b.busy) return; b.busy = true; drawBank();
+  const ask = JSON.stringify({ word:b.heard, sentence:b.ko, english_caption:near || b.enS || '' });
+  const body = JSON.stringify({
+    systemInstruction:{ parts:[{ text:`You help people study Korean words heard at a Korean church. The input is JSON: "word" is one Korean word as spoken, possibly with particles or endings, "sentence" is where it was heard, and "english_caption" is English shown around that time, which may or may not cover it.
+Reply with JSON only: {"base": the dictionary form of the word in Korean, without particles, "meaning": its English meaning in this sentence, 1 to 4 words, "sentence_en": a natural English translation of the sentence}.
+Use the same English word as the caption when the caption translates this word correctly. Church words to follow:\n${opt.words.split('\n').slice(0, 300).join('\n')}` }] },
+    contents:[{ role:'user', parts:[{ text:ask }] }], generationConfig:{ temperature:.1, responseMimeType:'application/json' } });
+  for (const model of ['gemini-3.5-flash-lite','gemini-3.8-flash']){
+    try{
+      const r = await fetch(`https://${HOST}/v1beta/models/${model}:generateContent`, { method:'POST', headers:{ 'content-type':'application/json', 'x-goog-api-key':opt.key }, body });
+      if (!r.ok){ if (r.status === 400 || r.status === 401 || r.status === 403) break; continue; }
+      const parts = (await r.json()).candidates?.[0]?.content?.parts || [];
+      const a = JSON.parse(parts.filter(x => !x.thought).map(x => x.text || '').join('').replace(/^\s*```(?:json)?|```\s*$/g, ''));
+      if (typeof a.meaning === 'string' && a.meaning.trim()){ b.en = a.meaning.trim().slice(0, 80); if (typeof a.base === 'string' && /[가-힣]/.test(a.base)) b.base = a.base.trim().slice(0, 40); if (typeof a.sentence_en === 'string') b.enS = a.sentence_en.trim().slice(0, 400); b.ok = true; break; }
+    }catch{}
+  }
+  delete b.busy; if (bank.includes(b)) saveBank(); if (cardFor === b) showCard(b);
+}
+let cardFor = null;
+function showCard(b){
+  cardFor = b; const c = $('card'); c.hidden = false;
+  c.children[0].textContent = b.base || b.heard;
+  c.children[1].textContent = b.en || (b.busy ? T.finding : opt.key ? T.noMeaning : T.needKey);
+  clearTimeout(cardTimer); cardTimer = setTimeout(() => { c.hidden = true; cardFor = null; }, 6000);
+}
+function pick(w){
+  const heard = bare(w.textContent); if (!/[가-힣]/.test(heard)) return;
+  const old = bank.find(b => b.heard === heard); if (old){ showCard(old); if (!old.ok) meaning(old); return; }
+  const now = around(w), q = quick(heard);
+  const b = { id:Date.now().toString(36), at:Date.now(), heard, base:q ? q[0] : heard, en:q ? q[1] : '', ko:now.ko, enS:'', known:false, ok:false };
+  bank.unshift(b); saveBank(); markAll(); try{ navigator.storage?.persist?.(); }catch{}
+  if (now.whole) meaning(b, now.near);
+  else { b.wait = true; setTimeout(() => { delete b.wait; if (!bank.includes(b)) return; if (w.isConnected){ const l = around(w); b.ko = l.ko; meaning(b, l.near); } else meaning(b, now.near); }, 1500); }   // the sentence is still being said
+  showCard(b); if (opt.key && !b.en) $('card').children[1].textContent = T.finding;
+}
+function drop(b){ gone = [b, bank.indexOf(b)]; bank = bank.filter(x => x !== b); saveBank(); markAll(); $('bankUndo').hidden = false; $('bankMsg').textContent = T.deleted(b.base || b.heard); }
+
+function drawBank(){
+  const n = k => bank.filter(b => !!b.known === k).length;
+  $('bankCount').textContent = bank.length || '';
+  document.querySelectorAll('[data-known]').forEach(e => { const k = e.dataset.known === '1'; e.textContent = k ? T.learned(n(true)) : T.learning(n(false)); e.setAttribute('aria-pressed', k === bankKnown); });
+  if (!$('bank').open) return;
+  const list = bank.filter(b => !!b.known === bankKnown), make = (tag, cls, text, lang) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (lang) e.lang = lang; return e; };
+  $('bankList').classList.toggle('cover', $('cover').checked);
+  $('bankList').replaceChildren(...(list.length ? list.map(b => {
+    const li = make('li'), top = make('div','pair'), k = make('div','kw', b.base || b.heard, 'ko'), e = make('div','ew', b.en || (b.busy || b.wait ? T.finding : opt.key ? T.noMeaning : T.needKey), 'en');
+    if (b.heard !== (b.base || b.heard)) k.append(make('small', '', b.heard));
+    const show = make('button','reveal', T.reveal); show.type = 'button'; show.onclick = () => li.classList.add('open');
+    top.append(k, e, show); li.append(top);
+    if (b.ko) li.append(make('p','ks', b.ko, 'ko')); if (b.enS) li.append(make('p','es', b.enS, 'en'));
+    const act = make('div','act'), know = make('button','', b.known ? T.again : T.know), del = make('button','', T.remove); know.type = del.type = 'button';
+    know.onclick = () => { b.known = !b.known; saveBank(); }; del.onclick = () => drop(b); act.append(know, del); li.append(act); return li;
+  }) : [make('li','none', bankKnown ? T.noLearned : T.noWords)]));
+}
+
 /* ---------- Screen ---------- */
 let mood = 'idle', moodText = '';
-function state(s, text = ''){ mood = s; moodText = text; note = ''; paint(); toEnd(); }
+function state(s, text = ''){ mood = s; moodText = text; if (s === 'error' || s === 'idle') note = ''; paint(); toEnd(); }
 function paint(){
   const on = running || sampling;
   $('app').classList.toggle('live', on);
@@ -653,13 +966,20 @@ function paint(){
 }
 function tell(text){ note = text; paint(); clearTimeout(noteTimer); noteTimer = setTimeout(() => { note = ''; paint(); }, 5000); }
 const bars = [...$('meter').children];
-function level(v){ const x = Math.min(1, Math.sqrt(v)*2.2); bars.forEach((b, i) => b.style.height = 4 + 16*Math.max(0, Math.min(1, x*1.5 - i*.22)) + 'px'); }
+function level(v){ const x = Math.min(1, Math.sqrt(v)*2.2); bars.forEach((b, i) => b.style.height = 4 + 13*Math.max(0, Math.min(1, x*1.5 - i*.22)) + 'px'); }
 function words(){
   T = TEXT[opt.lang] || TEXT.en; document.documentElement.lang = $('hint').lang = opt.lang;
   document.querySelectorAll('[data-t]').forEach(e => e.textContent = T[e.dataset.t]);
   document.querySelectorAll('[data-a]').forEach(e => e.setAttribute('aria-label', T[e.dataset.a]));
   $('modes').setAttribute('aria-label', T.modesLabel); ko.log.dataset.empty = T.emptyKo; en.log.dataset.empty = T.emptyEn;
-  listMics(); paint();
+  $('voiceName').replaceChildren(new Option(T.voiceMatch, ''), ...['women','men'].map(g => { const o = document.createElement('optgroup'); o.label = T[g]; o.append(...VOICES[g].map(([n, e, k]) => new Option(`${n}, ${opt.lang === 'ko' ? k : e.toLowerCase()}`, n))); return o; }));
+  $('voiceName').value = opt.voiceName;
+  listMics(); paint(); drawBank();
+}
+function look(){
+  const night = store.get('look','bright') === 'evening';
+  if (night) document.documentElement.dataset.look = 'evening'; else delete document.documentElement.dataset.look;
+  document.querySelector('[name=theme-color]').content = night ? '#283178' : '#e6efff';
 }
 function size(){ document.documentElement.style.setProperty('--size', opt.size + 'px'); toEnd(); }
 function show(which){ $('setup').hidden = which !== 'setup'; $('app').hidden = which !== 'app'; if (which === 'app') toEnd(); }
@@ -699,6 +1019,7 @@ document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => {
 $('voice').onclick = () => {
   opt.voice = !opt.voice; store.set('voice', opt.voice ? '1' : '0');
   if (opt.voice) tell(T.earphones); else { player.stop(); $('behind').hidden = true; note = ''; paint(); }
+  refit();
 };
 $('smaller').onclick = () => { opt.size = Math.max(18, opt.size - 3); store.set('size', opt.size); size(); };
 $('bigger').onclick = () => { opt.size = Math.min(54, opt.size + 3); store.set('size', opt.size); size(); };
@@ -708,12 +1029,30 @@ const rest = () => { $('black').classList.remove('rest'); clearTimeout(restTimer
 $('dark').onclick = () => { $('black').hidden = false; lastTap = 0; rest(); };
 $('black').onclick = () => { const n = Date.now(); if (n - lastTap < 600) $('black').hidden = true; else rest(); lastTap = n; };
 
+ko.log.addEventListener('click', e => { const w = e.target.closest?.('.w'); if (w && !String(getSelection())) pick(w); });
+$('card').querySelector('button').onclick = () => { if (cardFor) drop(cardFor); $('card').hidden = true; cardFor = null; };
+$('openBank').onclick = () => { $('bankMsg').textContent = ''; $('bankUndo').hidden = true; $('bank').showModal(); drawBank(); (async () => { for (const b of bank.filter(b => !b.ok).slice(0, 20)) await meaning(b); })(); };
+document.querySelectorAll('[data-known]').forEach(e => e.onclick = () => { bankKnown = e.dataset.known === '1'; drawBank(); });
+$('cover').onchange = drawBank;
+$('bankUndo').onclick = () => { if (gone){ bank.splice(gone[1], 0, gone[0]); gone = null; saveBank(); markAll(); } $('bankUndo').hidden = true; $('bankMsg').textContent = ''; };
+$('bankSave').onclick = async () => {
+  if (!bank.length){ $('bankMsg').textContent = T.noWords; return; }
+  const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`, day = d => { d = new Date(d); return [d.getFullYear(), d.getMonth()+1, d.getDate()].map(n => String(n).padStart(2,'0')).join('-'); };
+  const csv = '\ufeff' + [['Korean','As heard','English','Korean sentence','English sentence','Learned','Date'], ...bank.map(b => [b.base, b.heard, b.en, b.ko, b.enS, b.known ? 'yes' : '', day(b.at)])].map(l => l.map(q).join(',')).join('\r\n');
+  await give(new File([csv], `my-words-${day(Date.now())}.csv`, { type:'text/csv' }), $('bankMsg'));
+};
+async function give(file, msg){
+  try{ if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files:[file] })){ await navigator.share({ files:[file] }); msg.textContent = T.shared; return; } }catch(e){ if (e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); msg.textContent = T.shared;
+}
+
 let before = '';
 const snap = () => [opt.voiceName, opt.words].join('\u0000');
 $('openSet').onclick = () => {
-  $('voiceName').value = opt.voiceName; $('showKo').checked = opt.split; $('words').value = opt.words; $('shareMsg').textContent = '';
+  $('look').value = document.documentElement.dataset.look || 'bright'; $('voiceName').value = opt.voiceName; $('showKo').checked = opt.split; $('words').value = opt.words; $('shareMsg').textContent = '';
   before = snap(); listMics(); $('settings').showModal();
 };
+$('look').onchange = e => { store.set('look', e.target.value); look(); };
 $('voiceName').onchange = e => { opt.voiceName = e.target.value; store.set('voiceName', opt.voiceName); };
 $('mic').onchange = e => { opt.mic = e.target.value; opt.mic ? store.set('mic', opt.mic) : store.del('mic'); if (running) openMic().catch(x => halt(micError(x))); };
 $('showKo').onchange = e => { opt.split = e.target.checked; store.set('split', opt.split ? '1' : '0'); paint(); toEnd(); };
@@ -755,10 +1094,12 @@ document.addEventListener('visibilitychange', async () => {
   try{ await ctx.resume(); const t = stream?.getAudioTracks()[0]; if (running && (!t || t.readyState === 'ended' || t.muted)) await openMic(); }catch(e){ halt(micError(e)); }
 });
 addEventListener('resize', toEnd);
+document.fonts?.ready.then(toEnd);
 addEventListener('online', () => { if (!running) return; tries = 0; clearTimeout(retryTimer); link?.close(); link = new Link(handlers); state('retry'); });
 addEventListener('offline', () => { if (running) state('offline'); });
+addEventListener('pagehide', keep);
 addEventListener('beforeunload', e => { if (running) e.preventDefault(); });
-navigator.mediaDevices?.addEventListener?.('devicechange', listMics);
+navigator.mediaDevices?.addEventListener?.('devicechange', async () => { await listMics(); refit(); });
 
 /* ---------- Begin ---------- */
 try{
@@ -767,7 +1108,7 @@ try{
   if (old){ ko.load(old.ko); en.load(old.en); }
 }catch{}
 $('hint').hidden = hasCaps();
-words(); size(); state('idle'); show(opt.key ? 'app' : 'setup');
+look(); words(); size(); state('idle'); show(opt.key ? 'app' : 'setup');
 }
 </script>
 </body>
