@@ -103,7 +103,7 @@ dialog .check{display:flex;gap:12px;align-items:center;min-height:44px}
       <li data-t="step2"></li>
       <li data-t="step3"></li>
     </ol>
-    <form id="keyForm" style="display:grid;gap:12px">
+    <form id="keyForm" novalidate style="display:grid;gap:12px">
       <label><span data-t="keyLabel"></span>
         <input class="field" id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required>
       </label>
@@ -119,7 +119,7 @@ dialog .check{display:flex;gap:12px;align-items:center;min-height:44px}
   </div>
 </main>
 
-<div id="app" hidden>
+<div id="app" translate="no" hidden>
   <header id="top">
     <div id="modes" role="group">
       <button type="button" data-mode="sermon" data-t="sermon"></button>
@@ -207,7 +207,7 @@ en: {
   keyLabel:'Gemini API key', keySave:'Save and continue', checking:'Checking…', sample:'See a sample',
   keyNote:'The key is saved only in this browser and is sent only to Google.',
   dataNote:'On Google’s free plan, Google may use the audio to improve its products, and people may review it. You must be 18 or older to use the key.',
-  keyBad:'Google did not accept this key. Copy the whole key and paste it again.', keyModel:'This key works, but it cannot use the translation model. Create a key in a new project.',
+  keyEmpty:'Paste your Gemini API key first.', keyBad:'Google did not accept this key. Copy the whole key and paste it again.', keyModel:'This key works, but it cannot use the translation model. Create a key in a new project.',
   otherLang:'한국어로 보기', sermon:'Sermon', group:'Small group', smaller:'Smaller text', bigger:'Larger text', settings:'Settings', modesLabel:'What are you listening to?',
   hintTitle:'Press Start when the Korean begins', hintSermon:'Sit near a loudspeaker and keep the microphone uncovered. Press Stop during songs.', hintGroup:'Lay the phone in the middle of the table, so it hears everyone.',
   latest:'Go to latest', behind:s=>`Voice is ${s} s behind. Skip to now`,
@@ -234,7 +234,7 @@ ko: {
   keyLabel:'Gemini API 키', keySave:'저장하고 계속', checking:'확인 중…', sample:'예시 보기',
   keyNote:'키는 이 브라우저에만 저장되고 Google에만 전송됩니다.',
   dataNote:'Google 무료 등급에서는 음성이 제품 개선에 쓰일 수 있고 사람이 검토할 수도 있습니다. 키는 만 18세 이상만 사용할 수 있습니다.',
-  keyBad:'Google이 이 키를 받아들이지 않았습니다. 키 전체를 복사해 다시 붙여넣어 주세요.', keyModel:'키는 맞지만 통역 모델을 쓸 수 없습니다. 새 프로젝트에서 키를 만들어 주세요.',
+  keyEmpty:'먼저 Gemini API 키를 붙여넣어 주세요.', keyBad:'Google이 이 키를 받아들이지 않았습니다. 키 전체를 복사해 다시 붙여넣어 주세요.', keyModel:'키는 맞지만 통역 모델을 쓸 수 없습니다. 새 프로젝트에서 키를 만들어 주세요.',
   otherLang:'View in English', sermon:'설교', group:'나눔', smaller:'글씨 작게', bigger:'글씨 크게', settings:'설정', modesLabel:'무엇을 듣나요?',
   hintTitle:'한국어가 시작되면 시작을 누르세요', hintSermon:'스피커 가까이에 앉고 마이크를 가리지 마세요. 찬양 시간에는 중지를 누르세요.', hintGroup:'모두의 목소리가 들리도록 휴대폰을 테이블 가운데에 두세요.',
   latest:'최신 자막으로', behind:s=>`음성이 ${s}초 늦습니다. 지금으로 건너뛰기`,
@@ -314,7 +314,7 @@ const store = {
   del(k){ try{ localStorage.removeItem('kmt.'+k); }catch{} }
 };
 const opt = {
-  key: store.get('key',''), lang: store.get('lang', /^ko/i.test(navigator.language) ? 'ko' : 'en'),
+  key: store.get('key',''), lang: store.get('lang','en'),
   mode: store.get('mode','sermon'), voice: store.get('voice','0') === '1', voiceName: store.get('voiceName','Kore'),
   mic: store.get('mic',''), showKo: store.get('showKo','0') === '1', size: +store.get('size','26') || 26, words: store.get('words', WORDS)
 };
@@ -704,7 +704,7 @@ $('share').onclick = async () => {
   if (!sampling) closeCap();
   const say = s => $('shareMsg').textContent = s;
   if (!caps.length) return say(T.nothing);
-  const time = d => new Date(d).toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' });
+  const time = d => new Date(d).toLocaleTimeString(opt.lang === 'ko' ? 'ko-KR' : 'en-US', { hour:'2-digit', minute:'2-digit' });
   const day = new Date(caps[0].at), stamp = [day.getFullYear(), day.getMonth()+1, day.getDate()].map(n => String(n).padStart(2,'0')).join('-');
   const text = `KM Church Translator ${stamp}\n${T.fileHead}\n\n` + caps.map(c => `[${time(c.at)}] ${c.en.trim()}${opt.showKo && c.ko ? '\n' + c.ko : ''}`).join('\n\n') + '\n';
   try{
@@ -716,7 +716,7 @@ $('share').onclick = async () => {
 
 $('keyForm').onsubmit = async e => {
   e.preventDefault();
-  const key = $('key').value.trim(), b = $('keySave'), m = $('keyMsg'); if (!key) return;
+  const key = $('key').value.trim(), b = $('keySave'), m = $('keyMsg'); if (!key){ m.textContent = T.keyEmpty; $('key').focus(); return; }
   b.disabled = true; b.textContent = T.checking; m.textContent = '';
   const r = await checkKey(key); b.disabled = false; b.textContent = T.keySave;
   if (r === 'bad'){ m.textContent = T.keyBad; return; }
