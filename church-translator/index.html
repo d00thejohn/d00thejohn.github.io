@@ -1557,7 +1557,7 @@ document.querySelectorAll('.toPick').forEach(p => p.onchange = () => {
 });
 /* This device's languages first, then the main ones, then all */
 function fillPickers(){
-  const often = ['en','zh-Hans','zh-Hant','ja','fr'].filter(l => !mine.includes(l)), rest = Object.keys(LANGS).filter(l => !mine.includes(l) && !often.includes(l));
+  const often = ['en','es','zh-Hans','zh-Hant','ja','fr','vi'].filter(l => !mine.includes(l)), rest = Object.keys(LANGS).filter(l => !mine.includes(l) && !often.includes(l));
   const called = l => opt.lang === 'ko' ? LANGS[l].ko : LANGS[l].name; rest.sort((a, b) => called(a).localeCompare(called(b), opt.lang));
   document.querySelectorAll('.toPick').forEach(p => {
     p.replaceChildren(...[['fromDevice', mine], ['often', often], ['allLangs', rest]].filter(g => g[1].length).map(([title, list]) => {
