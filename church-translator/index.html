@@ -48,16 +48,21 @@ h1,h2,p{margin:0}
 .icon{width:44px;display:grid;place-items:center;flex:none}
 .icon b{font-weight:600;font-size:16px}
 .icon b.big{font-size:23px}
-#stage{position:relative;min-height:0}
-#log{height:100%;overflow-y:auto;overscroll-behavior:contain;padding:12px 18px 22px;display:flex;flex-direction:column}
-#log::before{content:"";flex:1 0 auto}
-.cap{max-width:34em;width:100%;margin:0 auto 1.05em;color:#b5b0a6;font-size:var(--size);line-height:1.42;font-weight:480;overflow-wrap:break-word}
+#stage{min-height:0;display:grid;grid-template-rows:minmax(0,1fr)}
+#stage.split{grid-template-rows:minmax(0,1fr) minmax(0,1fr)}   /* Korean and English get the same height */
+#stage:not(.split) #paneKo{display:none}
+.split #paneEn{border-top:1px solid #4a4843}
+.pane{position:relative;min-height:0}
+.log{height:100%;overflow-y:auto;overscroll-behavior:contain;padding:12px 18px 14px;display:flex;flex-direction:column}
+.log::before{content:"";flex:1 0 auto}
+.cap{max-width:34em;width:100%;margin:0 auto .8em;color:#b5b0a6;font-size:var(--size);line-height:1.42;font-weight:480;overflow-wrap:break-word}
+.cap:last-child{margin-bottom:0}
+#paneKo .cap{font-size:calc(var(--size)*.92);line-height:1.5}   /* Hangul fills its square, so this looks the same size as the English */
 .cap.now{color:var(--ink)}
-.cap small{display:block;margin-top:.35em;font-size:max(15px,.58em);line-height:1.5;color:#8f8a80;font-weight:400}
-#log:not(.ko) .cap small{display:none}
+.live .blank .log::after{content:attr(data-empty);width:100%;max-width:38em;margin:0 auto;color:#8f8a80}
 #hint{max-width:30em;margin:0 auto 1em;width:100%;display:grid;gap:10px}
 #hint h2{font-size:28px;line-height:1.2;font-weight:640;text-wrap:balance}
-#latest,#behind{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;background:var(--celadon-deep);padding:8px 18px;border-radius:22px;white-space:nowrap;font-size:15px}
+.latest,#behind{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;background:var(--celadon-deep);padding:8px 18px;border-radius:22px;white-space:nowrap;font-size:15px}
 #behind{bottom:auto;top:8px}
 #status{display:flex;align-items:center;gap:10px;min-height:40px;padding:6px 18px;border-top:1px solid var(--line);font-size:15px;color:var(--dim)}
 #status.alert{color:var(--warn)}
@@ -88,6 +93,7 @@ dialog .check{display:flex;gap:12px;align-items:center;min-height:44px}
 #words{height:210px;resize:vertical;line-height:1.55;font-size:16px}
 .head{display:flex;justify-content:space-between;align-items:center;gap:10px}
 @media(min-width:760px){dialog{margin:auto;border-radius:20px;border:1px solid var(--line)}#bar{max-width:640px;width:100%;margin:0 auto}}
+@media(max-height:430px) and (min-width:560px){#stage.split{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.split #paneEn{border-top:0;border-left:1px solid #4a4843}}
 @media(max-height:430px){#bar button{min-height:48px}#bar .side{display:flex;justify-content:center;gap:8px}#hint h2{font-size:22px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -131,11 +137,17 @@ dialog .check{display:flex;gap:12px;align-items:center;min-height:44px}
   </header>
 
   <div id="stage">
-    <div id="log" role="log" tabindex="0">
-      <div id="hint"><h2 data-t="hintTitle"></h2><p class="small" id="hintText"></p></div>
-    </div>
-    <button id="behind" type="button" hidden></button>
-    <button id="latest" type="button" data-t="latest" hidden></button>
+    <section class="pane blank" id="paneKo" data-a="korean">
+      <div class="log" role="log" aria-live="off" tabindex="0" lang="ko"></div>
+      <button class="latest" type="button" data-t="latest" hidden></button>
+    </section>
+    <section class="pane blank" id="paneEn" data-a="english">
+      <div class="log" role="log" tabindex="0" lang="en">
+        <div id="hint"><h2 data-t="hintTitle"></h2><p class="small" id="hintText"></p></div>
+      </div>
+      <button id="behind" type="button" hidden></button>
+      <button class="latest" type="button" data-t="latest" hidden></button>
+    </section>
   </div>
 
   <div id="status">
@@ -221,7 +233,7 @@ en: {
   errKey:'Google did not accept the key. Enter it again in Settings.', errQuota:'The free limit for now is used up. Wait a while, then press Start.',
   errNet:'Could not reach Google. Check the internet, then press Start.', errOther:r=>`Google closed the connection: ${r}`, errAudio:'This browser cannot process audio. Update it, or use Chrome or Safari.',
   done:'Done', voiceLabel:'English voice', voiceMatch:'Sound like the speaker', voiceNote:'“Sound like the speaker” imitates the person’s voice. Ask them first.', micLabel:'Microphone', micAuto:'Automatic', micNote:'With wireless earbuds, choose the phone’s own microphone. The earbud microphone cannot hear a distant speaker.',
-  showKo:'Show the Korean under each caption', wordsLabel:'Church words', wordsNote:'One per line, Korean = English. Add your pastor’s and members’ names here.', wordsReset:'Restore the original words',
+  showKo:'Show Korean and English together', korean:'Korean', english:'English', emptyKo:'Korean appears here', emptyEn:'English appears here', koHead:'Korean as heard', enHead:'English', wordsLabel:'Church words', wordsNote:'One per line, Korean = English. Add your pastor’s and members’ names here.', wordsReset:'Restore the original words',
   share:'Save captions', clear:'Clear captions', shared:'Saved.', copied:'Copied.', nothing:'There are no captions yet.', keyDrop:'Change or remove the key',
   aiNote:'This is AI translation and it makes mistakes. Check anything important with someone who speaks Korean.',
   consentTitle:'Ask the group first', consentText:'The phone sends everyone’s voice to Google. On the free plan, Google may use it to improve its products, and people may review it. Stop before anyone shares something private.',
@@ -248,7 +260,7 @@ ko: {
   errKey:'Google이 키를 받아들이지 않았습니다. 설정에서 다시 입력해 주세요.', errQuota:'지금 쓸 수 있는 무료 한도를 다 썼습니다. 잠시 후 시작을 누르세요.',
   errNet:'Google에 연결하지 못했습니다. 인터넷을 확인하고 시작을 누르세요.', errOther:r=>`Google이 연결을 끊었습니다: ${r}`, errAudio:'이 브라우저는 오디오를 처리할 수 없습니다. 업데이트하거나 Chrome 또는 Safari를 쓰세요.',
   done:'완료', voiceLabel:'영어 음성', voiceMatch:'말하는 사람과 비슷하게', voiceNote:'“말하는 사람과 비슷하게”는 그 사람의 목소리를 흉내 냅니다. 먼저 동의를 구하세요.', micLabel:'마이크', micAuto:'자동', micNote:'무선 이어폰을 쓸 때는 휴대폰 자체 마이크를 고르세요. 이어폰 마이크는 멀리 있는 소리를 잘 듣지 못합니다.',
-  showKo:'자막 아래에 한국어도 표시', wordsLabel:'교회 용어', wordsNote:'한 줄에 하나씩, 한국어 = 영어. 목사님과 성도 이름도 여기에 추가하세요.', wordsReset:'처음 용어로 되돌리기',
+  showKo:'한국어와 영어 함께 보기', korean:'한국어', english:'영어', emptyKo:'여기에 한국어가 나옵니다', emptyEn:'여기에 영어가 나옵니다', koHead:'들은 한국어', enHead:'영어', wordsLabel:'교회 용어', wordsNote:'한 줄에 하나씩, 한국어 = 영어. 목사님과 성도 이름도 여기에 추가하세요.', wordsReset:'처음 용어로 되돌리기',
   share:'자막 저장', clear:'자막 지우기', shared:'저장했습니다.', copied:'복사했습니다.', nothing:'아직 자막이 없습니다.', keyDrop:'키 변경 또는 삭제',
   aiNote:'AI 번역이라 틀릴 수 있습니다. 중요한 내용은 한국어를 아는 분께 확인하세요.',
   consentTitle:'먼저 모두에게 동의를 구하세요', consentText:'휴대폰이 모든 사람의 목소리를 Google로 보냅니다. 무료 등급에서는 제품 개선에 쓰일 수 있고 사람이 검토할 수도 있습니다. 사적인 이야기를 나누기 전에는 중지하세요.',
@@ -316,7 +328,7 @@ const store = {
 const opt = {
   key: store.get('key',''), lang: store.get('lang','en'),
   mode: store.get('mode','sermon'), voice: store.get('voice','0') === '1', voiceName: store.get('voiceName','Kore'),
-  mic: store.get('mic',''), showKo: store.get('showKo','0') === '1', size: +store.get('size','26') || 26, words: store.get('words', WORDS)
+  mic: store.get('mic',''), split: store.get('split','1') === '1', size: +store.get('size','26') || 26, words: store.get('words', WORDS)
 };
 let T = TEXT[opt.lang] || TEXT.en;
 
@@ -505,7 +517,7 @@ const handlers = {
     setTimeout(() => { if (l === link && l.ready && !l.done) tries = 0; }, 8000);
   },
   input(t){ addKorean(t); },
-  output(t){ addEnglish(t); },
+  output(t){ en.add(t); },
   audio(d){ player.add(d); },
   away(l){ if (l === link) swap(); },
   close(l, code, reason, was){
@@ -553,8 +565,8 @@ function stop(){
   if (spare){ spare.close(); spare = null; }
   closeMic(); waiting = []; quiet = false; level(0); $('hear').textContent = '';
   try{ wake?.release(); }catch{} wake = null;
-  $('black').hidden = true; $('hint').hidden = caps.length > 0; state('idle');
-  setTimeout(() => { if (!running) closeCap(); }, 4500);
+  $('black').hidden = true; $('hint').hidden = hasCaps(); state('idle');
+  setTimeout(() => { if (!running) closeCaps(); }, 4500);
 }
 function halt(text){ stop(); player.stop(); state('error', text); }
 
@@ -573,47 +585,57 @@ function heard({ pcm, level:v }){
 async function keepAwake(){ try{ if (navigator.wakeLock && running && !document.hidden) wake = await navigator.wakeLock.request('screen'); }catch{} }
 
 /* ---------- Captions ---------- */
-let caps = [], open = null, lastAt = 0, korean = '', follow = true;
+const ENDS = /[.!?…]["'”’)]*\s*$/;
 
-function addEnglish(t){
-  const now = Date.now(), gap = now - lastAt; lastAt = now;
-  if (open && (gap > 6000 || (gap > 2500 && /[.!?…]["'”’)]*\s*$/.test(open.en)))) closeCap();
-  if (!open){
-    t = t.trimStart(); if (!t) return;
-    open = { at: now, en:'', ko:'' }; caps.push(open); draw(open);
+/* One half of the screen. Speech and translation arrive at different times, so each half breaks its own paragraphs. */
+class Pane {
+  constructor(id, limit){
+    this.box = $(id); this.log = this.box.querySelector('.log'); this.jump = this.box.querySelector('.latest');
+    this.limit = limit; this.items = []; this.open = null; this.lastAt = 0; this.follow = true;
+    this.log.addEventListener('scroll', () => {
+      const l = this.log; this.follow = l.scrollHeight - l.scrollTop - l.clientHeight < 60;
+      if (this.follow) this.jump.hidden = true;
+    }, { passive:true });
+    this.jump.onclick = () => { this.follow = true; this.jump.hidden = true; this.toEnd(); };
   }
-  if (/[.!?,;:]$/.test(open.en) && /^[A-Za-z"“‘]/.test(t)) t = ' ' + t;
-  open.en += t; open.el.firstChild.data = open.en;
-  if (open.en.length > 200 && /[.!?…]["'”’)]*\s*$/.test(open.en)) closeCap();
-  toEnd();
+  add(t){
+    const now = Date.now(), gap = now - this.lastAt; this.lastAt = now;
+    const o = this.open;
+    if (o && (gap > 6000 || (gap > 2500 && ENDS.test(o.text)) || (o.text.length > 2*this.limit && /^\s/.test(t)))) this.close();
+    if (!this.open){
+      t = t.trimStart(); if (!t) return;
+      this.draw(this.open = { at: now, text:'' }); this.items.push(this.open);
+    }
+    const c = this.open;
+    if (/[.!?,;:]$/.test(c.text) && /^[A-Za-z가-힣"“‘]/.test(t)) t = ' ' + t;
+    c.text += t; c.el.textContent = c.text;
+    if (c.text.length > this.limit && ENDS.test(c.text)) this.close();
+    this.toEnd();
+  }
+  close(){ if (this.open){ this.open = null; keep(); } }
+  draw(c){
+    this.log.querySelector('.now')?.classList.remove('now');
+    c.el = document.createElement('p'); c.el.className = 'cap now'; c.el.textContent = c.text;
+    this.log.append(c.el); this.box.classList.remove('blank');
+  }
+  load(items){ for (const { at, text } of items){ const c = { at, text }; this.items.push(c); this.draw(c); } }
+  clear(){ this.log.querySelectorAll('.cap').forEach(e => e.remove()); this.items = []; this.open = null; this.follow = true; this.jump.hidden = true; this.box.classList.add('blank'); }
+  toEnd(){ if (this.follow) this.log.scrollTop = this.log.scrollHeight; else this.jump.hidden = false; }
 }
-function addKorean(t){
-  korean += t; $('hear').textContent = korean.trim().slice(-60);
-}
-function closeCap(){
-  if (!open) return;
-  open.ko = korean.trim(); korean = ''; open.el.lastChild.textContent = open.ko; open = null; keep();
-}
-function draw(c){
-  document.querySelector('.cap.now')?.classList.remove('now');
-  const p = document.createElement('p'), k = document.createElement('small');
-  p.className = 'cap now'; p.append(document.createTextNode(c.en), k); k.lang = 'ko'; k.textContent = c.ko;
-  c.el = p; $('log').append(p);
-}
-function toEnd(){ const l = $('log'); if (follow) l.scrollTop = l.scrollHeight; else $('latest').hidden = false; }
-function keep(){ try{ sessionStorage.setItem('kmt.caps', JSON.stringify(caps.map(({ at, en, ko }) => ({ at, en, ko })))); }catch{} }
-function clearCaps(){ caps = []; open = null; korean = ''; document.querySelectorAll('.cap').forEach(e => e.remove()); $('latest').hidden = true; follow = true; $('hint').hidden = running; keep(); }
+const ko = new Pane('paneKo', 90), en = new Pane('paneEn', 200);
+const hasCaps = () => en.items.length + ko.items.length > 0;
 
-$('log').addEventListener('scroll', () => {
-  const l = $('log'); follow = l.scrollHeight - l.scrollTop - l.clientHeight < 60;
-  if (follow) $('latest').hidden = true;
-}, { passive:true });
-$('latest').onclick = () => { follow = true; $('latest').hidden = true; toEnd(); };
+function addKorean(t){ ko.add(t); $('hear').textContent = (ko.items.at(-1)?.text || '').slice(-60); }
+function closeCaps(){ ko.close(); en.close(); }
+function toEnd(){ ko.toEnd(); en.toEnd(); }
+function keep(){ const slim = a => a.map(({ at, text }) => ({ at, text })); try{ sessionStorage.setItem('kmt.caps', JSON.stringify({ ko: slim(ko.items), en: slim(en.items) })); }catch{} }
+function clearCaps(){ ko.clear(); en.clear(); $('hear').textContent = ''; $('hint').hidden = running || sampling; keep(); paint(); }
+
 $('behind').onclick = () => { player.stop(); $('behind').hidden = true; };
 
 /* ---------- Screen ---------- */
 let mood = 'idle', moodText = '';
-function state(s, text = ''){ mood = s; moodText = text; note = ''; paint(); }
+function state(s, text = ''){ mood = s; moodText = text; note = ''; paint(); toEnd(); }
 function paint(){
   const on = running || sampling;
   $('app').classList.toggle('live', on);
@@ -621,11 +643,11 @@ function paint(){
   const bad = mood === 'error' || mood === 'offline' || (mood === 'live' && quiet);
   $('status').classList.toggle('alert', bad);
   $('state').textContent = note || (mood === 'error' ? moodText : mood === 'live' && quiet ? T.quietHint : T[mood] || '');
-  $('hear').hidden = bad || !!note;
+  $('hear').hidden = bad || !!note || opt.split;   // the Korean half already shows it
   $('voice').setAttribute('aria-pressed', opt.voice);
   $('voice').lastElementChild.textContent = opt.voice ? T.voiceOn : T.voiceOff;
-  $('log').setAttribute('aria-live', opt.voice ? 'off' : 'polite');
-  $('log').classList.toggle('ko', opt.showKo);
+  en.log.setAttribute('aria-live', opt.voice ? 'off' : 'polite');
+  $('stage').classList.toggle('split', opt.split && (on || hasCaps()));
   document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === opt.mode));
   $('hintText').textContent = opt.mode === 'group' ? T.hintGroup : T.hintSermon;
 }
@@ -633,10 +655,10 @@ function tell(text){ note = text; paint(); clearTimeout(noteTimer); noteTimer = 
 const bars = [...$('meter').children];
 function level(v){ const x = Math.min(1, Math.sqrt(v)*2.2); bars.forEach((b, i) => b.style.height = 4 + 16*Math.max(0, Math.min(1, x*1.5 - i*.22)) + 'px'); }
 function words(){
-  T = TEXT[opt.lang] || TEXT.en; document.documentElement.lang = opt.lang;
+  T = TEXT[opt.lang] || TEXT.en; document.documentElement.lang = $('hint').lang = opt.lang;
   document.querySelectorAll('[data-t]').forEach(e => e.textContent = T[e.dataset.t]);
   document.querySelectorAll('[data-a]').forEach(e => e.setAttribute('aria-label', T[e.dataset.a]));
-  $('modes').setAttribute('aria-label', T.modesLabel);
+  $('modes').setAttribute('aria-label', T.modesLabel); ko.log.dataset.empty = T.emptyKo; en.log.dataset.empty = T.emptyEn;
   listMics(); paint();
 }
 function size(){ document.documentElement.style.setProperty('--size', opt.size + 'px'); toEnd(); }
@@ -651,12 +673,13 @@ const SAMPLE = [
   ['“목사님, 그래도 감사합니다.” 그 한마디에 제가 큰 은혜를 받았습니다.', '“Pastor, I am still thankful.” Those few words blessed me deeply.']
 ];
 function runSample(){
-  show('app'); clearCaps(); $('hint').hidden = true; sampling = true; state('sampleOn');
-  const steps = SAMPLE.flatMap(([ko, en]) => [() => addKorean(ko), ...en.split(/(?= )/).map(w => () => addEnglish(w)), () => closeCap()]);
+  show('app'); sampling = true; clearCaps(); state('sampleOn');
+  const say = (pane, text) => text.split(/(?= )/).map(w => () => pane === ko ? addKorean(w) : en.add(w));
+  const steps = SAMPLE.flatMap(([k, e]) => [...say(ko, k), () => ko.close(), ...say(en, e), () => en.close()]);
   let i = 0;
-  (function next(){ if (!sampling) return; if (i >= steps.length) return; steps[i++](); sampleTimer = setTimeout(next, i < 2 ? 700 : 130); })();
+  (function next(){ if (!sampling || i >= steps.length) return; steps[i++](); sampleTimer = setTimeout(next, 120); })();
 }
-function stopSample(){ if (!sampling) return; sampling = false; clearTimeout(sampleTimer); clearCaps(); $('hear').textContent = ''; state('idle'); }
+function stopSample(){ if (!sampling) return; sampling = false; clearTimeout(sampleTimer); clearCaps(); state('idle'); }
 
 /* ---------- Buttons ---------- */
 let agreed = false;
@@ -688,12 +711,12 @@ $('black').onclick = () => { const n = Date.now(); if (n - lastTap < 600) $('bla
 let before = '';
 const snap = () => [opt.voiceName, opt.words].join('\u0000');
 $('openSet').onclick = () => {
-  $('voiceName').value = opt.voiceName; $('showKo').checked = opt.showKo; $('words').value = opt.words; $('shareMsg').textContent = '';
+  $('voiceName').value = opt.voiceName; $('showKo').checked = opt.split; $('words').value = opt.words; $('shareMsg').textContent = '';
   before = snap(); listMics(); $('settings').showModal();
 };
 $('voiceName').onchange = e => { opt.voiceName = e.target.value; store.set('voiceName', opt.voiceName); };
 $('mic').onchange = e => { opt.mic = e.target.value; opt.mic ? store.set('mic', opt.mic) : store.del('mic'); if (running) openMic().catch(x => halt(micError(x))); };
-$('showKo').onchange = e => { opt.showKo = e.target.checked; store.set('showKo', opt.showKo ? '1' : '0'); paint(); toEnd(); };
+$('showKo').onchange = e => { opt.split = e.target.checked; store.set('split', opt.split ? '1' : '0'); paint(); toEnd(); };
 $('words').oninput = e => { opt.words = e.target.value; store.set('words', opt.words); };
 $('wordsReset').onclick = () => { opt.words = WORDS; store.del('words'); $('words').value = WORDS; };
 $('settings').addEventListener('close', () => { if (snap() !== before) swap(); });
@@ -701,12 +724,13 @@ document.querySelectorAll('.langSwap').forEach(b => b.onclick = () => { opt.lang
 $('keyDrop').onclick = () => { stop(); player.stop(); opt.key = ''; store.del('key'); $('key').value = ''; $('settings').close(); show('setup'); };
 $('clear').onclick = () => { clearCaps(); $('shareMsg').textContent = ''; };
 $('share').onclick = async () => {
-  if (!sampling) closeCap();
+  if (!sampling) closeCaps();
   const say = s => $('shareMsg').textContent = s;
-  if (!caps.length) return say(T.nothing);
+  if (!hasCaps()) return say(T.nothing);
   const time = d => new Date(d).toLocaleTimeString(opt.lang === 'ko' ? 'ko-KR' : 'en-US', { hour:'2-digit', minute:'2-digit' });
-  const day = new Date(caps[0].at), stamp = [day.getFullYear(), day.getMonth()+1, day.getDate()].map(n => String(n).padStart(2,'0')).join('-');
-  const text = `KM Church Translator ${stamp}\n${T.fileHead}\n\n` + caps.map(c => `[${time(c.at)}] ${c.en.trim()}${opt.showKo && c.ko ? '\n' + c.ko : ''}`).join('\n\n') + '\n';
+  const day = new Date((en.items[0] || ko.items[0]).at), stamp = [day.getFullYear(), day.getMonth()+1, day.getDate()].map(n => String(n).padStart(2,'0')).join('-');
+  const list = p => p.items.map(c => `[${time(c.at)}] ${c.text.trim()}`).join('\n\n');
+  const text = `KM Church Translator ${stamp}\n${T.fileHead}\n\n` + (opt.split ? `${T.enHead}\n\n${list(en)}\n\n\n${T.koHead}\n\n${list(ko)}\n` : list(en) + '\n');
   try{
     if (navigator.share && matchMedia('(pointer:coarse)').matches){ await navigator.share({ title:`KM Church Translator ${stamp}`, text }); return say(T.shared); }
   }catch(e){ if (e.name === 'AbortError') return; }
@@ -730,14 +754,19 @@ document.addEventListener('visibilitychange', async () => {
   keepAwake();
   try{ await ctx.resume(); const t = stream?.getAudioTracks()[0]; if (running && (!t || t.readyState === 'ended' || t.muted)) await openMic(); }catch(e){ halt(micError(e)); }
 });
+addEventListener('resize', toEnd);
 addEventListener('online', () => { if (!running) return; tries = 0; clearTimeout(retryTimer); link?.close(); link = new Link(handlers); state('retry'); });
 addEventListener('offline', () => { if (running) state('offline'); });
 addEventListener('beforeunload', e => { if (running) e.preventDefault(); });
 navigator.mediaDevices?.addEventListener?.('devicechange', listMics);
 
 /* ---------- Begin ---------- */
-try{ for (const c of JSON.parse(sessionStorage.getItem('kmt.caps') || '[]')){ caps.push(c); draw(c); } }catch{}
-if (caps.length) $('hint').hidden = true;
+try{
+  let old = JSON.parse(sessionStorage.getItem('kmt.caps') || 'null');
+  if (Array.isArray(old)) old = { en: old.map(c => ({ at:c.at, text:c.en })), ko: old.filter(c => c.ko).map(c => ({ at:c.at, text:c.ko })) };   // saved by the first version
+  if (old){ ko.load(old.ko); en.load(old.en); }
+}catch{}
+$('hint').hidden = hasCaps();
 words(); size(); state('idle'); show(opt.key ? 'app' : 'setup');
 }
 </script>
