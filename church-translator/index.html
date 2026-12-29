@@ -4,9 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- The page may talk to Google's Gemini API and load its own files, and nothing else, so the key and the audio cannot go anywhere else. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data:; font-src 'self'; connect-src 'self' https://generativelanguage.googleapis.com wss://generativelanguage.googleapis.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; font-src 'self'; connect-src 'self' https://generativelanguage.googleapis.com wss://generativelanguage.googleapis.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#e6efff">
+<!-- Can be installed on Android and computers. The manifest asks iPhones for a browser page on purpose: opened from the Home Screen there, the microphone stops when the screen locks. -->
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="gowun-batang-bold.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="description" content="Live captions and voice for sermons, small groups and everyday talk. Korean to English, or between any two of 78 languages.">
 <title>KM Church Translator</title>
@@ -31,6 +35,7 @@ h1,h2{font-family:var(--serif);font-weight:700}
 .solid{background:var(--accent);color:var(--on);font-weight:650;padding:7px 16px;font-size:16px}
 .solid:disabled{opacity:.55;cursor:default}
 .quiet{border:1px solid var(--edge);padding:7px 13px;font-size:15px}
+.install p:not(:empty){margin-top:8px}
 .field{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--edge);border-radius:12px;background:var(--ground);font-size:17px}
 .small{font-size:15px;color:var(--dim)}
 
@@ -199,6 +204,7 @@ dialog .check{display:flex;gap:12px;align-items:center;min-height:44px}
     </form>
     <p class="small" data-t="keyNote"></p>
     <p class="small" data-t="dataNote"></p>
+    <div class="install" hidden><button class="quiet" type="button" data-t="install"></button><p class="small" role="status"></p></div>
     <p><button class="quiet langSwap" type="button" data-t="otherLang"></button></p>
   </div>
 </main>
@@ -230,6 +236,7 @@ dialog .check{display:flex;gap:12px;align-items:center;min-height:44px}
           <blockquote><span id="verse"></span><cite id="verseRef"></cite></blockquote>
           <div class="way"><span class="tongue"><b></b><select class="fromPick" data-a="fromLabel"></select></span><button class="swap" type="button" data-a="swapLabel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8.5h13M14.5 5l3.5 3.5L14.5 12M19 15.5H6M9.5 12L6 15.5 9.5 19"/></svg></button><span class="tongue"><b></b><select class="toPick" data-a="toLabel"></select></span></div>
           <h2 data-t="hintTitle"></h2><p class="small" data-t="hint"></p>
+          <div class="install" hidden><button class="quiet" type="button" data-t="install"></button><p class="small" role="status"></p></div>
         </div>
       </div>
       <button id="behind" type="button" hidden></button>
@@ -280,6 +287,7 @@ dialog .check{display:flex;gap:12px;align-items:center;min-height:44px}
       <button class="quiet" type="button" id="clear" data-t="clear"></button>
       <span class="small" id="shareMsg" role="status"></span>
     </div>
+    <div class="install" hidden><button class="quiet" type="button" data-t="install"></button><p class="small" role="status"></p></div>
     <div class="row">
       <button class="quiet langSwap" type="button" data-t="otherLang"></button>
       <button class="quiet" type="button" id="keyDrop" data-t="keyDrop"></button>
@@ -490,6 +498,7 @@ en: {
   keyNote:'The key is saved only in this browser and is sent only to Google.',
   dataNote:'On Google’s free plan, Google may use the audio to improve its products, and people may review it. You must be 18 or older to use the key.',
   keyEmpty:'Paste your Gemini API key first.', keyBad:'Google did not accept this key. Copy the whole key and paste it again.', keyModel:'This key works, but it cannot use the translation model. Create a key in a new project.',
+  install:'Install as an app', installHow:'Open this page in Chrome. Then choose “Install app” or “Add to Home screen” in the ⋮ menu.', installed:'Installed. From now on you can open it with its icon.',
   otherLang:'한국어로 보기', smaller:'Smaller text', bigger:'Larger text', settings:'Settings',
   lookLabel:'Screen', lookBright:'Bright', lookEvening:'Evening, for a dark room',
   hintTitle:'Press Start when the {S} begins', hint:'Sit near a loudspeaker, or lay the phone in the middle of the table. In a small group, ask everyone first. Press Stop during songs.',
@@ -519,6 +528,7 @@ ko: {
   keyNote:'키는 이 브라우저에만 저장되고 Google에만 전송됩니다.',
   dataNote:'Google 무료 등급에서는 음성이 제품 개선에 쓰일 수 있고 사람이 검토할 수도 있습니다. 키는 만 18세 이상만 사용할 수 있습니다.',
   keyEmpty:'먼저 Gemini API 키를 붙여넣어 주세요.', keyBad:'Google이 이 키를 받아들이지 않았습니다. 키 전체를 복사해 다시 붙여넣어 주세요.', keyModel:'키는 맞지만 통역 모델을 쓸 수 없습니다. 새 프로젝트에서 키를 만들어 주세요.',
+  install:'앱으로 설치', installHow:'Chrome에서 이 페이지를 여세요. 그다음 ⋮ 메뉴에서 “앱 설치” 또는 “홈 화면에 추가”를 누르세요.', installed:'설치했습니다. 이제 아이콘을 눌러 열 수 있습니다.',
   otherLang:'View in English', smaller:'글씨 작게', bigger:'글씨 크게', settings:'설정',
   lookLabel:'화면', lookBright:'밝게', lookEvening:'저녁, 어두운 예배당용',
   hintTitle:'{S}가 시작되면 시작을 누르세요', hint:'스피커 가까이에 앉거나, 휴대폰을 테이블 가운데에 두세요. 소그룹에서는 먼저 모두의 동의를 구하세요. 찬양 시간에는 중지를 누르세요.',
@@ -1714,7 +1724,7 @@ $('showKo').onchange = e => { opt.split = e.target.checked; store.set('split', o
 $('words').oninput = e => { opt.words = e.target.value; store.set(wordsKey(), opt.words); };
 $('wordsReset').onclick = () => { opt.words = firstWords(); store.del(wordsKey()); $('words').value = opt.words; };
 $('settings').addEventListener('close', () => { if (snap() !== before) swap(); });
-document.querySelectorAll('.langSwap').forEach(b => b.onclick = () => { opt.lang = opt.lang === 'ko' ? 'en' : 'ko'; store.set('lang', opt.lang); $('keyMsg').textContent = ''; words(); });
+document.querySelectorAll('.langSwap').forEach(b => b.onclick = () => { opt.lang = opt.lang === 'ko' ? 'en' : 'ko'; store.set('lang', opt.lang); $('keyMsg').textContent = ''; installs.forEach(d => d.lastChild.textContent = ''); words(); });
 $('keyDrop').onclick = () => { stop(); player.stop(); opt.key = ''; store.del('key'); $('key').value = ''; $('settings').close(); show('setup'); };
 $('clear').onclick = () => { clearCaps(); $('shareMsg').textContent = ''; };
 $('share').onclick = async () => {
@@ -1743,6 +1753,19 @@ $('keyForm').onsubmit = async e => {
 };
 $('sample').onclick = () => runSample();
 
+/* ---------- Installing ----------
+   The browser says when it can install the page. Android phones that do not say so are told where to find it. iPhones are not offered it. */
+let offer = null;
+const isApp = () => matchMedia('(display-mode: standalone)').matches;
+const installs = document.querySelectorAll('.install');
+const showInstall = () => installs.forEach(d => d.hidden = isApp() || !(offer || /Android/.test(navigator.userAgent)));
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); offer = e; showInstall(); });
+addEventListener('appinstalled', () => { offer = null; installs.forEach(d => { d.firstChild.hidden = true; d.lastChild.textContent = T.installed; }); });
+installs.forEach(d => d.firstChild.onclick = async () => {
+  if (!offer){ d.lastChild.textContent = T.installHow; d.lastChild.scrollIntoView({ block:'nearest' }); return; }
+  const o = offer; offer = null; o.prompt(); if ((await o.userChoice).outcome !== 'accepted') showInstall();
+});
+
 document.addEventListener('visibilitychange', async () => {
   if (document.hidden || !running) return;
   keepAwake();
@@ -1763,7 +1786,7 @@ try{
   if (old){ ko.load(old.ko); en.load(old.en); }
 }catch{}
 $('hint').hidden = hasCaps();
-look(); words(); size(); state('idle'); show(opt.key ? 'app' : 'setup');
+showInstall(); look(); words(); size(); state('idle'); show(opt.key ? 'app' : 'setup');
 }
 </script>
 </body>
