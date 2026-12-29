@@ -36,6 +36,11 @@ h1,h2{font-family:var(--serif);font-weight:700}
 .solid:disabled{opacity:.55;cursor:default}
 .quiet{border:1px solid var(--edge);padding:7px 13px;font-size:15px}
 .install p:not(:empty){margin-top:8px}
+.extras{display:flex;flex-wrap:wrap;gap:10px}
+#hint .extras{justify-content:center}
+.install:has(p:not(:empty)){flex-basis:100%}
+.share{display:grid;gap:8px}
+#link{color:var(--ink);overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
 .field{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--edge);border-radius:12px;background:var(--ground);font-size:17px}
 .small{font-size:15px;color:var(--dim)}
 
@@ -85,6 +90,10 @@ h1,h2{font-family:var(--serif);font-weight:700}
 /* Working screen */
 #app{height:100dvh;background:var(--page);display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #top{display:flex;align-items:center;padding:4px 6px 2px 16px}
+#back{margin-left:-12px}
+/* The main screen lies in the place of the captions, which stay as they are underneath */
+.home .cap,.home .latest,.home #behind,.home.live #hint .extras{display:none!important}
+.home.live .blank .log::after{content:none}
 .icon{width:38px;display:grid;place-items:center;flex:none}
 .icon b{font-family:var(--serif);font-size:15px}
 .icon b.big{font-size:22px}
@@ -204,13 +213,14 @@ dialog .check{display:flex;gap:12px;align-items:center;min-height:44px}
     </form>
     <p class="small" data-t="keyNote"></p>
     <p class="small" data-t="dataNote"></p>
-    <div class="install" hidden><button class="quiet" type="button" data-t="install"></button><p class="small" role="status"></p></div>
+    <div class="extras"><button class="quiet copyLink" type="button" data-t="copyLink" aria-live="polite"></button><div class="install" hidden><button class="quiet" type="button" data-t="install"></button><p class="small" role="status"></p></div></div>
     <p><button class="quiet langSwap" type="button" data-t="otherLang"></button></p>
   </div>
 </main>
 
 <div id="app" translate="no" hidden>
   <header id="top">
+    <button class="icon" id="back" type="button" data-a="back" hidden><svg viewBox="0 0 24 24"><path d="M14.5 5l-7 7 7 7"/></svg></button>
     <div id="status">
       <span id="meter" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
       <span id="state" role="status"></span>
@@ -235,8 +245,8 @@ dialog .check{display:flex;gap:12px;align-items:center;min-height:44px}
           <svg viewBox="484 4 232 394" aria-hidden="true"><g clip-path="url(#arch)"><use href="#glass" width="1200" height="400"/></g><path d="M490 392V190C490 105 540 45 600 10C660 45 710 105 710 190V392Z" stroke="#d3a94c" stroke-width="5"/></svg>
           <blockquote><span id="verse"></span><cite id="verseRef"></cite></blockquote>
           <div class="way"><span class="tongue"><b></b><select class="fromPick" data-a="fromLabel"></select></span><button class="swap" type="button" data-a="swapLabel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8.5h13M14.5 5l3.5 3.5L14.5 12M19 15.5H6M9.5 12L6 15.5 9.5 19"/></svg></button><span class="tongue"><b></b><select class="toPick" data-a="toLabel"></select></span></div>
-          <h2 data-t="hintTitle"></h2><p class="small" data-t="hint"></p>
-          <div class="install" hidden><button class="quiet" type="button" data-t="install"></button><p class="small" role="status"></p></div>
+          <h2 id="hintTitle"></h2><p class="small" id="hintText"></p><button class="solid" id="resume" type="button" hidden></button>
+          <div class="extras"><button class="quiet copyLink" type="button" data-t="copyLink" aria-live="polite"></button><div class="install" hidden><button class="quiet" type="button" data-t="install"></button><p class="small" role="status"></p></div></div>
         </div>
       </div>
       <button id="behind" type="button" hidden></button>
@@ -287,6 +297,9 @@ dialog .check{display:flex;gap:12px;align-items:center;min-height:44px}
       <button class="quiet" type="button" id="clear" data-t="clear"></button>
       <span class="small" id="shareMsg" role="status"></span>
     </div>
+    <div class="share"><b data-t="tellOthers"></b><p class="small" id="link"></p>
+      <div class="extras"><button class="quiet copyLink" type="button" data-t="copyLink" aria-live="polite"></button><button class="quiet" type="button" id="sendLink" data-t="sendLink" hidden></button></div>
+      <p class="small" data-t="linkNote"></p></div>
     <div class="install" hidden><button class="quiet" type="button" data-t="install"></button><p class="small" role="status"></p></div>
     <div class="row">
       <button class="quiet langSwap" type="button" data-t="otherLang"></button>
@@ -498,6 +511,8 @@ en: {
   keyNote:'The key is saved only in this browser and is sent only to Google.',
   dataNote:'On Google’s free plan, Google may use the audio to improve its products, and people may review it. You must be 18 or older to use the key.',
   keyEmpty:'Paste your Gemini API key first.', keyBad:'Google did not accept this key. Copy the whole key and paste it again.', keyModel:'This key works, but it cannot use the translation model. Create a key in a new project.',
+  copyLink:'Copy the app link', linkCopied:'Link copied', tellOthers:'Tell others about this app', sendLink:'Send…', linkNote:'Your key is not in the link. Everyone uses a free key of their own.',
+  back:'Back to the main screen', stillOn:'Still translating', hintOn:'Change the languages here if you like. It takes effect right away.', toCaps:'Back to the captions', oldCaps:'See the earlier captions',
   install:'Install as an app', installHow:'Open this page in Chrome. Then choose “Install app” or “Add to Home screen” in the ⋮ menu.', installed:'Installed. From now on you can open it with its icon.',
   otherLang:'한국어로 보기', smaller:'Smaller text', bigger:'Larger text', settings:'Settings',
   lookLabel:'Screen', lookBright:'Bright', lookEvening:'Evening, for a dark room',
@@ -528,6 +543,8 @@ ko: {
   keyNote:'키는 이 브라우저에만 저장되고 Google에만 전송됩니다.',
   dataNote:'Google 무료 등급에서는 음성이 제품 개선에 쓰일 수 있고 사람이 검토할 수도 있습니다. 키는 만 18세 이상만 사용할 수 있습니다.',
   keyEmpty:'먼저 Gemini API 키를 붙여넣어 주세요.', keyBad:'Google이 이 키를 받아들이지 않았습니다. 키 전체를 복사해 다시 붙여넣어 주세요.', keyModel:'키는 맞지만 통역 모델을 쓸 수 없습니다. 새 프로젝트에서 키를 만들어 주세요.',
+  copyLink:'앱 주소 복사', linkCopied:'주소를 복사했습니다', tellOthers:'이 앱을 다른 분께 알려주기', sendLink:'보내기…', linkNote:'주소에 내 키는 들어 있지 않습니다. 받은 분은 각자 무료 키를 받아서 씁니다.',
+  back:'첫 화면으로', stillOn:'통역하고 있습니다', hintOn:'여기서 언어를 바꾸면 바로 적용됩니다.', toCaps:'자막으로 돌아가기', oldCaps:'이전 자막 보기',
   install:'앱으로 설치', installHow:'Chrome에서 이 페이지를 여세요. 그다음 ⋮ 메뉴에서 “앱 설치” 또는 “홈 화면에 추가”를 누르세요.', installed:'설치했습니다. 이제 아이콘을 눌러 열 수 있습니다.',
   otherLang:'View in English', smaller:'글씨 작게', bigger:'글씨 크게', settings:'설정',
   lookLabel:'화면', lookBright:'밝게', lookEvening:'저녁, 어두운 예배당용',
@@ -1334,7 +1351,7 @@ async function start(){
   if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) return halt(T.errSecure);
   if (!opt.key) return show('setup');
   running = true; run++; const mine = run; tries = 0; everReady = false; waiting = []; quiet = ignoring = false; noisy = 0; gate = null; filled = 0;
-  $('hint').hidden = true; state('mic');
+  goCaps(); state('mic');
   try{ await openAudio(); await openMic(); }
   catch(e){ if (mine === run) halt(micError(e)); return; }
   if (mine !== run || !running) return;
@@ -1350,8 +1367,8 @@ function stop(){
   if (spare){ spare.close(); spare = null; }
   closeMic(); waiting = []; quiet = ignoring = false; gate = null; level(0); $('hear').textContent = '';
   try{ wake?.release(); }catch{} wake = null;
-  $('black').hidden = true; $('hint').hidden = hasCaps(); state('idle');
-  setTimeout(() => { if (!running) closeCaps(); }, 4500);
+  $('black').hidden = true; if (!hasCaps()) goHome(); state('idle');
+  setTimeout(() => { if (!running){ closeCaps(); paint(); } }, 4500);
 }
 function halt(text){ stop(); player.stop(); state('error', text); }
 
@@ -1480,7 +1497,7 @@ function addKorean(t){ ko.add(t); $('hear').textContent = (ko.items.at(-1)?.text
 function closeCaps(){ ko.close(); en.close(); }
 function toEnd(){ ko.toEnd(); en.toEnd(); }
 function keep(){ const slim = a => a.map(({ at, text }) => ({ at, text })); try{ sessionStorage.setItem('kmt.caps', JSON.stringify({ ko: slim(ko.items), en: slim(en.items) })); }catch{} }
-function clearCaps(){ ko.clear(); en.clear(); $('hear').textContent = ''; $('hint').hidden = running || sampling; keep(); paint(); }
+function clearCaps(){ ko.clear(); en.clear(); $('hear').textContent = ''; keep(); if (running || sampling) paint(); else goHome(); }
 
 $('behind').onclick = () => { player.stop(); $('behind').hidden = true; };
 
@@ -1568,8 +1585,33 @@ function drawBank(){
 /* ---------- Screen ---------- */
 let mood = 'idle', moodText = '';
 function state(s, text = ''){ mood = s; moodText = text; if (s === 'error' || s === 'idle') note = ''; paint(); toEnd(); }
+/* ---------- Main screen and captions ----------
+   Going back never stops the translation. The phone's own back button does the same as the one on the screen. */
+let home = true, leaving = false, ahead = false;
+function goCaps(){
+  if (!home) return;
+  home = false; for (const x of [ko, en]){ x.follow = true; x.jump.hidden = true; }
+  if (leaving) ahead = true; else if (!history.state?.caps) history.pushState({ caps:true }, '');
+  paint(); toEnd();
+}
+function goHome(){
+  if (home) return paint();
+  home = true; ahead = false; if (history.state?.caps && !leaving){ leaving = true; history.back(); }
+  paint(); toEnd();
+}
+addEventListener('popstate', () => {
+  if (leaving){ leaving = false; if (ahead){ ahead = false; history.pushState({ caps:true }, ''); } return; }
+  if (history.state?.caps){ if (running || hasCaps()) goCaps(); } else back();
+});
+function back(){ if (sampling){ stopSample(); if (!opt.key) show('setup'); } else goHome(); }
+$('back').onclick = back;
+$('resume').onclick = goCaps;
+
 function paint(){
   const on = running || sampling;
+  $('app').classList.toggle('home', home); $('hint').hidden = !home; $('back').hidden = home;
+  $('hintTitle').textContent = on ? T.stillOn : T.hintTitle; $('hintText').textContent = on ? T.hintOn : T.hint;
+  $('resume').hidden = !(running || hasCaps()); $('resume').textContent = running ? T.toCaps : T.oldCaps; $('resume').className = running ? 'solid' : 'quiet';      // Start is the main button while nothing is running
   $('app').classList.toggle('live', on); $('app').classList.toggle('noise', ignoring && mood === 'live');
   $('go').textContent = on ? T.stop : T.start;
   const bad = mood === 'error' || mood === 'offline' || (mood === 'live' && quiet);
@@ -1579,7 +1621,7 @@ function paint(){
   $('voice').setAttribute('aria-pressed', opt.voice);
   $('voice').lastElementChild.textContent = opt.voice ? T.voiceOn : T.voiceOff;
   en.log.setAttribute('aria-live', opt.voice ? 'off' : 'polite');
-  $('stage').classList.toggle('split', opt.split && (on || hasCaps()));
+  $('stage').classList.toggle('split', !home && opt.split && (on || hasCaps()));
 }
 function tell(text){ note = text; paint(); clearTimeout(noteTimer); noteTimer = setTimeout(() => { note = ''; paint(); }, 5000); }
 const bars = [...$('meter').children];
@@ -1626,7 +1668,7 @@ const SAMPLES = {"zh-Hans": ["今天的经文是罗马书8章28节。", "有时�
 const sampleOf = l => l === 'ko' ? SAMPLE.map(x => x[0]) : LANGS[l].base === 'en' ? SAMPLE.map(x => x[1]) : SAMPLES[l];
 let pairNames = [];
 function runSample(){
-  show('app'); clearTimeout(sampleTimer); sampling = true; clearCaps();
+  show('app'); clearTimeout(sampleTimer); sampling = true; clearCaps(); goCaps();
   const from = sampleOf(opt.from) && sampleOf(opt.to) || opt.from === 'ko' ? opt.from : opt.to === 'ko' ? 'en' : 'ko', to = sampleOf(opt.to) ? opt.to : 'en';      // where there is no sample in a language, one that exists is shown and named
   pairNames = [from, to].map(l => opt.lang === 'ko' ? LANGS[l].ko : LANGS[l].name); state(from !== opt.from ? 'samplePair' : to !== opt.to ? 'sampleEn' : 'sampleOn');
   const say = (pane, l, text) => (LANGS[l].tight ? text.match(/.{1,3}/gu) : text.split(/(?= )/)).map(w => () => pane === ko ? addKorean(w) : en.add(w));
@@ -1753,6 +1795,21 @@ $('keyForm').onsubmit = async e => {
 };
 $('sample').onclick = () => runSample();
 
+/* ---------- The link to this app ----------
+   Only the address of the page. The key, the words and the captions stay on this device. */
+const LINK = new URL('./', location.href).href; $('link').textContent = LINK;
+async function copyText(text){
+  try{ await navigator.clipboard.writeText(text); return true; }catch{}
+  const t = document.createElement('textarea'); t.value = text; t.readOnly = true; t.style.cssText = 'position:fixed;top:0;opacity:0'; (document.querySelector('dialog[open]') || document.body).append(t);
+  t.select(); t.setSelectionRange(0, text.length); let done = false; try{ done = document.execCommand('copy'); }catch{} t.remove(); return done;
+}
+document.querySelectorAll('.copyLink').forEach(b => b.onclick = async () => {
+  if (!await copyText(LINK)) return prompt(T.copyLink, LINK);      // some browsers inside other apps allow no copying: then it can be copied by hand
+  b.textContent = T.linkCopied; clearTimeout(b.back); b.back = setTimeout(() => b.textContent = T.copyLink, 2500);
+});
+$('sendLink').hidden = !navigator.share;
+$('sendLink').onclick = () => navigator.share({ title:'KM Church Translator', url:LINK }).catch(() => {});
+
 /* ---------- Installing ----------
    The browser says when it can install the page. Android phones that do not say so are told where to find it. iPhones are not offered it. */
 let offer = null;
@@ -1785,7 +1842,7 @@ try{
   if (Array.isArray(old)) old = { en: old.map(c => ({ at:c.at, text:c.en })), ko: old.filter(c => c.ko).map(c => ({ at:c.at, text:c.ko })) };   // saved by the first version
   if (old){ ko.load(old.ko); en.load(old.en); }
 }catch{}
-$('hint').hidden = hasCaps();
+home = !hasCaps();
 showInstall(); look(); words(); size(); state('idle'); show(opt.key ? 'app' : 'setup');
 }
 </script>
