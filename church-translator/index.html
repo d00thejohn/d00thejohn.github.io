@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- The page may talk to Google's Gemini API and load its own files, and nothing else, so the key and the audio cannot go anywhere else. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; font-src 'self'; connect-src 'self' https://generativelanguage.googleapis.com wss://generativelanguage.googleapis.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; font-src 'self'; connect-src 'self' https://generativelanguage.googleapis.com wss://generativelanguage.googleapis.com https://api.web3forms.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#e6efff">
 <!-- Can be installed on Android and computers. The manifest asks iPhones for a browser page on purpose: opened from the Home Screen there, the microphone stops when the screen locks. -->
@@ -59,6 +59,11 @@ h1,h2{font-family:var(--serif);font-weight:700}
 .seg button{min-height:34px;padding:0 10px;font-size:14px;border-radius:9px;color:var(--dim);white-space:nowrap}
 .seg [aria-pressed=true]{background:var(--accent);color:var(--on);font-weight:620}
 #bankTools .check{font-weight:500;font-size:16px;gap:9px}
+#newsList section{padding:14px 0 6px;border-top:1px solid var(--line)}
+#newsList section:first-child{border-top:0;padding-top:0}
+#newsList h3{margin:0 0 6px;font-size:18px}
+#newsList ul{margin:0;padding-left:1.15em;display:grid;gap:6px}
+.openNews.fresh::after{content:"";display:inline-block;width:8px;height:8px;margin-left:7px;border-radius:50%;background:var(--gold);vertical-align:2px}
 #bankList{list-style:none;margin:0;padding:0}
 #bankList li{padding:16px 0 8px;border-top:1px solid var(--line)}
 #bankList .none{color:var(--dim);padding:22px 0}
@@ -246,7 +251,7 @@ dialog .check{display:flex;gap:12px;align-items:center;min-height:44px}
           <blockquote><span id="verse"></span><cite id="verseRef"></cite></blockquote>
           <div class="way"><span class="tongue"><b></b><select class="fromPick" data-a="fromLabel"></select></span><button class="swap" type="button" data-a="swapLabel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8.5h13M14.5 5l3.5 3.5L14.5 12M19 15.5H6M9.5 12L6 15.5 9.5 19"/></svg></button><span class="tongue"><b></b><select class="toPick" data-a="toLabel"></select></span></div>
           <h2 id="hintTitle"></h2><p class="small" id="hintText"></p><button class="solid" id="resume" type="button" hidden></button>
-          <div class="extras"><button class="quiet copyLink" type="button" data-t="copyLink" aria-live="polite"></button><div class="install" hidden><button class="quiet" type="button" data-t="install"></button><p class="small" role="status"></p></div></div>
+          <div class="extras"><button class="quiet openNews" type="button"><span data-t="news"></span></button><button class="quiet copyLink" type="button" data-t="copyLink" aria-live="polite"></button><div class="install" hidden><button class="quiet" type="button" data-t="install"></button><p class="small" role="status"></p></div></div>
         </div>
       </div>
       <button id="behind" type="button" hidden></button>
@@ -300,6 +305,7 @@ dialog .check{display:flex;gap:12px;align-items:center;min-height:44px}
     <div class="share"><b data-t="tellOthers"></b><p class="small" id="link"></p>
       <div class="extras"><button class="quiet copyLink" type="button" data-t="copyLink" aria-live="polite"></button><button class="quiet" type="button" id="sendLink" data-t="sendLink" hidden></button></div>
       <p class="small" data-t="linkNote"></p></div>
+    <div class="extras"><button class="quiet openNews" type="button"><span data-t="news"></span></button><button class="quiet" type="button" id="openSuggest" data-t="suggest" hidden></button></div>
     <div class="install" hidden><button class="quiet" type="button" data-t="install"></button><p class="small" role="status"></p></div>
     <div class="row">
       <button class="quiet langSwap" type="button" data-t="otherLang"></button>
@@ -323,6 +329,20 @@ dialog .check{display:flex;gap:12px;align-items:center;min-height:44px}
   </form>
 </dialog>
 
+<dialog id="news">
+  <form method="dialog">
+    <div class="head"><h2 data-t="news"></h2><button class="solid" data-t="done"></button></div>
+    <div id="newsList"></div>
+  </form>
+</dialog>
+<dialog id="suggest">
+  <form method="dialog">
+    <div class="head"><h2 data-t="suggest"></h2><button class="quiet" data-t="close"></button></div>
+    <label><span data-t="suggestAsk"></span><textarea id="suggestText" class="field" rows="6" maxlength="2000"></textarea></label>
+    <p class="small" data-t="suggestNote"></p>
+    <div class="row"><button class="solid" type="button" id="suggestSend" data-t="suggestSend"></button><span class="small" id="suggestMsg" role="status"></span></div>
+  </form>
+</dialog>
 <dialog id="consent">
   <div>
     <h2 data-t="consentTitle"></h2>
@@ -511,6 +531,7 @@ en: {
   keyNote:'The key is saved only in this browser and is sent only to Google.',
   dataNote:'On Google’s free plan, Google may use the audio to improve its products, and people may review it. You must be 18 or older to use the key.',
   keyEmpty:'Paste your Gemini API key first.', keyBad:'Google did not accept this key. Copy the whole key and paste it again.', keyModel:'This key works, but it cannot use the translation model. Create a key in a new project.',
+  news:'What’s new', close:'Close', suggest:'Send a suggestion', suggestAsk:'What would you like to see changed or added?', suggestSend:'Send without a name', suggestNote:'Your name is not sent, so there is no way to answer you unless you write how. It goes to the developer’s email through a delivery service (Web3Forms), which may keep connection data such as the IP address. You cannot open it here again.', suggestBusy:'Sending…', suggestDone:'Sent. Thank you!', suggestFail:'It could not be sent. Your text is still here. Please try again later.', suggestEmpty:'Please write something first.',
   copyLink:'Copy the app link', linkCopied:'Link copied', tellOthers:'Tell others about this app', sendLink:'Send…', linkNote:'Your key is not in the link. Everyone uses a free key of their own.',
   back:'Back to the main screen', stillOn:'Still translating', hintOn:'Change the languages here if you like. It takes effect right away.', toCaps:'Back to the captions', oldCaps:'See the earlier captions',
   install:'Install as an app', installHow:'Open this page in Chrome. Then choose “Install app” or “Add to Home screen” in the ⋮ menu.', installed:'Installed. From now on you can open it with its icon.',
@@ -543,6 +564,7 @@ ko: {
   keyNote:'키는 이 브라우저에만 저장되고 Google에만 전송됩니다.',
   dataNote:'Google 무료 등급에서는 음성이 제품 개선에 쓰일 수 있고 사람이 검토할 수도 있습니다. 키는 만 18세 이상만 사용할 수 있습니다.',
   keyEmpty:'먼저 Gemini API 키를 붙여넣어 주세요.', keyBad:'Google이 이 키를 받아들이지 않았습니다. 키 전체를 복사해 다시 붙여넣어 주세요.', keyModel:'키는 맞지만 통역 모델을 쓸 수 없습니다. 새 프로젝트에서 키를 만들어 주세요.',
+  news:'새 소식', close:'닫기', suggest:'익명으로 건의하기', suggestAsk:'고치거나 추가했으면 하는 점을 적어주세요', suggestSend:'익명으로 보내기', suggestNote:'이름은 전송되지 않습니다. 그래서 답장이 필요하시면 연락처를 함께 적어주세요. 건의는 전달 서비스(Web3Forms)를 거쳐 개발자 이메일로 가고, 그 서비스에는 IP 같은 접속 정보가 남을 수 있습니다. 보낸 글은 여기서 다시 볼 수 없습니다.', suggestBusy:'보내는 중…', suggestDone:'보냈습니다. 감사합니다!', suggestFail:'보내지 못했습니다. 쓰신 글은 그대로 있으니 잠시 뒤에 다시 눌러주세요.', suggestEmpty:'먼저 내용을 적어주세요.',
   copyLink:'앱 주소 복사', linkCopied:'주소를 복사했습니다', tellOthers:'이 앱을 다른 분께 알려주기', sendLink:'보내기…', linkNote:'주소에 내 키는 들어 있지 않습니다. 받은 분은 각자 무료 키를 받아서 씁니다.',
   back:'첫 화면으로', stillOn:'통역하고 있습니다', hintOn:'여기서 언어를 바꾸면 바로 적용됩니다.', toCaps:'자막으로 돌아가기', oldCaps:'이전 자막 보기',
   install:'앱으로 설치', installHow:'Chrome에서 이 페이지를 여세요. 그다음 ⋮ 메뉴에서 “앱 설치” 또는 “홈 화면에 추가”를 누르세요.', installed:'설치했습니다. 이제 아이콘을 눌러 열 수 있습니다.',
@@ -1766,7 +1788,7 @@ $('showKo').onchange = e => { opt.split = e.target.checked; store.set('split', o
 $('words').oninput = e => { opt.words = e.target.value; store.set(wordsKey(), opt.words); };
 $('wordsReset').onclick = () => { opt.words = firstWords(); store.del(wordsKey()); $('words').value = opt.words; };
 $('settings').addEventListener('close', () => { if (snap() !== before) swap(); });
-document.querySelectorAll('.langSwap').forEach(b => b.onclick = () => { opt.lang = opt.lang === 'ko' ? 'en' : 'ko'; store.set('lang', opt.lang); $('keyMsg').textContent = ''; installs.forEach(d => d.lastChild.textContent = ''); words(); });
+document.querySelectorAll('.langSwap').forEach(b => b.onclick = () => { opt.lang = opt.lang === 'ko' ? 'en' : 'ko'; store.set('lang', opt.lang); $('keyMsg').textContent = ''; installs.forEach(d => d.lastChild.textContent = ''); words(); drawNews(); });
 $('keyDrop').onclick = () => { stop(); player.stop(); opt.key = ''; store.del('key'); $('key').value = ''; $('settings').close(); show('setup'); };
 $('clear').onclick = () => { clearCaps(); $('shareMsg').textContent = ''; };
 $('share').onclick = async () => {
@@ -1794,6 +1816,50 @@ $('keyForm').onsubmit = async e => {
   opt.key = key; store.set('key', key); $('key').value = ''; show('app'); state('idle');
 };
 $('sample').onclick = () => runSample();
+
+/* ---------- What's new ----------
+   news.json is written by tools/publish.py with every update. The list opens by itself once after new features, never while translating
+   and never on the very first visit. */
+let news = [];
+const newsMark = () => news.length ? news[0].date + ':' + news[0].ko.length : '';
+function drawNews(){
+  $('newsList').replaceChildren(...news.map(d => {
+    const s = document.createElement('section'), h = document.createElement('h3'), u = document.createElement('ul');
+    h.textContent = new Date(d.date + 'T12:00').toLocaleDateString(opt.lang, { year:'numeric', month:'long', day:'numeric' });
+    u.append(...(d[opt.lang] || d.en).map(x => { const li = document.createElement('li'); li.textContent = x; return li; })); s.append(h, u); return s;
+  }));
+  document.querySelectorAll('.openNews').forEach(b => { b.hidden = !news.length; b.classList.toggle('fresh', store.get('news','') !== newsMark()); });
+}
+function openNews(){ store.set('news', newsMark()); drawNews(); $('news').showModal(); $('news').scrollTop = 0; }
+document.querySelectorAll('.openNews').forEach(b => b.onclick = openNews);
+async function loadNews(){
+  drawNews();
+  try{
+    const r = await fetch('news.json', { cache:'no-cache' }); if (!r.ok) return;
+    news = (await r.json()).filter(d => /^\d{4}-\d\d-\d\d$/.test(d.date) && Array.isArray(d.ko) && Array.isArray(d.en));
+  }catch{ return; }
+  if (!opt.key && store.get('news','') === '') store.set('news', newsMark());
+  drawNews();
+  if (news.length && store.get('news','') !== newsMark() && opt.key && home && !running && !sampling && !document.querySelector('dialog[open]')) openNews();
+}
+
+/* ---------- Suggestions ----------
+   Sent to the developer's email by Web3Forms. The key below is made to be public: it can only send mail to that one address, which it does not show.
+   Nothing about the sender is added, and nothing is kept on this device. */
+const MAILBOX = '';
+$('openSuggest').hidden = !MAILBOX;
+$('openSuggest').onclick = () => { $('suggestMsg').textContent = ''; $('suggest').showModal(); };
+$('suggestSend').onclick = async () => {
+  const text = $('suggestText').value.trim(), msg = $('suggestMsg'); if (!text){ msg.textContent = T.suggestEmpty; return $('suggestText').focus(); }
+  $('suggestSend').disabled = true; msg.textContent = T.suggestBusy;
+  try{
+    const r = await fetch('https://api.web3forms.com/submit', { method:'POST', credentials:'omit', headers:{ 'Content-Type':'application/json', Accept:'application/json' },
+      body: JSON.stringify({ access_key:MAILBOX, subject:'KM Church Translator 새 건의', from_name:'KM Church Translator', message:text }) });
+    if (!r.ok || !(await r.json()).success) throw 0;
+    $('suggestText').value = ''; msg.textContent = T.suggestDone;
+  }catch{ msg.textContent = T.suggestFail; }
+  $('suggestSend').disabled = false;
+};
 
 /* ---------- The link to this app ----------
    Only the address of the page. The key, the words and the captions stay on this device. */
@@ -1843,7 +1909,7 @@ try{
   if (old){ ko.load(old.ko); en.load(old.en); }
 }catch{}
 home = !hasCaps();
-showInstall(); look(); words(); size(); state('idle'); show(opt.key ? 'app' : 'setup');
+showInstall(); look(); words(); size(); state('idle'); show(opt.key ? 'app' : 'setup'); loadNews();
 }
 </script>
 </body>

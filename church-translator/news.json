@@ -1,0 +1,38 @@
+[
+  {
+    "date": "2026-12-29",
+    "ko": [
+      "새로 생긴 기능을 여기에서 볼 수 있습니다.",
+      "자막 화면 왼쪽 위에 뒤로가기 버튼이 생겼습니다. 눌러도 통역은 멈추지 않습니다.",
+      "앱 주소를 복사해서 다른 분께 보낼 수 있습니다.",
+      "안드로이드 휴대폰과 컴퓨터에 앱으로 설치할 수 있습니다."
+    ],
+    "en": [
+      "You can read about new features here.",
+      "The captions have a back button at the top left. The translation goes on when you press it.",
+      "You can copy the app link and send it to others.",
+      "You can install it as an app on Android phones and computers."
+    ]
+  },
+  {
+    "date": "2026-12-28",
+    "ko": [
+      "KM Church Translator를 공개했습니다.",
+      "한국어를 77개 언어로 번역합니다. 말하는 언어도 고를 수 있습니다.",
+      "영국, 호주, 미국 남부 등 지역별 영어를 고를 수 있습니다.",
+      "번역 음성을 말하는 사람과 비슷한 목소리로 듣거나 다른 목소리로 바꿀 수 있습니다.",
+      "모르는 단어를 누르면 뜻과 함께 단어장에 저장됩니다.",
+      "교회, 성경, 전통 놀이에서 쓰는 단어 400개 이상을 미리 넣었습니다.",
+      "말소리가 아닌 소리는 번역하지 않습니다."
+    ],
+    "en": [
+      "KM Church Translator is open to everyone.",
+      "It translates Korean into 77 languages. You can choose the spoken language too.",
+      "English comes in British, Australian, Southern US and other kinds.",
+      "Hear the translation in a voice like the speaker’s, or choose another voice.",
+      "Tap a word you do not know to save it with its meaning.",
+      "More than 400 words from church, the Bible and Korean games are built in.",
+      "Sounds that are not speech are left out."
+    ]
+  }
+]

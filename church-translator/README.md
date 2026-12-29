@@ -1,0 +1,13 @@
+# KM Church Translator
+
+https://d00thejohn.github.io/church-translator/
+
+- `index.html`: 앱 전체
+- `news.json`: 앱의 "새 소식"에 나오는 내용. 날짜별로 한국어와 영어가 함께 들어 있습니다.
+- `tools/publish.py`: 업데이트를 공개하는 도구. 공개할 때마다 새 기능을 오늘 날짜로 `news.json`에 기록합니다.
+
+업데이트는 항상 이 도구로 공개합니다. 그래야 새 소식에 빠짐없이 기록됩니다.
+
+    python3 church-translator/tools/publish.py "커밋 메시지" --ko "새 기능 한 문장" --en "The same in English"
+
+사용자에게 알릴 필요가 없는 작은 수정은 `--ko`, `--en` 대신 `--quiet`를 씁니다.
