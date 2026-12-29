@@ -1216,23 +1216,29 @@ class SpeechDetector{
     return s(p);
   }
 }
-/* Lets speech through and turns everything else into silence. Sound waits 0.32 s here, so the start of a word is never cut. */
+/* Lets speech through and turns everything else into silence. Sound waits 0.32 s here, so the start of a word is never cut.
+   A quiet or distant voice leaves at normal loudness: the gain follows the loudest speech of the last 0.8 s, and never the noise. */
 class SpeechGate{
   constructor(det){
     this.det=det; this.hi=.3; this.lo=.15; this.need=4; this.weak=10; this.tail=14; this.wait=10;   // likelihoods, then counts of 32 ms blocks
     this.line=new Float32Array(512*(this.wait+1)); this.n=0; this.on=0; this.run=0; this.doubt=0; this.g=0; this.peak=.05; this.v=new Float32Array(512); this.open=false; this.p=0;
+    this.said=new Float32Array(24); this.tops=new Float32Array(this.wait+1); this.at=0; this.want=1; this.gain=1;
   }
-  push(d){   // d: 512 samples in, returns 512 samples from 0.32 s earlier
+  push(d, cap=40, all=false){   // d: 512 samples in, returns 512 samples from 0.32 s earlier. cap: the most it may amplify. all: let other sounds through too
     let m=0; for(let i=0;i<512;i++){ const a=Math.abs(d[i]); if(a>m) m=a; }
-    this.peak = m>this.peak ? m : Math.max(.004,this.peak*.997);                       // a quiet, distant voice is judged at normal loudness
+    this.peak = m>this.peak ? m : Math.max(.004,this.peak*(cap>1?.985:.997));          // a quiet, distant voice is judged at normal loudness, also right after a loud one
     const k=Math.min(30,.35/this.peak); for(let i=0;i<512;i++) this.v[i]=d[i]*k;
     const p=this.p=this.det.run(this.v);
     this.run = p>=this.hi ? this.run+1 : p>=this.lo && this.run>0 ? this.run : 0;
     if(this.on>0 ? p>=this.hi : this.run>=this.need){ this.on=this.tail; this.doubt=0; }
     else if(this.on>0){ if(p>=this.lo && this.doubt<this.weak) this.doubt++; else this.on--; }      // doubtful sound cannot hold the gate open for long
     this.open=this.on>0;
+    this.at++; this.said[this.at%this.said.length] = p>=this.hi ? m : 0; this.tops[this.at%this.tops.length]=m;
+    const voice=Math.max(...this.said); if(voice>0) this.want=.35/voice;               // in a pause it stays as it was
+    const goal=Math.max(1,Math.min(cap,this.want,.9/(Math.max(...this.tops)+1e-6)));   // the coming 0.32 s are known, so nothing gets too loud
     const L=this.wait*512, line=this.line; line.copyWithin(0,512); line.set(d,L);
-    const out=new Float32Array(512), to=this.open?1:0; for(let i=0;i<512;i++){ this.g+=(to-this.g)*.02; out[i]=line[i]*this.g; }
+    const out=new Float32Array(512), to=this.open||all?1:0, step=goal<this.gain?.0012:.0006;
+    for(let i=0;i<512;i++){ this.g+=(to-this.g)*.02; this.gain+=(goal-this.gain)*step; const y=line[i]*this.g*this.gain; out[i]=y>1?1:y<-1?-1:y; }
     return out;
   }
 }
@@ -1384,7 +1390,7 @@ async function start(){
 
 function stop(){
   running = false; run++; clearTimeout(retryTimer);
-  if (gate) for (let i = 0; i <= gate.wait; i++) send(gate.push(new Float32Array(512)));      // the last words are still waiting in the gate
+  if (gate) for (let i = 0; i <= gate.wait; i++) send(sift(new Float32Array(512)));      // the last words are still waiting in the gate
   if (link){ link.finish(4000); link = null; }
   if (spare){ spare.close(); spare = null; }
   closeMic(); waiting = []; quiet = ignoring = false; gate = null; level(0); $('hear').textContent = '';
@@ -1404,17 +1410,19 @@ function send(d){       // 100 ms pieces, as Google asks
     else { waiting.push(data); if (waiting.length > 100) waiting.shift(); }   // keep the last 10 s while connecting
   }
 }
+/* What is left of the app's own voice in the room must stay as faint as it is: nothing is amplified while it can reach the microphone. */
+const sift = d => gate.push(d, opt.voice && !headset && player.recent() ? 1 : 40, !opt.only);
+
 function heard({ d, level:v }){
   if (!running || !stream) return;
   level(v);
-  if (opt.only && detector && !gate){ detector.reset(); gate = new SpeechGate(detector); }
-  if (!opt.only) gate = null;
-  send(gate ? gate.push(d) : d);
+  if (detector && !gate){ detector.reset(); gate = new SpeechGate(detector); }
+  send(gate ? sift(d) : d);
   const now = Date.now(), was = quiet + '' + ignoring;
-  if (v > .004){ quietSince = now; quiet = false; }
+  if (v > .004 || gate?.open){ quietSince = now; quiet = false; }
   else if (link?.ready && now - quietSince > 15000) quiet = true;
   loud = Math.max(v, loud*.97);
-  if (!gate || gate.open || loud < .006) noisy = 0; else noisy ||= now;          // sound, but nobody speaking
+  if (!opt.only || !gate || gate.open || loud < .006) noisy = 0; else noisy ||= now;          // sound, but nobody speaking
   ignoring = !!noisy && now - noisy > 1200;
   if (was !== quiet + '' + ignoring) paint();
   const lag = player.lag(), box = $('behind');
