@@ -148,7 +148,8 @@ h1,h2{font-family:var(--serif);font-weight:700}
 .live #meter i{background:var(--gold)}
 .noise #meter i{background:var(--edge)}
 #state{flex:none}
-#status.alert #state{flex:1}
+#status.alert #state,#status.note #state{flex:1;min-width:0}
+#status.note{font-size:13px;line-height:1.3}
 #hear{flex:1;overflow:hidden;white-space:nowrap;display:flex;justify-content:flex-end}
 #bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;padding:8px 12px 9px;border-top:1px solid var(--line)}
 #bar button{min-height:42px;border-radius:12px;font-size:13px;line-height:1.15}
@@ -557,7 +558,7 @@ en: {
   errSecure:'The microphone only works on an https:// address. Open this page from a web link.',
   errKey:'Google did not accept the key. Enter it again in Settings.', errQuota:'The free limit for now is used up. Wait a while, then press Start.',
   errNet:'Could not reach Google. Check the internet, then press Start.', errOther:r=>`Google closed the connection: ${r}`, errAudio:'This browser cannot process audio. Update it, or use Chrome or Safari.',
-  done:'Done', voiceLabel:'{L} voice', voiceMatch:'Same voice as the speaker', voiceNote:'“Same voice as the speaker” imitates the person who is talking. Ask them first.', women:'Women’s voices', men:'Men’s voices', voiceGone:'Google does not offer that voice now. Using the speaker’s own voice.', micLabel:'Microphone', micAuto:'Automatic', micNote:'With wireless earbuds, choose the phone’s own microphone. The earbud microphone cannot hear a distant speaker.',
+  done:'Done', voiceLabel:'{L} voice', voiceMatch:'Same voice as the speaker', voiceNote:'“Same voice as the speaker” imitates the person who is talking. Ask them first.', women:'Women’s voices', men:'Men’s voices', voiceGone:'Google does not offer that voice now. Using the speaker’s own voice.', micLabel:'Microphone', micAuto:'Automatic', micNote:'On an iPhone the sound goes where the microphone is: with the phone’s own microphone, the voice comes out of the phone. “Automatic” uses the phone’s microphone for captions, and the earbuds when the voice is on.', viaEars:'Voice in your earbuds.', viaPhone:'Voice from the phone. Set Microphone to “Automatic”.', earsFail:'No answer from the earbuds. Voice from the phone.',
   only:'Ignore sounds that are not speech', ignoring:'Waiting for speech', showKo:'Show {S} and {L} together', korean:'{S}', fromLabel:'Spoken language', swapLabel:'Switch the two languages', english:'{L}', toLabel:'Translate into', fromDevice:'Set on this device', often:'Main languages', kinds:'English by region', allLangs:'All languages', accentAuto:'{L} accent (automatic)', accentNote:'For an accent, one of Google’s voices speaks. “Same voice as the speaker” sounds like the person talking, so the accent may not change.', noAccent:'Google has no {L} voice to offer now, so you will hear the speaker’s own voice. The wording and spelling still follow {L}.', sampleEn:'Sample captions, shown in English', samplePair:(a,b)=>`Sample captions, ${a} to ${b}`, emptyKo:'{S} appears here', emptyEn:'{L} appears here', koHead:'{S} as heard', enHead:'{L}', wordsLabel:'Church words', wordsNote:n=>`One per line, {S} = {L}. Add your pastor’s and members’ names here.${n ? ` ${n} words for the Bible, games, Korean traditions and everyday talk are already built in.` : ''}`, wordsReset:'Restore the original words',
   share:'Save captions', clear:'Clear captions', shared:'Saved.', copied:'Copied.', nothing:'There are no captions yet.', keyDrop:'Change or remove the key',
   myWords:'My words', remove:'Remove', undo:'Undo', bankHow:'Tap a word in the {S} captions to save it here with its {L} meaning.', learning:n=>`To learn ${n}`, learned:n=>`Learned ${n}`, cover:'Hide the meanings', reveal:'Show', know:'I know it', again:'Learn again', finding:'Finding the meaning…', noMeaning:'No meaning yet', needKey:'The meaning needs your API key', noWords:'No words here yet.', noLearned:'Words you mark “I know it” move here.', bankSave:'Save list as a file', deleted:w=>`Removed ${w}.`, bankNote:'The list stays in this browser on this device. Save it as a file now and then to keep it.',
@@ -590,7 +591,7 @@ ko: {
   errSecure:'마이크는 https:// 주소에서만 작동합니다. 웹 링크로 이 페이지를 열어 주세요.',
   errKey:'Google이 키를 받아들이지 않았습니다. 설정에서 다시 입력해 주세요.', errQuota:'지금 쓸 수 있는 무료 한도를 다 썼습니다. 잠시 후 시작을 누르세요.',
   errNet:'Google에 연결하지 못했습니다. 인터넷을 확인하고 시작을 누르세요.', errOther:r=>`Google이 연결을 끊었습니다: ${r}`, errAudio:'이 브라우저는 오디오를 처리할 수 없습니다. 업데이트하거나 Chrome 또는 Safari를 쓰세요.',
-  done:'완료', voiceLabel:'{L} 음성', voiceMatch:'말하는 사람과 같은 목소리', voiceNote:'“말하는 사람과 같은 목소리”는 지금 말하는 사람의 목소리를 흉내 냅니다. 먼저 동의를 구하세요.', women:'여성 목소리', men:'남성 목소리', voiceGone:'지금은 그 목소리를 쓸 수 없어 말하는 사람의 목소리로 바꿨습니다.', micLabel:'마이크', micAuto:'자동', micNote:'무선 이어폰을 쓸 때는 휴대폰 자체 마이크를 고르세요. 이어폰 마이크는 멀리 있는 소리를 잘 듣지 못합니다.',
+  done:'완료', voiceLabel:'{L} 음성', voiceMatch:'말하는 사람과 같은 목소리', voiceNote:'“말하는 사람과 같은 목소리”는 지금 말하는 사람의 목소리를 흉내 냅니다. 먼저 동의를 구하세요.', women:'여성 목소리', men:'남성 목소리', voiceGone:'지금은 그 목소리를 쓸 수 없어 말하는 사람의 목소리로 바꿨습니다.', micLabel:'마이크', micAuto:'자동', micNote:'아이폰에서는 소리가 마이크를 따라갑니다. 휴대폰 마이크를 고르면 음성도 휴대폰 스피커로 나옵니다. “자동”은 자막만 볼 때는 휴대폰 마이크를, 음성을 켜면 이어폰을 씁니다.', viaEars:'음성이 이어폰으로 나옵니다.', viaPhone:'휴대폰에서 소리가 납니다. 마이크를 “자동”으로 바꾸세요.', earsFail:'이어폰 연결이 안 돼 휴대폰에서 소리가 납니다.',
   only:'말소리가 아닌 소리 무시하기', ignoring:'말소리를 기다리는 중', showKo:'{S}와 {L} 함께 보기', korean:'{S}', fromLabel:'말하는 언어', swapLabel:'두 언어 서로 바꾸기', english:'{L}', toLabel:'번역 언어', fromDevice:'이 기기에 설정된 언어', often:'주요 언어', kinds:'지역별 영어', allLangs:'모든 언어', accentAuto:'{L} 억양 (자동)', accentNote:'지역 억양은 구글이 제공하는 목소리로 나옵니다. “말하는 사람과 같은 목소리”를 고르면 억양은 바뀌지 않을 수 있습니다.', noAccent:'지금은 구글에 {L} 목소리가 없어서 말하는 사람의 목소리로 나옵니다. 표현과 철자는 그대로 {L}로 나옵니다.', sampleEn:'예시 자막 (영어로 표시)', samplePair:(a,b)=>`예시 자막 (${a} → ${b})`, emptyKo:'여기에 {S}가 나옵니다', emptyEn:'여기에 {L}가 나옵니다', koHead:'들은 {S}', enHead:'{L}', wordsLabel:'교회 용어', wordsNote:n=>`한 줄에 하나씩, {S} = {L}. 목사님과 성도 이름을 여기에 추가하세요.${n ? ` 성경, 레크레이션, 전통 놀이, 일상 단어 ${n}개는 이미 들어 있습니다.` : ''}`, wordsReset:'처음 용어로 되돌리기',
   share:'자막 저장', clear:'자막 지우기', shared:'저장했습니다.', copied:'복사했습니다.', nothing:'아직 자막이 없습니다.', keyDrop:'키 변경 또는 삭제',
   myWords:'단어장', remove:'삭제', undo:'되돌리기', bankHow:'{S} 자막에서 단어를 누르면 {L} 뜻과 함께 여기에 저장됩니다.', learning:n=>`공부할 단어 ${n}`, learned:n=>`외운 단어 ${n}`, cover:'뜻 가리기', reveal:'보기', know:'외웠어요', again:'다시 공부', finding:'뜻을 찾는 중…', noMeaning:'아직 뜻이 없습니다', needKey:'뜻을 찾으려면 API 키가 필요합니다', noWords:'아직 단어가 없습니다.', noLearned:'“외웠어요”를 누른 단어가 여기로 옵니다.', bankSave:'파일로 저장', deleted:w=>`${w} 삭제했습니다.`, bankNote:'단어장은 이 기기의 이 브라우저에만 저장됩니다. 가끔 파일로 저장해 두세요.',
@@ -937,7 +938,7 @@ const store = {
 const opt = {
   key: store.get('key',''), lang: store.get('lang','en'),
   agreed: store.get('agreed','0') === '1', voice: store.get('voice','0') === '1', voiceName: store.get('voiceName',''),
-  mic: store.get('mic',''), split: store.get('split','1') === '1', only: store.get('only','1') === '1', size: +store.get('size','26') || 26, from: store.get('from','ko'), to: store.get('to','en')
+  mic: store.get('mic2',''), split: store.get('split','1') === '1', only: store.get('only','1') === '1', size: +store.get('size','26') || 26, from: store.get('from','ko'), to: store.get('to','en')
 };
 if (!SPOKEN.includes(opt.from)) opt.from = 'ko';
 if (!LANGS[opt.to]) opt.to = 'en';
@@ -1171,18 +1172,19 @@ class Capture extends AudioWorkletProcessor{
     super(); this.mic=new Resampler(); this.ref=new Resampler(); this.echo=new EchoRemover();
     this.d=new Float32Array(1024); this.x=new Float32Array(1024); this.n=0;
     this.out=new Float32Array(512); this.m=0; this.sum=0;
+    this.ears=false; this.port.onmessage=e=>{ this.ears=e.data.ears; };     // in earbuds the app's voice never reaches the microphone: removing it would only weaken the speaker
   }
   process(inputs){
     const mic=inputs[0]||[], ref=inputs[1]||[], L=(mic[0]||ref[0]||{length:128}).length;
     if(!mic.length) return true;
     const n=this.mic.push(mic,L,this.d,this.n); this.ref.push(ref,L,this.x,this.n); this.n=n;
     while(this.n>=256){
-      const y=this.echo.run(this.d.subarray(0,256),this.x.subarray(0,256));
-      this.d.copyWithin(0,256,this.n); this.x.copyWithin(0,256,this.n); this.n-=256;
+      const y=this.ears ? this.d : this.echo.run(this.d.subarray(0,256),this.x.subarray(0,256));
       for(let i=0;i<256;i++){
         const v=Math.max(-1,Math.min(1,y[i])); this.sum+=v*v; this.out[this.m++]=v;
         if(this.m===512){ const d=this.out; this.port.postMessage({d,level:Math.sqrt(this.sum/512)},[d.buffer]); this.out=new Float32Array(512); this.m=0; this.sum=0; }
       }
+      this.d.copyWithin(0,256,this.n); this.x.copyWithin(0,256,this.n); this.n-=256;
     }
     return true;
   }
@@ -1260,7 +1262,7 @@ fetch('speech-detector.bin').then(r => { if (!r.ok) throw 0; return r.arrayBuffe
 }).catch(() => {});      // without it, all sound is sent, as before
 
 const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
-let ctx, node, bus, stream, source, wake, micCancels = false, headset = false;
+let ctx, node, bus, stream, source, wake, micCancels = false, micOpen = '', own = null, ears = null, balked = false;
 
 async function openAudio(){
   try{ if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; }catch{}
@@ -1276,32 +1278,46 @@ async function openAudio(){
   await ctx.resume();
 }
 
+/* An iPhone ties sound to the microphone: with its own microphone (own) the voice comes out of the phone, even with earbuds in (ears).
+   So with captions alone the phone listens, which hears a distant speaker best, and when the voice is on the earbuds do both. */
+const micId = () => opt.mic || (!own ? '' : opt.voice && ears && !balked ? ears.deviceId : own.deviceId);
+const inEars = () => !!ears && !(own && micId() === own.deviceId);
 /* The browser's own echo removal also weakens distant speech, so it is on only while the spoken translation can reach the microphone. */
-const needsCancel = () => opt.voice && !headset;
+const needsCancel = () => opt.voice && !inEars();
 const micRules = id => ({ audio:{ channelCount:1, echoCancellation:needsCancel(), noiseSuppression:false, autoGainControl:true, ...(id ? { deviceId:{ exact:id } } : {}) } });
 
 async function openMic(){
-  closeMic(); await listMics(); micCancels = needsCancel();
-  const ask = id => navigator.mediaDevices.getUserMedia(micRules(id));
+  closeMic(); await listMics();
+  const session = x => { try{ if (navigator.audioSession) navigator.audioSession.type = x; }catch{} };
+  const ask = async id => {
+    micCancels = needsCancel(); micOpen = id; const move = own && ears && id === ears.deviceId;
+    if (move) session('auto');                                       // changing this around the request makes an iPhone move the sound to the earbuds
+    try{ return await navigator.mediaDevices.getUserMedia(micRules(id)); }finally{ if (move) session('play-and-record'); }
+  };
+  const phone = () => /^(iphone|ipad)/i.test(s.getAudioTracks()[0].label), drop = () => s.getTracks().forEach(t => t.stop());
   let s;
-  try{ s = await ask(opt.mic); }
-  catch(e){ if (!opt.mic || e.name === 'NotAllowedError') throw e; opt.mic = ''; store.del('mic'); s = await ask(''); }
-  if (!opt.mic){   // on an iPhone with earbuds, go back to the phone's own microphone
-    const own = (await navigator.mediaDevices.enumerateDevices()).find(d => d.kind === 'audioinput' && /iphone|ipad/i.test(d.label));
-    const now = s.getAudioTracks()[0];
-    if (own && !/iphone|ipad/i.test(now.label)){ now.stop(); try{ s = await ask(own.deviceId); }catch{ s = await ask(''); } }
+  try{ s = await ask(micId()); }
+  catch(e){
+    if (!micOpen || e.name === 'NotAllowedError') throw e;
+    if (opt.mic){ opt.mic = ''; store.del('mic2'); } else if (ears && micOpen === ears.deviceId) balked = true;
+    s = await ask('');
   }
-  if (!running){ s.getTracks().forEach(t => t.stop()); return; }
+  await listMics();                                                  // on the first visit the names are known only now
+  if (micCancels !== needsCancel() || own && !opt.mic && phone() !== (micId() === own.deviceId)){ drop(); try{ s = await ask(micId()); }catch{ s = await ask(''); } }
+  if (own && inEars() && phone()){ balked = true; drop(); s = await ask(own.deviceId); }      // the earbuds were refused: then the voice is in the room
+  micOpen = micId(); node.port.postMessage({ ears:inEars() });
+  if (!running) return drop();
   if (micCancels){ const t = s.getAudioTracks()[0], c = t.getCapabilities?.().echoCancellation; if (c?.includes?.('all')) await t.applyConstraints({ echoCancellation:'all' }).catch(() => {}); }
-  if (stream){ s.getTracks().forEach(t => t.stop()); return; }
+  if (stream) return drop();
   stream = s; source = ctx.createMediaStreamSource(s); source.connect(node, 0, 0);
   s.getAudioTracks()[0].onended = () => { if (running) openMic().catch(e => halt(micError(e))); };
-  listMics();
+  if (opt.voice && own && ears) tell(inEars() ? T.viaEars : balked ? T.earsFail : T.viaPhone);
 }
 /* The voice or the earphones changed: reopen the microphone and the session if they now need other settings. */
 function refit(){
   if (!running) return;
-  if (stream && micCancels !== needsCancel()) openMic().catch(e => halt(micError(e)));
+  node.port.postMessage({ ears:inEars() });
+  if (stream && (micCancels !== needsCancel() || micOpen !== micId())) openMic().catch(e => halt(micError(e)));
   if (link?.ready && link.keeps !== keepsTarget()) swap();
 }
 function closeMic(){
@@ -1313,7 +1329,9 @@ const micError = e => e.name === 'NotAllowedError' ? T.errMic : e.name === 'NotF
 async function listMics(){
   const box = $('mic'); let all = [];
   try{ all = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput' && d.label && d.deviceId !== 'default'); }catch{}
-  headset = all.some(d => /airpods|buds|headset|headphone|earphone|beats|hands-?free|bluetooth|에어팟|이어폰|헤드셋|헤드폰|블루투스/i.test(d.label) && !/headset earpiece/i.test(d.label));
+  own = all.find(d => /^(iphone|ipad)/i.test(d.label)) || null;
+  ears = all.find(d => d !== own && /airpods|buds|headset|headphone|earphone|beats|hands-?free|bluetooth|에어팟|이어폰|헤드셋|헤드폰|블루투스/i.test(d.label) && !/headset earpiece/i.test(d.label))
+    || own && all.find(d => d !== own && !/usb|mic|마이크/i.test(d.label)) || null;               // on an iPhone also earbuds that were given another name
   box.replaceChildren(new Option(T.micAuto, ''), ...all.map(d => new Option(d.label, d.deviceId)));
   box.value = all.some(d => d.deviceId === opt.mic) ? opt.mic : '';
 }
@@ -1420,7 +1438,7 @@ function send(d){       // 100 ms pieces, as Google asks
   }
 }
 /* What is left of the app's own voice in the room must stay as faint as it is: nothing is amplified while it can reach the microphone. */
-const sift = d => gate.push(d, opt.voice && !headset && player.recent() ? 1 : 40, !opt.only);
+const sift = d => gate.push(d, opt.voice && !inEars() && player.recent() ? 1 : 40, !opt.only);
 
 function heard({ d, level:v }){
   if (!running || !stream) return;
@@ -1656,7 +1674,7 @@ function paint(){
   const bad = mood === 'error' || mood === 'offline' || (mood === 'live' && quiet);
   $('status').classList.toggle('alert', bad);
   $('state').textContent = note || (mood === 'error' ? moodText : mood === 'live' && quiet ? T.quietHint : mood === 'live' && ignoring ? T.ignoring : (typeof T[mood] === 'function' ? T[mood](...pairNames) : T[mood]) || '');
-  $('hear').hidden = bad || !!note || opt.split;   // the Korean half already shows it
+  $('status').classList.toggle('note', !!note); $('hear').hidden = bad || !!note || opt.split;   // the Korean half already shows it
   $('voice').setAttribute('aria-pressed', opt.voice);
   $('voice').lastElementChild.textContent = opt.voice ? T.voiceOn : T.voiceOff;
   en.log.setAttribute('aria-live', opt.voice ? 'off' : 'polite');
@@ -1799,7 +1817,7 @@ function renew(){
   if (link && !link.ready){ link.close(); link = new Link(handlers); } else swap();
 }
 $('voiceName').onchange = e => { opt.voiceName = e.target.value; store.set(voiceKey(), opt.voiceName); };
-$('mic').onchange = e => { opt.mic = e.target.value; opt.mic ? store.set('mic', opt.mic) : store.del('mic'); if (running) openMic().catch(x => halt(micError(x))); };
+$('mic').onchange = e => { opt.mic = e.target.value; opt.mic ? store.set('mic2', opt.mic) : store.del('mic2'); if (running) openMic().catch(x => halt(micError(x))); };
 $('only').onchange = e => { opt.only = e.target.checked; store.set('only', opt.only ? '1' : '0'); };
 $('showKo').onchange = e => { opt.split = e.target.checked; store.set('split', opt.split ? '1' : '0'); paint(); toEnd(); };
 $('words').oninput = e => { opt.words = e.target.value; store.set(wordsKey(), opt.words); };
@@ -1924,7 +1942,7 @@ addEventListener('online', () => { if (!running) return; tries = 0; clearTimeout
 addEventListener('offline', () => { if (running) state('offline'); });
 addEventListener('pagehide', keep);
 addEventListener('beforeunload', e => { if (running) e.preventDefault(); });
-navigator.mediaDevices?.addEventListener?.('devicechange', async () => { await listMics(); refit(); });
+navigator.mediaDevices?.addEventListener?.('devicechange', async () => { balked = false; await listMics(); refit(); });
 
 /* ---------- Begin ---------- */
 try{
