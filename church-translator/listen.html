@@ -55,9 +55,9 @@ h1{margin:0;font:700 32px/1.25 var(--serif);text-wrap:balance}p{margin:0}
 {
 const T = {
   en:{ title:'Listen together', lead:'Put your earphones in, then press the button. You will hear the translation and see the captions.', go:'Listen', note:'No sign-up and nothing to install. Your microphone is not used.', bad:'This link is not complete. Please scan the QR code again.', old:'This browser cannot listen. Please update it, or use Chrome or Safari.',
-    find:'Connecting…', wait:'Waiting for the translating device. It connects by itself.', ready:'Connected. The translation has not started yet.', live:n => `Connected. ${n}`.trim(), lost:'The connection broke. Connecting again…', full:'No more phones can join now.', offline:'No internet. Waiting…', empty:'Captions appear here', mute:'Turn the voice off', unmute:'Turn the voice on', tap:'Tap here to hear the voice', smaller:'Smaller text', bigger:'Larger text' },
+    find:'Connecting…', wait:'Waiting for the translating device. It connects by itself.', ready:'Connected. The translation has not started yet.', live:n => `Connected. ${n}`.trim(), lost:'The connection broke. Connecting again…', offline:'No internet. Waiting…', empty:'Captions appear here', mute:'Turn the voice off', unmute:'Turn the voice on', tap:'Tap here to hear the voice', smaller:'Smaller text', bigger:'Larger text' },
   ko:{ title:'함께 듣기', lead:'이어폰을 끼고 아래 단추를 누르세요. 번역 음성이 들리고 자막이 보입니다.', go:'듣기', note:'가입도 설치도 필요 없습니다. 이 휴대폰의 마이크는 쓰지 않습니다.', bad:'주소가 온전하지 않습니다. QR 코드를 다시 찍어 주세요.', old:'이 브라우저로는 들을 수 없습니다. 업데이트하거나 크롬 또는 사파리를 써 주세요.',
-    find:'연결하는 중…', wait:'번역하는 기기를 기다리고 있습니다. 켜지면 저절로 연결됩니다.', ready:'연결되었습니다. 아직 번역이 시작되지 않았습니다.', live:n => `연결됨 ${n}`.trim(), lost:'연결이 끊겨 다시 연결하고 있습니다…', full:'지금은 더 연결할 수 없습니다.', offline:'인터넷이 끊겼습니다. 기다리는 중…', empty:'여기에 자막이 나옵니다', mute:'음성 끄기', unmute:'음성 켜기', tap:'여기를 누르면 소리가 납니다', smaller:'글자 작게', bigger:'글자 크게' }
+    find:'연결하는 중…', wait:'번역하는 기기를 기다리고 있습니다. 켜지면 저절로 연결됩니다.', ready:'연결되었습니다. 아직 번역이 시작되지 않았습니다.', live:n => `연결됨 ${n}`.trim(), lost:'연결이 끊겨 다시 연결하고 있습니다…', offline:'인터넷이 끊겼습니다. 기다리는 중…', empty:'여기에 자막이 나옵니다', mute:'음성 끄기', unmute:'음성 켜기', tap:'여기를 누르면 소리가 납니다', smaller:'글자 작게', bigger:'글자 크게' }
 }[/^ko/i.test(navigator.language) ? 'ko' : 'en'];
 const $ = id => document.getElementById(id), code = (location.hash.match(/^#([a-z0-9]{8,24})$/) || [])[1];
 const store = { get(k, d){ try{ return localStorage.getItem('kmt.' + k) ?? d; }catch{ return d; } }, set(k, v){ try{ localStorage.setItem('kmt.' + k, v); }catch{} } };
@@ -85,13 +85,13 @@ async function stayAwake(){ try{ if (!document.hidden) wake = await navigator.wa
 
 /* ---------- The connection ----------
    A free public service (PeerJS) passes the first messages. Then voice and captions come straight from the translating device, encrypted. */
-const RELAYS = [{ urls:'stun:stun.l.google.com:19302' }, { urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'], username:'peerjs', credential:'peerjsp' }];
+const RELAYS = [{ urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478'] }];      // they only tell a device its own address
 const someId = () => [...crypto.getRandomValues(new Uint8Array(20))].map(b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
 let ws = null, pc = null, dc = null, timer = 0, beat = 0, limit = 0, misses = 0, round = 0;
 function hang(){ clearTimeout(timer); clearTimeout(limit); clearInterval(beat); const a = ws, b = pc; ws = pc = dc = null; try{ a?.close(); }catch{} try{ b?.close(); }catch{} }
 function again(why, ms){ hang(); round++; mood = why; paint(); timer = setTimeout(call, ms ?? Math.min(10000, 1000*2**Math.min(4, misses++))); }
 function call(){
-  hang(); const mine = ++round, me = 'kmcl-' + someId(), you = 'kmct-' + code, ways = []; let ready = false;
+  hang(); const mine = ++round, me = 'kmcl-' + someId(), you = 'kmct-' + code, form = { type:'data', connectionId:'dc_' + someId() }, ways = []; let ready = false;
   const here = f => (...a) => { if (mine === round) return f(...a); }, post = (type, payload) => { if (ws?.readyState === 1) ws.send(JSON.stringify({ type, dst:you, payload })); };
   limit = setTimeout(here(() => again('wait')), 30000);
   ws = new WebSocket(`wss://0.peerjs.com/peerjs?key=peerjs&id=${me}&token=${someId()}&version=1.5.5`);
@@ -104,15 +104,15 @@ function call(){
       p.addTransceiver('audio', { direction:'recvonly' }); dc = p.createDataChannel('captions');
       dc.onopen = here(() => { clearTimeout(limit); misses = 0; paint(); setTimeout(here(() => { clearInterval(beat); if (ws){ ws.onclose = null; ws.close(); } }), 8000); });
       dc.onclose = here(() => again('lost', 1500)); dc.onmessage = here(x => take(x.data));
-      p.onicecandidate = here(x => { if (x.candidate) post('CANDIDATE', x.candidate.toJSON()); });
+      p.onicecandidate = here(x => { if (x.candidate) post('CANDIDATE', { candidate:x.candidate.toJSON(), ...form }); });
       p.ontrack = here(x => { try{ x.receiver.jitterBufferTarget = 250; }catch{} player.srcObject = new MediaStream([x.track]); play(); });
       let gone = 0; p.onconnectionstatechange = here(() => { clearTimeout(gone); if (p.connectionState === 'failed') again('lost'); else if (p.connectionState === 'disconnected') gone = setTimeout(here(() => again('lost', 0)), 8000); });
-      await p.setLocalDescription(await p.createOffer()); if (mine === round) post('OFFER', { sdp:p.localDescription.sdp });
+      await p.setLocalDescription(await p.createOffer()); if (mine === round) post('OFFER', { sdp:{ type:'offer', sdp:p.localDescription.sdp }, label:'captions', reliable:true, serialization:'json', browser:'other', ...form });      // the form that the service expects
     }
     else if (m.src && m.src !== you) return;
-    else if (m.type === 'ANSWER'){ if (m.payload?.full) return again('full', 20000); const p = pc; try{ await p.setRemoteDescription({ type:'answer', sdp:m.payload.sdp }); ready = true; for (const c of ways.splice(0)) p.addIceCandidate(c).catch(() => {}); }catch{ if (mine === round) again('lost'); } }
-    else if (m.type === 'CANDIDATE'){ if (ready) pc.addIceCandidate(m.payload).catch(() => {}); else ways.push(m.payload); }
-    else if (m.type === 'EXPIRE' && dc?.readyState !== 'open' && !ready) again('wait', 4000);       // nobody has this code now
+    else if (m.type === 'ANSWER'){ const p = pc; try{ await p.setRemoteDescription({ type:'answer', sdp:m.payload.sdp.sdp }); ready = true; for (const c of ways.splice(0)) p.addIceCandidate(c).catch(() => {}); }catch{ if (mine === round) again('lost'); } }
+    else if (m.type === 'CANDIDATE'){ const c = m.payload?.candidate; if (!c) return; if (ready) pc.addIceCandidate(c).catch(() => {}); else ways.push(c); }
+    else if ((m.type === 'EXPIRE' || m.type === 'LEAVE') && dc?.readyState !== 'open' && !ready) again('wait', 4000);       // nobody has this code now
   });
   paint();
 }

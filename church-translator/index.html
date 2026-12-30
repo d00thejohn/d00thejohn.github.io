@@ -2031,7 +2031,7 @@ const cast = {
   cap(c, p){ if (this.on && !sampling && c.text.trim()) this.tell({ k:'cap', at:c.at, text:c.text }, p); },
   now(){ return { k:'now', on:running, to:opt.to, rtl:!!L.rtl, name:L.self || '' }; }
 };
-const RELAYS = [{ urls:'stun:stun.l.google.com:19302' }, { urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'], username:'peerjs', credential:'peerjsp' }];
+const RELAYS = [{ urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478'] }];      // they only tell a device its own address
 const someId = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
 const castUrl = () => new URL('listen.html#' + cast.id, LINK).href;
 function castName(fresh){
@@ -2052,26 +2052,27 @@ function castDial(){
     if (m.type === 'OPEN'){ cast.lost = false; cast.waits = 1000; clearInterval(cast.beat); cast.beat = setInterval(() => { if (ws.readyState === 1) ws.send('{"type":"HEARTBEAT"}'); }, 5000); castPaint(); }
     else if (m.type === 'ID-TAKEN'){ castName(true); castPaint(); castDraw(); ws.close(); }
     else if (m.type === 'OFFER') castWelcome(m.src, m.payload).catch(() => castDrop(m.src));
-    else if (m.type === 'CANDIDATE') castWay(cast.peers.get(m.src), m.payload);
+    else if (m.type === 'CANDIDATE') castWay(cast.peers.get(m.src), m.payload?.candidate);
     else if (m.type === 'LEAVE') castDrop(m.src);
   };
   ws.onclose = () => { clearTimeout(alive); if (ws !== cast.ws) return; clearInterval(cast.beat); if (!cast.on) return; cast.lost = true; castPaint(); cast.again = setTimeout(castDial, cast.waits); cast.waits = Math.min(15000, cast.waits*2); };
 }
+/* The service accepts only messages in the form that the PeerJS library uses, and closes the line after any other. */
 const castPost = (type, dst, payload) => { if (cast.ws?.readyState === 1) cast.ws.send(JSON.stringify({ type, dst, payload })); };
 async function castWay(p, c){ if (!p || !c) return; if (p.ready) await p.pc.addIceCandidate(c).catch(() => {}); else p.ways.push(c); }
 async function castWelcome(who, offer){
-  if (!cast.on || !who || !offer?.sdp || !cast.dest) return;
-  castDrop(who); if (cast.peers.size >= 50) return castPost('ANSWER', who, { full:true });
-  const pc = new RTCPeerConnection({ iceServers:RELAYS }), p = { pc, ways:[], ready:false, dc:null, sender:null, gone:0 }; cast.peers.set(who, p);
-  pc.onicecandidate = e => { if (e.candidate) castPost('CANDIDATE', who, e.candidate.toJSON()); };
+  if (!cast.on || !who || !offer?.sdp?.sdp || !offer.connectionId || !cast.dest) return;
+  castDrop(who); if (cast.peers.size >= 50) return castPost('LEAVE', who);
+  const pc = new RTCPeerConnection({ iceServers:RELAYS }), form = { type:'data', connectionId:offer.connectionId }, p = { pc, ways:[], ready:false, dc:null, sender:null, gone:0 }; cast.peers.set(who, p);
+  pc.onicecandidate = e => { if (e.candidate) castPost('CANDIDATE', who, { candidate:e.candidate.toJSON(), ...form }); };
   pc.ondatachannel = e => { p.dc = e.channel; p.dc.onopen = () => { cast.tell(cast.now(), p); if (!sampling) en.items.slice(-4).forEach(c => cast.cap(c, p)); paint(); }; p.dc.onclose = () => castDrop(who, p); p.dc.onmessage = e => { if (e.data === 'bye') castDrop(who, p); }; if (p.dc.readyState === 'open') p.dc.onopen(); };
   pc.onconnectionstatechange = () => { clearTimeout(p.gone); if (pc.connectionState === 'failed' || pc.connectionState === 'closed') castDrop(who, p); else if (pc.connectionState === 'disconnected') p.gone = setTimeout(() => castDrop(who, p), 15000); };
   setTimeout(() => { if (p.dc?.readyState !== 'open') castDrop(who, p); }, 40000);
-  await pc.setRemoteDescription({ type:'offer', sdp:offer.sdp });
+  await pc.setRemoteDescription({ type:'offer', sdp:offer.sdp.sdp });
   p.sender = pc.addTrack(cast.dest.stream.getAudioTracks()[0], cast.dest.stream);
   p.ready = true; for (const c of p.ways.splice(0)) castWay(p, c);
   await pc.setLocalDescription(await pc.createAnswer());
-  castPost('ANSWER', who, { sdp:pc.localDescription.sdp });
+  castPost('ANSWER', who, { sdp:{ type:'answer', sdp:pc.localDescription.sdp }, browser:'other', ...form });
   try{ const q = p.sender.getParameters(); q.encodings[0].maxBitrate = 48000; await p.sender.setParameters(q); }catch{}
 }
 function castDrop(who, only){ const p = cast.peers.get(who); if (!p || only && p !== only) return; cast.peers.delete(who); clearTimeout(p.gone); try{ p.pc.close(); }catch{} paint(); }
