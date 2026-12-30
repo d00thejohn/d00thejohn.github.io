@@ -2,9 +2,11 @@
   {
     "date": "2026-12-30",
     "ko": [
+      "이어폰으로 듣는 음성이 작지 않도록 크기를 자동으로 맞춥니다.",
       "이어폰으로 들을 때 작은 말소리가 잘리던 문제를 고쳤습니다."
     ],
     "en": [
+      "The voice in your earphones is now kept at a good loudness.",
       "Quiet speech is no longer cut off while you listen with earphones."
     ]
   },
