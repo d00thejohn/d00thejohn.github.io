@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- The page may talk to Google's Gemini API and load its own files, and nothing else, so the key and the audio cannot go anywhere else. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; font-src 'self'; connect-src 'self' https://generativelanguage.googleapis.com wss://generativelanguage.googleapis.com https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; font-src 'self'; connect-src 'self' https://generativelanguage.googleapis.com wss://generativelanguage.googleapis.com https://script.google.com https://script.googleusercontent.com wss://0.peerjs.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#e6efff">
 <!-- Can be installed on Android and computers. The manifest asks iPhones for a browser page on purpose: opened from the Home Screen there, the microphone stops when the screen locks. -->
@@ -41,7 +41,11 @@ h1,h2{font-family:var(--serif);font-weight:700}
 .install:has(p:not(:empty)){flex-basis:100%}
 .share{display:grid;gap:8px}
 #qrCard{display:block;width:auto;max-width:100%;height:auto;max-height:62dvh;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:14px}
-#link{color:var(--ink);overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+#castQr{display:block;width:min(100%,320px,46dvh);height:auto;margin:0 auto;border-radius:12px;image-rendering:pixelated}
+#castCount{font-size:19px;font-weight:650;text-align:center}
+#castBox{display:grid;gap:12px}
+#castNow{text-align:center;margin-top:-8px}
+#link,#castLink{color:var(--ink);overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
 .field{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--edge);border-radius:12px;background:var(--ground);font-size:17px}
 .small{font-size:15px;color:var(--dim)}
 
@@ -252,7 +256,7 @@ dialog .check{display:flex;gap:12px;align-items:center;min-height:44px}
           <svg viewBox="484 4 232 394" aria-hidden="true"><g clip-path="url(#arch)"><use href="#glass" width="1200" height="400"/></g><path d="M490 392V190C490 105 540 45 600 10C660 45 710 105 710 190V392Z" stroke="#d3a94c" stroke-width="5"/></svg>
           <blockquote><span id="verse"></span><cite id="verseRef"></cite></blockquote>
           <div class="way"><span class="tongue"><b></b><select class="fromPick" data-a="fromLabel"></select></span><button class="swap" type="button" data-a="swapLabel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8.5h13M14.5 5l3.5 3.5L14.5 12M19 15.5H6M9.5 12L6 15.5 9.5 19"/></svg></button><span class="tongue"><b></b><select class="toPick" data-a="toLabel"></select></span></div>
-          <h2 id="hintTitle"></h2><p class="small" id="hintText"></p><button class="solid" id="resume" type="button" hidden></button>
+          <h2 id="hintTitle"></h2><p class="small" id="hintText"></p><button class="solid" id="resume" type="button" hidden></button><button class="quiet openCast" type="button" data-t="castOpen"></button>
           <div class="extras install" hidden><button class="quiet" type="button" data-t="install"></button><p class="small" role="status"></p></div>
         </div>
       </div>
@@ -307,6 +311,7 @@ dialog .check{display:flex;gap:12px;align-items:center;min-height:44px}
     <div class="share"><b data-t="tellOthers"></b><p class="small" id="link"></p>
       <div class="extras"><button class="quiet copyLink" type="button" data-t="copyLink" aria-live="polite"></button><button class="quiet" type="button" id="sendLink" data-t="sendLink" hidden></button><button class="quiet" type="button" id="openQr" data-t="qrShow"></button></div>
       <p class="small" data-t="linkNote"></p></div>
+    <div class="extras"><button class="quiet openCast" type="button" data-t="castOpen"></button></div>
     <div class="extras"><button class="quiet openNews" type="button"><span data-t="news"></span></button><button class="quiet" type="button" id="openSuggest" data-t="suggest" hidden></button></div>
     <div class="install" hidden><button class="quiet" type="button" data-t="install"></button><p class="small" role="status"></p></div>
     <div class="row">
@@ -337,6 +342,17 @@ dialog .check{display:flex;gap:12px;align-items:center;min-height:44px}
     <div id="newsList"></div>
   </form>
 </dialog>
+<dialog id="cast">
+  <div>
+    <div class="head"><h2 data-t="cast"></h2><button class="quiet" type="button" id="castClose" data-t="done"></button></div>
+    <p data-t="castLead"></p>
+    <div id="castBox" hidden><canvas id="castQr" role="img" data-a="castQrAlt"></canvas><p id="castCount" role="status"></p><p class="small" id="castNow"></p>
+      <p class="small" id="castLink"></p><div class="extras"><button class="quiet" type="button" id="castCopy" data-t="castCopy"></button><button class="quiet" type="button" id="castSave" data-t="qrSave"></button><button class="quiet" type="button" id="castNew" data-t="castNew"></button></div><span class="small" id="castMsg" role="status"></span></div>
+    <button class="solid" type="button" id="castGo"></button>
+    <p class="small" data-t="castNote"></p>
+  </div>
+</dialog>
+
 <dialog id="qr">
   <form method="dialog">
     <div class="head"><h2 data-t="qr"></h2><button class="solid" data-t="done"></button></div>
@@ -542,6 +558,7 @@ en: {
   dataNote:'On Google’s free plan, Google may use the audio to improve its products, and people may review it. You must be 18 or older to use the key.',
   keyEmpty:'Paste your Gemini API key first.', keyBad:'Google did not accept this key. Copy the whole key and paste it again.', keyModel:'This key works, but it cannot use the translation model. Create a key in a new project.',
   news:'What’s new', close:'Close', suggest:'Send a suggestion', suggestAsk:'What would you like to see changed or added?', suggestSend:'Send without a name', suggestNote:'Your name is not sent, so there is no way to answer you unless you write how. It goes to the developer’s email through Google. The developer sees only what you write. You cannot open it here again.', suggestBusy:'Sending…', suggestDone:'Sent. Thank you!', suggestFail:'It could not be sent. Your text is still here. Please try again later.', suggestEmpty:'Please write something first.',
+  castOpen:'Listen together on several phones', cast:'Listen together', castLead:'This device listens and translates. Others scan the code and hear the {L} voice in their own earphones, with captions. They need no key and install nothing.', castStart:'Turn on', castStop:'Turn off', castBusy:'Opening…', castCount:n => n === 0 ? 'Nobody is listening yet' : n === 1 ? '1 person is listening' : `${n} people are listening`, castReady:'Now press Start on the main screen. The voice does not play on this device.', castLive:'Translating. The voice does not play on this device.', castLost:'The connection service cannot be reached. Trying again. People who already listen are not affected.', castCopy:'Copy this link', castNew:'Change the code', castSide:n => `Listeners ${n}`, castQrAlt:'QR code to listen together', castOff:'Listening together is off.', castNote:'Keep this device on, close to the speaker and connected to the internet. A free outside service (PeerJS) introduces the phones to this device. After that, voice and captions go encrypted from this device to each phone. The code stays the same every week, so you can print it.',
   copyLink:'Copy the app link', linkCopied:'Link copied', tellOthers:'Tell others about this app', sendLink:'Send…', qrShow:'Show the QR code', qr:'QR code', qrAlt:'QR code that opens KM Church Translator', qrNote:'Point a phone camera at the code to open the app. You can also send the picture or print it.', qrSend:'Send the picture…', qrSave:'Save the picture', qrFail:'The picture could not be loaded. Check the internet and try again.', linkNote:'Your key is not in the link. Everyone uses a free key of their own.',
   back:'Back to the main screen', stillOn:'Still translating', hintOn:'Change the languages here if you like. It takes effect right away.', toCaps:'Back to the captions', oldCaps:'See the earlier captions',
   install:'Install as an app', installHow:'Open this page in Chrome. Then choose “Install app” or “Add to Home screen” in the ⋮ menu.', installed:'Installed. From now on you can open it with its icon.',
@@ -575,6 +592,7 @@ ko: {
   dataNote:'Google 무료 등급에서는 음성이 제품 개선에 쓰일 수 있고 사람이 검토할 수도 있습니다. 키는 만 18세 이상만 사용할 수 있습니다.',
   keyEmpty:'먼저 Gemini API 키를 붙여넣어 주세요.', keyBad:'Google이 이 키를 받아들이지 않았습니다. 키 전체를 복사해 다시 붙여넣어 주세요.', keyModel:'키는 맞지만 통역 모델을 쓸 수 없습니다. 새 프로젝트에서 키를 만들어 주세요.',
   news:'새 소식', close:'닫기', suggest:'익명으로 건의하기', suggestAsk:'고치거나 추가했으면 하는 점을 적어주세요', suggestSend:'익명으로 보내기', suggestNote:'이름은 전송되지 않습니다. 그래서 답장이 필요하시면 연락처를 함께 적어주세요. 건의는 구글을 거쳐 개발자 이메일로 가고, 개발자에게는 적으신 내용만 보입니다. 보낸 글은 여기서 다시 볼 수 없습니다.', suggestBusy:'보내는 중…', suggestDone:'보냈습니다. 감사합니다!', suggestFail:'보내지 못했습니다. 쓰신 글은 그대로 있으니 잠시 뒤에 다시 눌러주세요.', suggestEmpty:'먼저 내용을 적어주세요.',
+  castOpen:'여러 휴대폰으로 함께 듣기', cast:'함께 듣기', castLead:'이 기기가 듣고 번역합니다. 다른 분들은 QR 코드를 찍어 각자 이어폰으로 {L} 음성을 듣고 자막을 봅니다. 듣는 분은 키도 설치도 필요 없습니다.', castStart:'켜기', castStop:'끄기', castBusy:'여는 중…', castCount:n => n === 0 ? '아직 듣는 분이 없습니다' : `${n}명이 듣고 있습니다`, castReady:'이제 첫 화면에서 시작을 누르세요. 이 기기에서는 음성이 나지 않습니다.', castLive:'번역하고 있습니다. 이 기기에서는 음성이 나지 않습니다.', castLost:'연결 서버에 닿지 않아 다시 시도하고 있습니다. 이미 듣고 있는 분은 그대로 들립니다.', castCopy:'이 주소 복사', castNew:'코드 바꾸기', castSide:n => `듣는 분 ${n}`, castQrAlt:'함께 듣기 QR 코드', castOff:'함께 듣기를 껐습니다.', castNote:'이 기기는 말하는 분 가까이에 두고, 켜 둔 채 인터넷에 연결해 주세요. 휴대폰을 이 기기에 처음 이어 줄 때 무료 외부 서버(PeerJS)를 거칩니다. 그 뒤 음성과 자막은 이 기기에서 각 휴대폰으로 암호화되어 갑니다. 코드는 매주 같으니 인쇄해 두셔도 됩니다.',
   copyLink:'앱 주소 복사', linkCopied:'주소를 복사했습니다', tellOthers:'이 앱을 다른 분께 알려주기', sendLink:'보내기…', qrShow:'QR 코드 보기', qr:'QR 코드', qrAlt:'KM Church Translator를 여는 QR 코드', qrNote:'휴대폰 카메라로 비추면 앱이 열립니다. 그림을 보내거나 인쇄해서 쓸 수도 있습니다.', qrSend:'그림 보내기…', qrSave:'그림 저장', qrFail:'그림을 불러오지 못했습니다. 인터넷을 확인하고 다시 눌러주세요.', linkNote:'주소에 내 키는 들어 있지 않습니다. 받은 분은 각자 무료 키를 받아서 씁니다.',
   back:'첫 화면으로', stillOn:'통역하고 있습니다', hintOn:'여기서 언어를 바꾸면 바로 적용됩니다.', toCaps:'자막으로 돌아가기', oldCaps:'이전 자막 보기',
   install:'앱으로 설치', installHow:'Chrome에서 이 페이지를 여세요. 그다음 ⋮ 메뉴에서 “앱 설치” 또는 “홈 화면에 추가”를 누르세요.', installed:'설치했습니다. 이제 아이콘을 눌러 열 수 있습니다.',
@@ -1287,25 +1305,26 @@ async function openAudio(){
 /* On an iPhone (own) the phone always listens, because it hears a distant speaker better than earbuds do. But then an iPhone also plays
    through its loudspeaker. Only an <audio> element can be sent elsewhere, and only while the person is touching the screen. */
 /* An iPhone that refuses this pair plays the voice from the phone, very softly and with speech cut away. Then the earbuds do both (both). */
-const earMic = () => !!ears && (opt.mic === ears.deviceId || !opt.mic && !!own && both && opt.voice);      // the sound follows the microphone by itself
+const earMic = () => !cast.on && !!ears && (opt.mic === ears.deviceId || !opt.mic && !!own && both && opt.voice);      // the sound follows the microphone by itself
 const micId = () => opt.mic || (!own ? '' : earMic() ? ears.deviceId : own.deviceId);
-const inEars = () => own ? earMic() || (out.on || out.wait) && !room : !!ears;               // room: the voice was heard in the room after all
+const inEars = () => cast.on || (own ? earMic() || (out.on || out.wait) && !room : !!ears);               // room: the voice was heard in the room after all
 const out = { el:null, dest:null, id:'', on:false, wait:false };
 function plug(){
   if (!ctx || say?.context !== ctx) return;
-  say.disconnect(); say.gain.value = out.wait ? 0 : 1;                                       // rather silent for a moment than loud in the church
+  say.disconnect(); castPlug(); if (cast.on) return;                       // the voice goes to the listeners and stays silent here
+  say.gain.value = out.wait ? 0 : 1;                                       // rather silent for a moment than loud in the church
   if (!out.on) return say.connect(ctx.destination);
   if (!out.dest){ out.dest = ctx.createMediaStreamDestination(); out.el.srcObject = out.dest.stream; }
   say.connect(out.dest); out.el.play().catch(() => {});
 }
 function useBoth(){
-  if (!opt.voice || !own || !ears || opt.mic || both || noBoth) return false;
+  if (cast.on || !opt.voice || !own || !ears || opt.mic || both || noBoth) return false;
   both = true; room = out.on = out.wait = false; out.el?.pause(); plug(); refit(); if (running) where(); return true;
 }
 async function route(){
   await listMics();
-  const to = opt.voice && own && !earMic() && 'setSinkId' in HTMLMediaElement.prototype ? earOut : null;
-  if (!to && !earMic() && useBoth()) return;
+  const to = opt.voice && !cast.on && own && !earMic() && 'setSinkId' in HTMLMediaElement.prototype ? earOut : null;
+  if (!to && !cast.on && !earMic() && useBoth()) return;
   if (!to){ if (out.on || out.wait){ out.on = out.wait = false; out.el.pause(); plug(); refit(); } return; }
   if (out.on && out.id === to.deviceId) return;
   out.el ||= new Audio();
@@ -1319,11 +1338,11 @@ async function route(){
 }
 /* The echo remover found the voice in the microphone although it was sent to the earbuds. */
 function leaked(){ if (!own || room || !inEars() || useBoth()) return; room = true; refit(); where(); }
-function where(){ if (opt.voice && own && (ears || earOut)) tell(out.wait && !room ? T.tapOnce : inEars() ? both && earMic() ? T.viaBoth : T.viaEars : T.viaPhone); nowSound(); }
+function where(){ if (opt.voice && !cast.on && own && (ears || earOut)) tell(out.wait && !room ? T.tapOnce : inEars() ? both && earMic() ? T.viaBoth : T.viaEars : T.viaPhone); nowSound(); }
 function nowSound(){
   const m = running && stream && own ? stream.getAudioTracks()[0] : null, q = m?.getSettings?.().sampleRate;
   const t = !m ? '' : inEars() && !earMic() && !micCancels && ears && q && q < 32000 ? ears.label : m.label;      // 24 kHz: a phone call connection, so the earbuds listen, whatever the name says
-  $('micNow').textContent = !t ? '' : opt.voice ? T.nowBoth(t, !inEars() ? T.phoneOut : earMic() ? ears.label : earOut?.label || '') : T.nowMic(t);
+  $('micNow').textContent = !t ? '' : opt.voice && !cast.on ? T.nowBoth(t, !inEars() ? T.phoneOut : earMic() ? ears.label : earOut?.label || '') : T.nowMic(t);
 }
 /* The browser's own echo removal also weakens distant speech, so it is on only while the spoken translation can reach the microphone. */
 const needsCancel = () => opt.voice && !inEars();
@@ -1389,8 +1408,8 @@ document.addEventListener('click', () => { if (running && ctx && ctx.state !== '
 /* What the sound is doing now, to copy into a message when something is wrong. No key, no words, no sound. */
 function soundReport(){
   const t = stream?.getAudioTracks()[0], q = t?.getSettings?.() || {}, now = Date.now(), ago = x => x ? ((now - x)/1000).toFixed(0) + 's' : '-';
-  return ['KM Church Translator 2026-12-30d', navigator.userAgent, `running ${running}, voice ${opt.voice}, chosen ${opt.mic ? 'by hand' : 'auto'}, only ${opt.only}`,
-    `own ${own?.label || '-'} | ears ${ears?.label || '-'} | earOut ${earOut?.label || '-'} | sink ${'setSinkId' in HTMLMediaElement.prototype}`,
+  return ['KM Church Translator 2026-12-30e', navigator.userAgent, `running ${running}, voice ${opt.voice}, chosen ${opt.mic ? 'by hand' : 'auto'}, only ${opt.only}`,
+    `together ${cast.on}, listeners ${cast.count()}, service ${cast.ws?.readyState}`, `own ${own?.label || '-'} | ears ${ears?.label || '-'} | earOut ${earOut?.label || '-'} | sink ${'setSinkId' in HTMLMediaElement.prototype}`,
     `on ${out.on}, wait ${out.wait}, room ${room}, both ${both}, noBoth ${noBoth}, paused ${out.el?.paused}, inEars ${inEars()}`,
     `mic ${t?.label || '-'}, ${t?.readyState}, muted ${t?.muted}, rate ${q.sampleRate}, echo ${q.echoCancellation}`,
     `ctx ${ctx?.state} ${ctx?.sampleRate}, session ${navigator.audioSession?.type}, heard ${ago(lastHeard)}, sound ${ago(lastSound)}, peak ${inPeak.toFixed(4)}, gate ${gate?.open} p${gate?.p?.toFixed(2)} x${gate?.gain?.toFixed(0)}`,
@@ -1415,7 +1434,7 @@ async function listMics(){
 const player = {
   at:0, live:new Set(), level:0, boost:1, last:0,
   add(data){
-    if (!opt.voice || !ctx) return;
+    if (!opt.voice && !cast.on || !ctx) return;
     const raw = Uint8Array.from(atob(data), c => c.charCodeAt(0)), n = raw.length >> 1;
     if (n < 3) return;
     const v = new DataView(raw.buffer), buf = ctx.createBuffer(1, n, 24000), out = buf.getChannelData(0);
@@ -1597,11 +1616,11 @@ class Pane {
     }
     const c = this.open;
     if (/[.!?,;:]$/.test(c.text) && /^[\p{L}"“‘«¿¡]/u.test(t) && !CJK.test(t[0])) t = ' ' + t;
-    c.text += t; this.write(c.el, t); if (this.box.id !== 'paneKo') this.respell(c);
+    c.text += t; this.write(c.el, t); if (this.box.id !== 'paneKo'){ this.respell(c); cast.cap(c); }
     if (c.text.length > this.limit && ENDS.test(c.text)) this.close();
     this.toEnd();
   }
-  close(){ if (this.open){ if (this.box.id !== 'paneKo') this.respell(this.open, true); this.open = null; keep(); } }
+  close(){ if (this.open){ if (this.box.id !== 'paneKo'){ this.respell(this.open, true); cast.cap(this.open); } this.open = null; keep(); } }
   respell(c, done){ const t = respell(c.text, done); if (t !== c.text) c.el.textContent = c.text = t; }
   draw(c){
     this.log.querySelector('.now')?.classList.remove('now');
@@ -1753,11 +1772,12 @@ function paint(){
   $('go').textContent = on ? T.stop : T.start;
   const bad = mood === 'error' || mood === 'offline' || (mood === 'live' && quiet);
   $('status').classList.toggle('alert', bad);
-  const ask = running && opt.voice && out.wait && !room ? T.tapOnce : '';                     // stays until it is done: the voice is silent meanwhile
+  const ask = running && opt.voice && !cast.on && out.wait && !room ? T.tapOnce : '';                     // stays until it is done: the voice is silent meanwhile
   $('state').textContent = ask || note || (mood === 'error' ? moodText : mood === 'live' && quiet ? T.quietHint : mood === 'live' && ignoring ? T.ignoring : (typeof T[mood] === 'function' ? T[mood](...pairNames) : T[mood]) || '');
   $('status').classList.toggle('note', !!(ask || note)); $('hear').hidden = bad || !!(ask || note) || opt.split;   // the Korean half already shows it
-  $('voice').setAttribute('aria-pressed', opt.voice);
-  $('voice').lastElementChild.textContent = opt.voice ? T.voiceOn : T.voiceOff;
+  $('voice').setAttribute('aria-pressed', opt.voice || cast.on);
+  $('voice').lastElementChild.textContent = cast.on ? T.castSide(cast.count()) : opt.voice ? T.voiceOn : T.voiceOff;
+  castPaint();
   en.log.setAttribute('aria-live', opt.voice ? 'off' : 'polite');
   $('stage').classList.toggle('split', !home && opt.split && (on || hasCaps()));
 }
@@ -1826,6 +1846,7 @@ $('go').onclick = () => {
 $('agree').onclick = () => { opt.agreed = true; store.set('agreed','1'); $('consent').close(); start(); };
 $('notNow').onclick = () => $('consent').close();
 $('voice').onclick = () => {
+  if (cast.on) return openCast();
   opt.voice = !opt.voice; store.set('voice', opt.voice ? '1' : '0');
   if (opt.voice) tell(T.earphones); else { player.stop(); $('behind').hidden = true; note = ''; paint(); }
   room = false; route().then(refit);
@@ -2000,6 +2021,118 @@ $('openQr').onclick = async () => {
 $('qrSend').onclick = () => navigator.share({ files:[card] }).catch(() => {});
 $('qrSave').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(card); a.download = card.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
 
+/* ---------- Listening together ----------
+   This device listens and translates. Each listener's phone opens listen.html and gets the voice and the captions straight from here
+   over WebRTC. A free public service (PeerJS) only passes the first few messages with which two devices find each other. */
+const cast = {
+  on:false, busy:false, id:'', token:'', ws:null, lost:false, beat:0, again:0, waits:1000, peers:new Map(), dest:null, last:'',
+  count(){ let n = 0; for (const p of this.peers.values()) if (p.dc?.readyState === 'open') n++; return n; },
+  tell(m, p){ m = JSON.stringify(m); for (const x of p ? [p] : this.peers.values()) if (x.dc?.readyState === 'open') try{ x.dc.send(m); }catch{} },
+  cap(c, p){ if (this.on && !sampling && c.text.trim()) this.tell({ k:'cap', at:c.at, text:c.text }, p); },
+  now(){ return { k:'now', on:running, to:opt.to, rtl:!!L.rtl, name:L.self || '' }; }
+};
+const RELAYS = [{ urls:'stun:stun.l.google.com:19302' }, { urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'], username:'peerjs', credential:'peerjsp' }];
+const someId = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
+const castUrl = () => new URL('listen.html#' + cast.id, LINK).href;
+function castName(fresh){
+  cast.id = !fresh && store.get('cast','') || someId(12); cast.token = !fresh && store.get('castToken','') || someId(20);
+  store.set('cast', cast.id); store.set('castToken', cast.token);
+}
+function castPlug(){
+  if (!cast.on || !ctx) return;
+  if (cast.dest?.context !== ctx){ cast.dest = ctx.createMediaStreamDestination(); cast.dest.channelCount = 1; bus.connect(cast.dest); const t = cast.dest.stream.getAudioTracks()[0]; for (const p of cast.peers.values()) p.sender?.replaceTrack(t).catch(() => {}); }
+}
+function castDial(){
+  clearTimeout(cast.again); if (!cast.on) return;
+  const ws = cast.ws = new WebSocket(`wss://0.peerjs.com/peerjs?key=peerjs&id=kmct-${cast.id}&token=${cast.token}&version=1.5.5`);
+  const alive = setTimeout(() => { if (ws.readyState !== 1) ws.close(); }, 10000);
+  ws.onmessage = e => {
+    let m; try{ m = JSON.parse(e.data); }catch{ return; }
+    if (ws !== cast.ws) return;
+    if (m.type === 'OPEN'){ cast.lost = false; cast.waits = 1000; clearInterval(cast.beat); cast.beat = setInterval(() => { if (ws.readyState === 1) ws.send('{"type":"HEARTBEAT"}'); }, 5000); castPaint(); }
+    else if (m.type === 'ID-TAKEN'){ castName(true); castPaint(); castDraw(); ws.close(); }
+    else if (m.type === 'OFFER') castWelcome(m.src, m.payload).catch(() => castDrop(m.src));
+    else if (m.type === 'CANDIDATE') castWay(cast.peers.get(m.src), m.payload);
+    else if (m.type === 'LEAVE') castDrop(m.src);
+  };
+  ws.onclose = () => { clearTimeout(alive); if (ws !== cast.ws) return; clearInterval(cast.beat); if (!cast.on) return; cast.lost = true; castPaint(); cast.again = setTimeout(castDial, cast.waits); cast.waits = Math.min(15000, cast.waits*2); };
+}
+const castPost = (type, dst, payload) => { if (cast.ws?.readyState === 1) cast.ws.send(JSON.stringify({ type, dst, payload })); };
+async function castWay(p, c){ if (!p || !c) return; if (p.ready) await p.pc.addIceCandidate(c).catch(() => {}); else p.ways.push(c); }
+async function castWelcome(who, offer){
+  if (!cast.on || !who || !offer?.sdp || !cast.dest) return;
+  castDrop(who); if (cast.peers.size >= 50) return castPost('ANSWER', who, { full:true });
+  const pc = new RTCPeerConnection({ iceServers:RELAYS }), p = { pc, ways:[], ready:false, dc:null, sender:null, gone:0 }; cast.peers.set(who, p);
+  pc.onicecandidate = e => { if (e.candidate) castPost('CANDIDATE', who, e.candidate.toJSON()); };
+  pc.ondatachannel = e => { p.dc = e.channel; p.dc.onopen = () => { cast.tell(cast.now(), p); if (!sampling) en.items.slice(-4).forEach(c => cast.cap(c, p)); paint(); }; p.dc.onclose = () => castDrop(who, p); p.dc.onmessage = e => { if (e.data === 'bye') castDrop(who, p); }; if (p.dc.readyState === 'open') p.dc.onopen(); };
+  pc.onconnectionstatechange = () => { clearTimeout(p.gone); if (pc.connectionState === 'failed' || pc.connectionState === 'closed') castDrop(who, p); else if (pc.connectionState === 'disconnected') p.gone = setTimeout(() => castDrop(who, p), 15000); };
+  setTimeout(() => { if (p.dc?.readyState !== 'open') castDrop(who, p); }, 40000);
+  await pc.setRemoteDescription({ type:'offer', sdp:offer.sdp });
+  p.sender = pc.addTrack(cast.dest.stream.getAudioTracks()[0], cast.dest.stream);
+  p.ready = true; for (const c of p.ways.splice(0)) castWay(p, c);
+  await pc.setLocalDescription(await pc.createAnswer());
+  castPost('ANSWER', who, { sdp:pc.localDescription.sdp });
+  try{ const q = p.sender.getParameters(); q.encodings[0].maxBitrate = 48000; await p.sender.setParameters(q); }catch{}
+}
+function castDrop(who, only){ const p = cast.peers.get(who); if (!p || only && p !== only) return; cast.peers.delete(who); clearTimeout(p.gone); try{ p.pc.close(); }catch{} paint(); }
+async function castStart(){
+  if (cast.on || cast.busy) return; cast.busy = true; castPaint();
+  try{
+    if (sampling) stopSample(); if (!cast.id) castName();
+    cast.on = true; await openAudio(); room = false; await route(); plug(); refit();
+    cast.waits = 1000; castDial(); castDraw();
+  }catch{ cast.on = false; $('castMsg').textContent = T.errAudio; }
+  cast.busy = false; paint();
+}
+function castStop(){
+  if (!cast.on) return;
+  cast.tell({ k:'end' }); cast.on = false; clearTimeout(cast.again); clearInterval(cast.beat); const ws = cast.ws; cast.ws = null; ws?.close(); player.stop();
+  const all = [...cast.peers.keys()]; setTimeout(() => { if (!cast.on) all.forEach(k => castDrop(k)); }, 400);
+  if (cast.dest){ try{ bus.disconnect(cast.dest); }catch{} cast.dest = null; }
+  plug(); route().then(refit); tell(T.castOff);
+}
+function castPaint(){
+  $('castBox').hidden = !cast.on; $('castGo').textContent = cast.busy ? T.castBusy : cast.on ? T.castStop : T.castStart; $('castGo').disabled = cast.busy; $('castGo').className = cast.on ? 'quiet' : 'solid';
+  $('castCount').textContent = T.castCount(cast.count()); $('castNow').textContent = cast.lost ? T.castLost : running ? T.castLive : T.castReady;
+  const m = cast.now(), x = JSON.stringify(m); if (cast.on && x !== cast.last){ cast.last = x; cast.tell(m); }
+}
+function castDraw(){ $('castLink').textContent = castUrl(); drawQr($('castQr'), castUrl()); }
+function openCast(){ if ($('settings').open) $('settings').close(); $('castMsg').textContent = ''; castPaint(); $('cast').showModal(); $('cast').scrollTop = 0; }
+document.querySelectorAll('.openCast').forEach(b => b.onclick = openCast);
+$('castClose').onclick = () => $('cast').close();
+$('castGo').onclick = () => { $('castMsg').textContent = ''; cast.on ? castStop() : castStart(); };
+$('castCopy').onclick = async () => { if (await copyText(castUrl())) $('castMsg').textContent = T.linkCopied; else prompt(T.castCopy, castUrl()); };
+$('castSave').onclick = () => { const c = document.createElement('canvas'); drawQr(c, castUrl(), 24); c.toBlob(b => give(new File([b], 'listen-together-qr.png', { type:'image/png' }), $('castMsg'))); };
+$('castNew').onclick = () => { cast.tell({ k:'end' }); [...cast.peers.keys()].forEach(k => castDrop(k)); castName(true); castDraw(); const ws = cast.ws; cast.ws = null; ws?.close(); cast.waits = 1000; castDial(); };
+
+/* A QR code (versions 5 and 6, level M), so that the address is never sent to another service to be drawn. */
+function qrCode(text){
+  const bytes = new TextEncoder().encode(text), V = bytes.length <= 84 ? 5 : 6, blocks = V === 5 ? 2 : 4, dl = V === 5 ? 43 : 27, el = V === 5 ? 24 : 16, N = 17 + 4*V; if (bytes.length > 106) throw 0;
+  const bits = []; const put = (v, n) => { while (n--) bits.push(v >> n & 1); };
+  put(4, 4); put(bytes.length, 8); bytes.forEach(b => put(b, 8)); put(0, Math.min(4, blocks*dl*8 - bits.length)); while (bits.length % 8) bits.push(0);
+  const data = []; for (let i = 0; i < bits.length; i += 8) data.push(parseInt(bits.slice(i, i+8).join(''), 2)); for (let i = 0; data.length < blocks*dl; i++) data.push(i % 2 ? 17 : 236);
+  const E = [], G = []; for (let i = 0, x = 1; i < 255; i++){ E[i] = x; G[x] = i; x <<= 1; if (x > 255) x ^= 285; } const mul = (a, b) => a && b ? E[(G[a] + G[b]) % 255] : 0;
+  let gen = [1]; for (let i = 0; i < el; i++){ const g = [...gen, 0]; gen.forEach((c, j) => g[j+1] ^= mul(c, E[i])); gen = g; }
+  const D = [], C = []; for (let b = 0; b < blocks; b++){ const d = data.slice(b*dl, b*dl + dl), m = [...d, ...Array(el).fill(0)]; for (let i = 0; i < dl; i++){ const f = m[i]; if (f) gen.forEach((c, j) => m[i+j] ^= mul(c, f)); } D.push(d); C.push(m.slice(dl)); }
+  const all = []; for (let i = 0; i < dl; i++) D.forEach(d => all.push(d[i])); for (let i = 0; i < el; i++) C.forEach(c => all.push(c[i]));
+  const M = Array.from({ length:N }, () => Array(N).fill(0)), F = Array.from({ length:N }, () => Array(N).fill(false)), set = (r, c, v) => { if (r >= 0 && c >= 0 && r < N && c < N){ M[r][c] = +v; F[r][c] = true; } };
+  for (const [y, x] of [[3, 3], [3, N-4], [N-4, 3]]) for (let r = -4; r <= 4; r++) for (let c = -4; c <= 4; c++){ const d = Math.max(Math.abs(r), Math.abs(c)); set(y+r, x+c, d !== 2 && d !== 4); }
+  for (let i = 8; i < N-8; i++){ set(6, i, !(i % 2)); set(i, 6, !(i % 2)); }
+  for (let r = -2; r <= 2; r++) for (let c = -2; c <= 2; c++) set(N-7+r, N-7+c, Math.max(Math.abs(r), Math.abs(c)) !== 1);
+  const format = mask => { let v = mask << 10; for (let i = 14; i >= 10; i--) if (v >> i & 1) v ^= 1335 << i-10; v = (mask << 10 | v) ^ 21522;      // level M is 00
+    for (let i = 0; i < 15; i++){ const b = v >> i & 1; set(i < 6 ? i : i < 8 ? i+1 : N-15+i, 8, b); set(8, i < 8 ? N-1-i : i < 9 ? 7 : 14-i, b); } set(N-8, 8, 1); };
+  format(0); const spots = []; for (let c = N-1, up = true; c > 0; c -= 2, up = !up){ if (c === 6) c--; for (let i = 0; i < N; i++) for (const x of [c, c-1]){ const y = up ? N-1-i : i; if (!F[y][x]) spots.push([y, x]); } }
+  const flip = [(r,c) => (r+c)%2, r => r%2, (r,c) => c%3, (r,c) => (r+c)%3, (r,c) => ((r>>1)+Math.floor(c/3))%2, (r,c) => r*c%2 + r*c%3, (r,c) => (r*c%2 + r*c%3)%2, (r,c) => ((r+c)%2 + r*c%3)%2];
+  const cost = () => { let s = 0, dark = 0; const T2 = M[0].map((_, i) => M.map(r => r[i])); for (const g of [M, T2]) for (const row of g){ const t = row.join(''); for (const m of t.match(/0{5,}|1{5,}/g) || []) s += m.length - 2; for (let i = 0; i + 11 <= N; i++){ const q = t.slice(i, i+11); if (q === '10111010000' || q === '00001011101') s += 40; } }
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++){ dark += M[r][c]; if (r && c && M[r][c] === M[r-1][c] && M[r][c] === M[r][c-1] && M[r][c] === M[r-1][c-1]) s += 3; } return s + 10*Math.floor(Math.abs(dark*20/N/N - 10)); };
+  const lay = k => { format(k); spots.forEach(([y, x], i) => { M[y][x] = (i < all.length*8 ? all[i >> 3] >> 7 - (i & 7) & 1 : 0) ^ (flip[k](y, x) ? 0 : 1); }); };
+  let best = 0, low = Infinity; for (let k = 0; k < 8; k++){ lay(k); const s = cost(); if (s < low){ low = s; best = k; } } lay(best); return M;
+}
+function drawQr(canvas, text, dot = 10){
+  const m = qrCode(text), n = m.length + 8, g = canvas.getContext('2d'); canvas.width = canvas.height = n*dot; g.fillStyle = '#fff'; g.fillRect(0, 0, n*dot, n*dot); g.fillStyle = '#1c2459';
+  m.forEach((row, y) => row.forEach((v, x) => { if (v) g.fillRect((x+4)*dot, (y+4)*dot, dot, dot); }));
+}
+
 /* ---------- Installing ----------
    The browser says when it can install the page. Android phones that do not say so are told where to find it. iPhones are not offered it. */
 let offer = null;
@@ -2023,7 +2156,7 @@ document.fonts?.ready.then(toEnd);
 addEventListener('online', () => { if (!running) return; tries = 0; clearTimeout(retryTimer); link?.close(); link = new Link(handlers); state('retry'); });
 addEventListener('offline', () => { if (running) state('offline'); });
 addEventListener('pagehide', keep);
-addEventListener('beforeunload', e => { if (running) e.preventDefault(); });
+addEventListener('beforeunload', e => { if (running || cast.on && cast.count()) e.preventDefault(); });
 navigator.mediaDevices?.addEventListener?.('devicechange', async () => { room = false; await route(); refit(); nowSound(); });
 
 /* ---------- Begin ---------- */
