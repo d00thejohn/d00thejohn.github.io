@@ -1616,7 +1616,8 @@ class Pane {
     }
     const c = this.open;
     if (/[.!?,;:]$/.test(c.text) && /^[\p{L}"“‘«¿¡]/u.test(t) && !CJK.test(t[0])) t = ' ' + t;
-    c.text += t; this.write(c.el, t); if (this.box.id !== 'paneKo'){ this.respell(c); cast.cap(c); }
+    c.text += t; this.write(c.el, t); if (this.box.id !== 'paneKo') this.respell(c);
+    cast.cap(c, null, this.box.id === 'paneKo');
     if (c.text.length > this.limit && ENDS.test(c.text)) this.close();
     this.toEnd();
   }
@@ -2028,8 +2029,8 @@ const cast = {
   on:false, busy:false, id:'', token:'', ws:null, lost:false, beat:0, again:0, waits:1000, peers:new Map(), dest:null, last:'',
   count(){ let n = 0; for (const p of this.peers.values()) if (p.dc?.readyState === 'open') n++; return n; },
   tell(m, p){ m = JSON.stringify(m); for (const x of p ? [p] : this.peers.values()) if (x.dc?.readyState === 'open') try{ x.dc.send(m); }catch{} },
-  cap(c, p){ if (this.on && !sampling && c.text.trim()) this.tell({ k:'cap', at:c.at, text:c.text }, p); },
-  now(){ return { k:'now', on:running, to:opt.to, rtl:!!L.rtl, name:L.self || '' }; }
+  cap(c, p, spoken){ if (this.on && !sampling && c.text.trim()) this.tell({ k:'cap', at:c.at, text:c.text, ...(spoken ? { spoken:true } : {}) }, p); },
+  now(){ return { k:'now', on:running, to:opt.to, rtl:!!L.rtl, name:L.self || '', from:opt.from, fromRtl:!!S.rtl, fromName:S.self || '' }; }
 };
 const RELAYS = [{ urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478'] }];      // they only tell a device its own address
 const someId = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
@@ -2065,7 +2066,7 @@ async function castWelcome(who, offer){
   castDrop(who); if (cast.peers.size >= 50) return castPost('LEAVE', who);
   const pc = new RTCPeerConnection({ iceServers:RELAYS }), form = { type:'data', connectionId:offer.connectionId }, p = { pc, ways:[], ready:false, dc:null, sender:null, gone:0 }; cast.peers.set(who, p);
   pc.onicecandidate = e => { if (e.candidate) castPost('CANDIDATE', who, { candidate:e.candidate.toJSON(), ...form }); };
-  pc.ondatachannel = e => { p.dc = e.channel; p.dc.onopen = () => { cast.tell(cast.now(), p); if (!sampling) en.items.slice(-4).forEach(c => cast.cap(c, p)); paint(); }; p.dc.onclose = () => castDrop(who, p); p.dc.onmessage = e => { if (e.data === 'bye') castDrop(who, p); }; if (p.dc.readyState === 'open') p.dc.onopen(); };
+  pc.ondatachannel = e => { p.dc = e.channel; p.dc.onopen = () => { cast.tell(cast.now(), p); if (!sampling){ ko.items.slice(-4).forEach(c => cast.cap(c, p, true)); en.items.slice(-4).forEach(c => cast.cap(c, p)); } paint(); }; p.dc.onclose = () => castDrop(who, p); p.dc.onmessage = e => { if (e.data === 'bye') castDrop(who, p); }; if (p.dc.readyState === 'open') p.dc.onopen(); };
   pc.onconnectionstatechange = () => { clearTimeout(p.gone); if (pc.connectionState === 'failed' || pc.connectionState === 'closed') castDrop(who, p); else if (pc.connectionState === 'disconnected') p.gone = setTimeout(() => castDrop(who, p), 15000); };
   setTimeout(() => { if (p.dc?.readyState !== 'open') castDrop(who, p); }, 40000);
   await pc.setRemoteDescription({ type:'offer', sdp:offer.sdp.sdp });

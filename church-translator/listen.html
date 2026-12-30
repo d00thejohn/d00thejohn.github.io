@@ -30,14 +30,20 @@ h1{margin:0;font:700 32px/1.25 var(--serif);text-wrap:balance}p{margin:0}
 #dot{flex:none;width:11px;height:11px;border-radius:50%;background:var(--edge)}.live #dot{background:#2f9d5c}
 #state{flex:1;font-size:15px;line-height:1.35;color:var(--dim)}
 #top button{width:42px;font:700 15px/1 var(--serif)}#top button+button{font-size:22px}
-#log{overflow-y:auto;overscroll-behavior:contain;padding:18px 18px 22px;display:flex;flex-direction:column}
-#log::before{content:"";flex:1 0 auto}
-#log p{width:100%;max-width:34em;margin:0 auto .7em;color:var(--past);font:700 var(--size)/1.48 var(--serif);overflow-wrap:break-word}
-#log p:last-child{color:var(--ink);margin-bottom:0}
-#log:empty::after{content:attr(data-empty);width:100%;text-align:center;font:700 19px/1.5 var(--serif);color:var(--dim);margin-bottom:38dvh}
-#bar{padding:8px 14px 10px;border-top:1px solid var(--line);display:grid}
+#logs{min-height:0;display:grid;grid-template-rows:minmax(0,1fr)}#logs.both{grid-template-rows:minmax(0,1fr) minmax(0,1fr)}#logs:not(.both) .source,#logs:not(.both) .rule{display:none}
+.pane{position:relative;min-height:0}
+.rule{position:absolute;z-index:1;inset:-14px 18px auto;height:28px;display:grid;place-items:center;color:var(--gold);pointer-events:none;background:linear-gradient(90deg,transparent,var(--gold) 18% calc(50% - 20px),transparent calc(50% - 20px) calc(50% + 20px),var(--gold) calc(50% + 20px) 82%,transparent) center/100% 1.5px no-repeat}.rule svg{width:22px;height:26px}
+.log{height:100%;overflow-y:auto;overscroll-behavior:contain;padding:18px 18px 22px;display:flex;flex-direction:column}
+.log::before{content:"";flex:1 0 auto}
+.log p{width:100%;max-width:34em;margin:0 auto .7em;color:var(--past);font:700 var(--size)/1.48 var(--serif);overflow-wrap:break-word}
+.log:lang(ko) p{font-size:calc(var(--size)*.94)}
+.log p:last-child{color:var(--ink);margin-bottom:0}
+.log:empty::after{content:attr(data-empty);width:100%;text-align:center;font:700 19px/1.5 var(--serif);color:var(--dim);margin-bottom:auto}
+#bar{padding:8px 14px 10px;border-top:1px solid var(--line);display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}
+#both{border:1px solid var(--edge);background:var(--ground);color:var(--ink);font-size:15px;line-height:1.2;padding:0 14px}
 #sound{border:1.5px solid var(--accent);color:var(--accent);background:var(--ground);font-weight:650;min-height:50px}
 #sound.ask{background:var(--accent);color:var(--on)}
+@media(max-height:430px) and (min-width:560px){#logs.both{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rule{display:none}}
 </style>
 </head>
 <body>
@@ -47,35 +53,38 @@ h1{margin:0;font:700 32px/1.25 var(--serif);text-wrap:balance}p{margin:0}
 </main>
 <main id="room" translate="no" hidden>
   <header id="top"><span id="dot"></span><span id="state" role="status"></span><button id="smaller" type="button">A</button><button id="bigger" type="button">A</button></header>
-  <div id="log" role="log" aria-live="off" tabindex="0"></div>
-  <footer id="bar"><button id="sound" type="button"></button></footer>
+  <div id="logs"><section class="pane source"><div class="log" id="logKo" role="log" aria-live="off" tabindex="0"></div></section>
+    <section class="pane"><div class="rule" aria-hidden="true"><svg viewBox="0 0 24 32"><path d="M10.4 1h3.2v8H21v3.2h-7.4V31h-3.2V12.2H3V9h7.4Z" fill="currentColor"/></svg></div><div class="log" id="log" role="log" aria-live="off" tabindex="0"></div></section></div>
+  <footer id="bar"><button id="both" type="button"></button><button id="sound" type="button"></button></footer>
 </main>
 <script>
 'use strict';
 {
 const T = {
   en:{ title:'Listen together', lead:'Put your earphones in, then press the button. You will hear the translation and see the captions.', go:'Listen', note:'No sign-up and nothing to install. Your microphone is not used.', bad:'This link is not complete. Please scan the QR code again.', old:'This browser cannot listen. Please update it, or use Chrome or Safari.',
-    find:'Connecting…', wait:'Waiting for the translating device. It connects by itself.', ready:'Connected. The translation has not started yet.', live:n => `Connected. ${n}`.trim(), lost:'The connection broke. Connecting again…', offline:'No internet. Waiting…', empty:'Captions appear here', mute:'Turn the voice off', unmute:'Turn the voice on', tap:'Tap here to hear the voice', smaller:'Smaller text', bigger:'Larger text' },
+    find:'Connecting…', wait:'Waiting for the translating device. It connects by itself.', ready:'Connected. The translation has not started yet.', live:n => `Connected. ${n}`.trim(), lost:'The connection broke. Connecting again…', offline:'No internet. Waiting…', empty:'Captions appear here', both:(n, on) => `${on ? 'Hide' : 'Show'} ${n || 'original'}`, emptyKo:'What is said appears here', mute:'Turn the voice off', unmute:'Turn the voice on', tap:'Tap here to hear the voice', smaller:'Smaller text', bigger:'Larger text' },
   ko:{ title:'함께 듣기', lead:'이어폰을 끼고 아래 단추를 누르세요. 번역 음성이 들리고 자막이 보입니다.', go:'듣기', note:'가입도 설치도 필요 없습니다. 이 휴대폰의 마이크는 쓰지 않습니다.', bad:'주소가 온전하지 않습니다. QR 코드를 다시 찍어 주세요.', old:'이 브라우저로는 들을 수 없습니다. 업데이트하거나 크롬 또는 사파리를 써 주세요.',
-    find:'연결하는 중…', wait:'번역하는 기기를 기다리고 있습니다. 켜지면 저절로 연결됩니다.', ready:'연결되었습니다. 아직 번역이 시작되지 않았습니다.', live:n => `연결됨 ${n}`.trim(), lost:'연결이 끊겨 다시 연결하고 있습니다…', offline:'인터넷이 끊겼습니다. 기다리는 중…', empty:'여기에 자막이 나옵니다', mute:'음성 끄기', unmute:'음성 켜기', tap:'여기를 누르면 소리가 납니다', smaller:'글자 작게', bigger:'글자 크게' }
+    find:'연결하는 중…', wait:'번역하는 기기를 기다리고 있습니다. 켜지면 저절로 연결됩니다.', ready:'연결되었습니다. 아직 번역이 시작되지 않았습니다.', live:n => `연결됨 ${n}`.trim(), lost:'연결이 끊겨 다시 연결하고 있습니다…', offline:'인터넷이 끊겼습니다. 기다리는 중…', empty:'여기에 자막이 나옵니다', both:(n, on) => `${n || '원문'} ${on ? '숨기기' : '보기'}`, emptyKo:'여기에 말한 내용이 나옵니다', mute:'음성 끄기', unmute:'음성 켜기', tap:'여기를 누르면 소리가 납니다', smaller:'글자 작게', bigger:'글자 크게' }
 }[/^ko/i.test(navigator.language) ? 'ko' : 'en'];
 const $ = id => document.getElementById(id), code = (location.hash.match(/^#([a-z0-9]{8,24})$/) || [])[1];
 const store = { get(k, d){ try{ return localStorage.getItem('kmt.' + k) ?? d; }catch{ return d; } }, set(k, v){ try{ localStorage.setItem('kmt.' + k, v); }catch{} } };
 document.documentElement.lang = T.go === '듣기' ? 'ko' : 'en';
 for (const k of ['title','lead','note']) $(k).textContent = T[k];
-$('listen').textContent = T.go; $('log').dataset.empty = T.empty; $('smaller').ariaLabel = T.smaller; $('bigger').ariaLabel = T.bigger;
+$('listen').textContent = T.go; $('log').dataset.empty = T.empty; $('logKo').dataset.empty = T.emptyKo; $('smaller').ariaLabel = T.smaller; $('bigger').ariaLabel = T.bigger;
 if (!code || !window.RTCPeerConnection){ $('lead').textContent = code ? T.old : T.bad; $('listen').hidden = true; }
 
 let size = +store.get('size', 26) || 26, muted = false, blocked = false, wake = null, mood = 'find', name = '', on = false;
 const grow = d => { size = Math.max(18, Math.min(54, size + d)); store.set('size', size); document.documentElement.style.setProperty('--size', size + 'px'); end(true); };
 $('smaller').onclick = () => grow(-3); $('bigger').onclick = () => grow(3);
-let follow = true; const log = $('log');
-log.addEventListener('scroll', () => { follow = log.scrollHeight - log.scrollTop - log.clientHeight < 80; }, { passive:true });
-const end = f => { if (f || follow) log.scrollTop = log.scrollHeight; };
+const log = $('log'), logKo = $('logKo'), logs = [log, logKo]; let both = store.get('listenBoth', '1') === '1', fromName = '';
+for (const l of logs){ l.follow = true; l.addEventListener('scroll', () => { l.follow = l.scrollHeight - l.scrollTop - l.clientHeight < 80; }, { passive:true }); }
+const end = f => { for (const l of logs) if (f || l.follow) l.scrollTop = l.scrollHeight; };
+$('both').onclick = () => { both = !both; store.set('listenBoth', both ? '1' : '0'); paint(); end(true); };
 function paint(){
   const live = pc && dc?.readyState === 'open';
   $('room').classList.toggle('live', !!live && on);
   $('state').textContent = navigator.onLine === false ? T.offline : live ? on ? T.live(name) : T.ready : T[mood];
+  $('logs').classList.toggle('both', both); $('both').textContent = T.both(fromName, both);
   $('sound').className = blocked ? 'ask' : ''; $('sound').textContent = blocked ? T.tap : muted ? T.unmute : T.mute;
 }
 const player = new Audio(); player.autoplay = true; player.playsInline = true;
@@ -117,12 +126,12 @@ function call(){
   paint();
 }
 /* Everything that arrives is shown as plain text. */
-const lines = new Map();
+const lines = new Map(), tag = x => /^[A-Za-z0-9-]{2,20}$/.test(x) ? x : '';
 function take(x){
   let m; try{ m = JSON.parse(x); }catch{ return; }
-  if (m.k === 'now'){ on = !!m.on; name = String(m.name || '').slice(0, 40); log.lang = /^[A-Za-z0-9-]{2,20}$/.test(m.to) ? m.to : ''; log.dir = m.rtl ? 'rtl' : 'ltr'; paint(); }
+  if (m.k === 'now'){ on = !!m.on; name = String(m.name || '').slice(0, 40); fromName = String(m.fromName || '').slice(0, 40); log.lang = tag(m.to); log.dir = m.rtl ? 'rtl' : 'ltr'; logKo.lang = tag(m.from); logKo.dir = m.fromRtl ? 'rtl' : 'ltr'; paint(); }
   else if (m.k === 'cap'){
-    let p = lines.get(m.at); if (!p){ p = document.createElement('p'); lines.set(m.at, p); log.append(p); if (lines.size > 400){ const [k, old] = lines.entries().next().value; old.remove(); lines.delete(k); } }
+    const id = (m.spoken ? 's' : 't') + m.at; let p = lines.get(id); if (!p){ p = document.createElement('p'); lines.set(id, p); (m.spoken ? logKo : log).append(p); if (lines.size > 800){ const [k, old] = lines.entries().next().value; old.remove(); lines.delete(k); } }
     p.textContent = String(m.text).slice(0, 4000); end();
   }
   else if (m.k === 'end') again('wait', 5000);
@@ -137,6 +146,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden || $('
 document.addEventListener('click', () => { if (blocked) play(); });
 addEventListener('online', () => { if (!$('room').hidden && dc?.readyState !== 'open') call(); else paint(); }); addEventListener('offline', paint);
 addEventListener('pagehide', () => { try{ dc?.send('bye'); }catch{} pc?.close(); }); addEventListener('pageshow', e => { if (e.persisted && !$('room').hidden) call(); });
+addEventListener('resize', () => end());
 addEventListener('hashchange', () => location.reload());
 }
 </script>
