@@ -1,0 +1,31 @@
+# Backup deployment, for when the built-in Pages job gets no ubuntu-latest runner.
+# Runs only when this file changes or when started by hand from the Actions tab.
+name: Deploy Pages (backup)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/deploy-pages.yml']
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  deploy:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-22.04, ubuntu-24.04-arm, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+          name: github-pages-${{ matrix.os }}
+      - uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ matrix.os }}
