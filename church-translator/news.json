@@ -2,10 +2,14 @@
   {
     "date": "2026-12-30",
     "ko": [
+      "말하는 언어를 고르지 않아도 어떤 언어든 자동으로 알아듣고 번역합니다.",
+      "여러 휴대폰으로 함께 듣기: 한 기기가 듣고 번역하면, 다른 분들은 QR 코드를 찍어 각자 이어폰과 화면으로 함께 듣고 봅니다.",
       "이어폰으로 듣는 음성이 작지 않도록 크기를 자동으로 맞춥니다.",
       "이어폰으로 들을 때 작은 말소리가 잘리던 문제를 고쳤습니다."
     ],
     "en": [
+      "You no longer need to choose the spoken language. Any language is recognised and translated.",
+      "Listen together on several phones: one device listens and translates. Others scan a QR code and follow with their own earphones and screen.",
       "The voice in your earphones is now kept at a good loudness.",
       "Quiet speech is no longer cut off while you listen with earphones."
     ]

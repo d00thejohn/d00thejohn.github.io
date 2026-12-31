@@ -36,7 +36,7 @@ h1{margin:0;font:700 32px/1.25 var(--serif);text-wrap:balance}p{margin:0}
 .log{height:100%;overflow-y:auto;overscroll-behavior:contain;padding:18px 18px 22px;display:flex;flex-direction:column}
 .log::before{content:"";flex:1 0 auto}
 .log p{width:100%;max-width:34em;margin:0 auto .7em;color:var(--past);font:700 var(--size)/1.48 var(--serif);overflow-wrap:break-word}
-.log:lang(ko) p{font-size:calc(var(--size)*.94)}
+.log p:lang(ko){font-size:calc(var(--size)*.94)}
 .log p:last-child{color:var(--ink);margin-bottom:0}
 .log:empty::after{content:attr(data-empty);width:100%;text-align:center;font:700 19px/1.5 var(--serif);color:var(--dim);margin-bottom:auto}
 #bar{padding:8px 14px 10px;border-top:1px solid var(--line);display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}
@@ -132,6 +132,7 @@ function take(x){
   if (m.k === 'now'){ on = !!m.on; name = String(m.name || '').slice(0, 40); fromName = String(m.fromName || '').slice(0, 40); log.lang = tag(m.to); log.dir = m.rtl ? 'rtl' : 'ltr'; logKo.lang = tag(m.from); logKo.dir = m.fromRtl ? 'rtl' : 'ltr'; paint(); }
   else if (m.k === 'cap'){
     const id = (m.spoken ? 's' : 't') + m.at; let p = lines.get(id); if (!p){ p = document.createElement('p'); lines.set(id, p); (m.spoken ? logKo : log).append(p); if (lines.size > 800){ const [k, old] = lines.entries().next().value; old.remove(); lines.delete(k); } }
+    if (m.spoken && m.lang){ p.lang = tag(m.lang); p.dir = m.rtl ? 'rtl' : 'ltr'; }
     p.textContent = String(m.text).slice(0, 4000); end();
   }
   else if (m.k === 'end') again('wait', 5000);
