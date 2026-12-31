@@ -2,6 +2,9 @@
   {
     "date": "2026-12-30",
     "ko": [
+      "함께 듣기: 음성이 밀리면 저절로 따라잡고, 멈추면 이유를 알려 줍니다. 듣는 분의 화면 안내는 열 개 언어로 나옵니다.",
+      "번역 언어와 같은 말은 자막으로만 보여 주고, 음성으로 다시 읽지 않습니다.",
+      "설정을 묶어서 찾기 쉽게 정리했습니다.",
       "자주 묻는 질문이 생겼습니다. 함께 듣기와 단어장 쓰는 방법을 그림과 함께 설명합니다.",
       "말하는 언어를 고르지 않아도 어떤 언어든 자동으로 알아듣고 번역합니다.",
       "여러 휴대폰으로 함께 듣기: 한 기기가 듣고 번역하면, 다른 분들은 QR 코드를 찍어 각자 이어폰과 화면으로 함께 듣고 봅니다.",
@@ -9,6 +12,9 @@
       "이어폰으로 들을 때 작은 말소리가 잘리던 문제를 고쳤습니다."
     ],
     "en": [
+      "Listen together catches up by itself when the voice falls behind, and says why it has stopped. Listeners can use it in ten languages.",
+      "Speech that is already in your language appears in the captions, but the voice no longer repeats it.",
+      "The settings are sorted into groups.",
       "There is a page of questions and answers. It explains Listen together and My words with pictures.",
       "You no longer need to choose the spoken language. Any language is recognised and translated.",
       "Listen together on several phones: one device listens and translates. Others scan a QR code and follow with their own earphones and screen.",

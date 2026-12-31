@@ -41,6 +41,11 @@ h1,h2{font-family:var(--serif);font-weight:700}
 .install:has(p:not(:empty)){flex-basis:100%}
 .share{display:grid;gap:8px}
 #qrCard{display:block;width:auto;max-width:100%;height:auto;max-height:62dvh;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:14px}
+#settings section,#settings details>div{display:grid;gap:12px}#settings section{border-top:1px solid var(--line);padding-top:14px}#settings .head+section{border:0;padding:0}
+#settings h3,#settings summary{margin:0;font:700 19px/1.35 var(--serif)}
+#settings details{border-top:1px solid var(--line)}#settings details>div{padding-bottom:12px}
+#settings summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:52px}#settings summary::-webkit-details-marker{display:none}
+#settings summary::after{content:"";flex:none;width:9px;height:9px;margin:-5px 5px 0 0;border:solid var(--gold);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}#settings details[open]>summary::after{transform:rotate(225deg);margin-top:5px}
 #faq{height:100dvh;width:min(720px,100%)}#faq>div{height:100%;padding-bottom:0;grid-template-rows:auto minmax(0,1fr);gap:12px}#faqPage{display:block;width:calc(100% + 40px);height:100%;margin:0 -20px;border:0;border-top:1px solid var(--line)}
 #castQr{display:block;width:min(100%,320px,46dvh);height:auto;margin:0 auto;border-radius:12px;image-rendering:pixelated}
 #castCount{font-size:19px;font-weight:650;text-align:center}
@@ -143,6 +148,7 @@ h1,h2{font-family:var(--serif);font-weight:700}
 #hint>svg{height:clamp(120px,calc(100dvh - 490px),300px);stroke:none}
 #hint blockquote{margin:0;font:700 18px/1.55 var(--serif);text-wrap:balance}
 #hint cite{display:block;font:500 14px/1.5 system-ui,sans-serif;color:var(--dim);margin-top:2px}
+#castAgain{order:-2;margin-top:8px}#castAgainNote{order:-1;margin-top:-6px}
 #hint h2{font-size:25px;line-height:1.3;text-wrap:balance;margin-top:6px}
 .latest,#behind{min-height:36px;position:absolute;z-index:2;left:50%;transform:translateX(-50%);bottom:14px;background:var(--accent);color:var(--on);padding:5px 15px;border-radius:18px;white-space:nowrap;font-size:14px}
 #behind{bottom:auto;top:18px}
@@ -257,7 +263,7 @@ dialog .check{display:flex;gap:12px;align-items:center;min-height:44px}
           <svg viewBox="484 4 232 394" aria-hidden="true"><g clip-path="url(#arch)"><use href="#glass" width="1200" height="400"/></g><path d="M490 392V190C490 105 540 45 600 10C660 45 710 105 710 190V392Z" stroke="#d3a94c" stroke-width="5"/></svg>
           <blockquote><span id="verse"></span><cite id="verseRef"></cite></blockquote>
           <div class="way"><span class="tongue"><b></b><select class="fromPick" data-a="fromLabel"></select></span><button class="swap" type="button" data-a="swapLabel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8.5h13M14.5 5l3.5 3.5L14.5 12M19 15.5H6M9.5 12L6 15.5 9.5 19"/></svg></button><span class="tongue"><b></b><select class="toPick" data-a="toLabel"></select></span></div>
-          <h2 id="hintTitle"></h2><p class="small" id="hintText"></p><button class="solid" id="resume" type="button" hidden></button><button class="quiet openCast" type="button" data-t="castOpen"></button>
+          <h2 id="hintTitle"></h2><p class="small" id="hintText"></p><button class="solid" id="resume" type="button" hidden></button><button class="solid" id="castAgain" type="button" data-t="castAgain" hidden></button><p class="small" id="castAgainNote" data-t="castAgainNote" hidden></p><button class="quiet openCast" type="button" data-t="castOpen"></button>
           <div class="extras install" hidden><button class="quiet" type="button" data-t="install"></button><p class="small" role="status"></p></div>
         </div>
       </div>
@@ -278,43 +284,43 @@ dialog .check{display:flex;gap:12px;align-items:center;min-height:44px}
 <dialog id="settings">
   <form method="dialog">
     <div class="head"><h2 data-t="settings"></h2><button class="solid" data-t="done"></button></div>
-    <label><span data-t="fromLabel"></span>
-      <select class="fromPick field" data-a="fromLabel"></select>
-    </label>
-    <label><span data-t="toLabel"></span>
-      <select class="toPick field" data-a="toLabel"></select>
-    </label>
-    <label><span data-t="lookLabel"></span>
-      <select class="field" id="look"><option value="bright" data-t="lookBright"></option><option value="evening" data-t="lookEvening"></option></select>
-    </label>
-    <label><span data-t="voiceLabel"></span>
-      <select class="field" id="voiceName"></select>
-      <span class="small" id="voiceNote"></span>
-    </label>
-    <label><span data-t="micLabel"></span>
-      <select class="field" id="mic"></select>
-      <span class="small" data-t="micNote"></span><span class="small" id="micNow"></span></label>
-    <div class="row"><button class="quiet" type="button" id="soundCopy" data-t="soundCopy"></button><span class="small" id="soundMsg" role="status"></span></div>
-    <label class="check"><input type="checkbox" id="only"><span data-t="only"></span></label>
-    <label class="check"><input type="checkbox" id="showKo"><span data-t="showKo"></span></label>
-    <label><span data-t="wordsLabel"></span>
-      <span class="small" data-t="wordsNote"></span>
-      <textarea class="field" id="words" spellcheck="false"></textarea>
-    </label>
-    <div class="row">
-      <button class="quiet" type="button" id="wordsReset" data-t="wordsReset"></button>
-    </div>
-    <div class="row">
-      <button class="quiet" type="button" id="share" data-t="share"></button>
-      <button class="quiet" type="button" id="clear" data-t="clear"></button>
-      <span class="small" id="shareMsg" role="status"></span>
-    </div>
-    <div class="share"><b data-t="tellOthers"></b><p class="small" id="link"></p>
-      <div class="extras"><button class="quiet copyLink" type="button" data-t="copyLink" aria-live="polite"></button><button class="quiet" type="button" id="sendLink" data-t="sendLink" hidden></button><button class="quiet" type="button" id="openQr" data-t="qrShow"></button></div>
-      <p class="small" data-t="linkNote"></p></div>
-    <div class="extras"><button class="quiet openCast" type="button" data-t="castOpen"></button><button class="quiet openFaq" type="button" data-t="faq"></button></div>
-    <div class="extras"><button class="quiet openNews" type="button"><span data-t="news"></span></button><button class="quiet" type="button" id="openSuggest" data-t="suggest" hidden></button></div>
-    <div class="install always" hidden><button class="quiet" type="button" data-t="install"></button><p class="small" role="status"></p></div>
+    <section><h3 data-t="setLang"></h3>
+      <label><span data-t="fromLabel"></span>
+        <select class="fromPick field" data-a="fromLabel"></select>
+      </label>
+      <label><span data-t="toLabel"></span>
+        <select class="toPick field" data-a="toLabel"></select>
+      </label>
+      <label class="check"><input type="checkbox" id="showKo"><span data-t="showKo"></span></label></section>
+    <section><h3 data-t="setLook"></h3>
+      <label><span data-t="lookLabel"></span>
+        <select class="field" id="look"><option value="bright" data-t="lookBright"></option><option value="evening" data-t="lookEvening"></option></select>
+      </label>
+      <label><span data-t="voiceLabel"></span>
+        <select class="field" id="voiceName"></select>
+        <span class="small" id="voiceNote"></span>
+      </label></section>
+    <section class="share"><h3 data-t="setShare"></h3>
+      <div class="extras"><button class="quiet openCast" type="button" data-t="castOpen"></button><button class="quiet copyLink" type="button" data-t="copyLink" aria-live="polite"></button><button class="quiet" type="button" id="sendLink" data-t="sendLink" hidden></button><button class="quiet" type="button" id="openQr" data-t="qrShow"></button></div>
+      <p class="small" id="link"></p><p class="small" data-t="linkNote"></p></section>
+    <section><h3 data-t="setHelp"></h3>
+      <div class="extras"><button class="quiet openFaq" type="button" data-t="faq"></button><div class="install always" hidden><button class="quiet" type="button" data-t="install"></button><p class="small" role="status"></p></div><button class="quiet openNews" type="button"><span data-t="news"></span></button><button class="quiet" type="button" id="openSuggest" data-t="suggest" hidden></button></div></section>
+    <section><h3 data-t="setCaps"></h3>
+      <div class="row">
+        <button class="quiet" type="button" id="share" data-t="share"></button>
+        <button class="quiet" type="button" id="clear" data-t="clear"></button>
+        <span class="small" id="shareMsg" role="status"></span>
+      </div></section>
+    <details><summary data-t="wordsLabel"></summary><div>
+      <p class="small" data-t="wordsNote"></p>
+      <textarea class="field" id="words" data-a="wordsLabel" spellcheck="false"></textarea>
+      <div class="row"><button class="quiet" type="button" id="wordsReset" data-t="wordsReset"></button></div></div></details>
+    <details><summary data-t="setMic"></summary><div>
+      <label><span data-t="micLabel"></span>
+        <select class="field" id="mic"></select>
+        <span class="small" data-t="micNote"></span><span class="small" id="micNow"></span></label>
+      <label class="check"><input type="checkbox" id="only"><span data-t="only"></span></label>
+      <div class="row"><button class="quiet" type="button" id="soundCopy" data-t="soundCopy"></button><span class="small" id="soundMsg" role="status"></span></div></div></details>
     <div class="row">
       <button class="quiet langSwap" type="button" data-t="otherLang"></button>
       <button class="quiet" type="button" id="keyDrop" data-t="keyDrop"></button>
@@ -564,6 +570,7 @@ en: {
   dataNote:'On Google’s free plan, Google may use the audio to improve its products, and people may review it. You must be 18 or older to use the key.',
   keyEmpty:'Paste your Gemini API key first.', keyBad:'Google did not accept this key. Copy the whole key and paste it again.', keyModel:'This key works, but it cannot use the translation model. Create a key in a new project.',
   news:'What’s new', close:'Close', suggest:'Send a suggestion', suggestAsk:'What would you like to see changed or added?', suggestSend:'Send without a name', suggestNote:'Your name is not sent, so there is no way to answer you unless you write how. It goes to the developer’s email through Google. The developer sees only what you write. You cannot open it here again.', suggestBusy:'Sending…', suggestDone:'Sent. Thank you!', suggestFail:'It could not be sent. Your text is still here. Please try again later.', suggestEmpty:'Please write something first.',
+  setLang:'Languages', setLook:'Screen and voice', setShare:'Use it with others', setHelp:'Help and app', setCaps:'Captions', setMic:'Microphone and noise', castAgain:'Continue listening together', castAgainNote:'It was on before this page was reloaded.', quotaWait:'The free limit for this minute is used up. It goes on by itself soon.',
   faq:'Questions and answers', castHelp:'How does this work?', bankHelp:'How to use My words',
   castOpen:'Listen together on several phones', cast:'Listen together', castLead:'This device listens and translates. Others scan the code and hear the {L} voice in their own earphones, with captions. They need no key and install nothing.', castStart:'Turn on', castStop:'Turn off', castBusy:'Opening…', castCount:n => n === 0 ? 'Nobody is listening yet' : n === 1 ? '1 person is listening' : `${n} people are listening`, castReady:'Now press Start on the main screen. The voice does not play on this device.', castLive:'Translating. The voice does not play on this device.', castLost:'The connection service cannot be reached. Trying again. People who already listen are not affected.', castCopy:'Copy this link', castNew:'Change the code', castSide:n => `Listeners ${n}`, castQrAlt:'QR code to listen together', castOff:'Listening together is off.', castNote:'Keep this device on, close to the speaker and connected to the internet. A free outside service (PeerJS) introduces the phones to this device. After that, voice and captions go encrypted from this device to each phone. The code stays the same every week, so you can print it.',
   copyLink:'Copy the app link', linkCopied:'Link copied', tellOthers:'Tell others about this app', sendLink:'Send…', qrShow:'Show the QR code', qr:'QR code', qrAlt:'QR code that opens KM Church Translator', qrNote:'Point a phone camera at the code to open the app. You can also send the picture or print it.', qrSend:'Send the picture…', qrSave:'Save the picture', qrFail:'The picture could not be loaded. Check the internet and try again.', linkNote:'Your key is not in the link. Everyone uses a free key of their own.',
@@ -600,6 +607,7 @@ ko: {
   dataNote:'Google 무료 등급에서는 음성이 제품 개선에 쓰일 수 있고 사람이 검토할 수도 있습니다. 키는 만 18세 이상만 사용할 수 있습니다.',
   keyEmpty:'먼저 Gemini API 키를 붙여넣어 주세요.', keyBad:'Google이 이 키를 받아들이지 않았습니다. 키 전체를 복사해 다시 붙여넣어 주세요.', keyModel:'키는 맞지만 통역 모델을 쓸 수 없습니다. 새 프로젝트에서 키를 만들어 주세요.',
   news:'새 소식', close:'닫기', suggest:'익명으로 건의하기', suggestAsk:'고치거나 추가했으면 하는 점을 적어주세요', suggestSend:'익명으로 보내기', suggestNote:'이름은 전송되지 않습니다. 그래서 답장이 필요하시면 연락처를 함께 적어주세요. 건의는 구글을 거쳐 개발자 이메일로 가고, 개발자에게는 적으신 내용만 보입니다. 보낸 글은 여기서 다시 볼 수 없습니다.', suggestBusy:'보내는 중…', suggestDone:'보냈습니다. 감사합니다!', suggestFail:'보내지 못했습니다. 쓰신 글은 그대로 있으니 잠시 뒤에 다시 눌러주세요.', suggestEmpty:'먼저 내용을 적어주세요.',
+  setLang:'언어', setLook:'화면과 목소리', setShare:'다른 분과 함께 쓰기', setHelp:'도움말과 앱', setCaps:'자막', setMic:'마이크와 잡음', castAgain:'함께 듣기 이어서 하기', castAgainNote:'이 화면이 새로 열리기 전에 켜져 있었습니다.', quotaWait:'1분 동안 쓸 수 있는 무료 한도를 다 썼습니다. 곧 저절로 이어집니다.',
   faq:'자주 묻는 질문', castHelp:'함께 듣기가 뭔가요?', bankHelp:'단어장 쓰는 방법',
   castOpen:'여러 휴대폰으로 함께 듣기', cast:'함께 듣기', castLead:'이 기기가 듣고 번역합니다. 다른 분들은 QR 코드를 찍어 각자 이어폰으로 {L} 음성을 듣고 자막을 봅니다. 듣는 분은 키도 설치도 필요 없습니다.', castStart:'켜기', castStop:'끄기', castBusy:'여는 중…', castCount:n => n === 0 ? '아직 듣는 분이 없습니다' : `${n}명이 듣고 있습니다`, castReady:'이제 첫 화면에서 시작을 누르세요. 이 기기에서는 음성이 나지 않습니다.', castLive:'번역하고 있습니다. 이 기기에서는 음성이 나지 않습니다.', castLost:'연결 서버에 닿지 않아 다시 시도하고 있습니다. 이미 듣고 있는 분은 그대로 들립니다.', castCopy:'이 주소 복사', castNew:'코드 바꾸기', castSide:n => `듣는 분 ${n}`, castQrAlt:'함께 듣기 QR 코드', castOff:'함께 듣기를 껐습니다.', castNote:'이 기기는 말하는 분 가까이에 두고, 켜 둔 채 인터넷에 연결해 주세요. 휴대폰을 이 기기에 처음 이어 줄 때 무료 외부 서버(PeerJS)를 거칩니다. 그 뒤 음성과 자막은 이 기기에서 각 휴대폰으로 암호화되어 갑니다. 코드는 매주 같으니 인쇄해 두셔도 됩니다.',
   copyLink:'앱 주소 복사', linkCopied:'주소를 복사했습니다', tellOthers:'이 앱을 다른 분께 알려주기', sendLink:'보내기…', qrShow:'QR 코드 보기', qr:'QR 코드', qrAlt:'KM Church Translator를 여는 QR 코드', qrNote:'휴대폰 카메라로 비추면 앱이 열립니다. 그림을 보내거나 인쇄해서 쓸 수도 있습니다.', qrSend:'그림 보내기…', qrSave:'그림 저장', qrFail:'그림을 불러오지 못했습니다. 인터넷을 확인하고 다시 눌러주세요.', linkNote:'주소에 내 키는 들어 있지 않습니다. 받은 분은 각자 무료 키를 받아서 씁니다.',
@@ -1426,12 +1434,12 @@ document.addEventListener('click', () => { if (running && ctx && ctx.state !== '
 /* What the sound is doing now, to copy into a message when something is wrong. No key, no words, no sound. */
 function soundReport(){
   const t = stream?.getAudioTracks()[0], q = t?.getSettings?.() || {}, now = Date.now(), ago = x => x ? ((now - x)/1000).toFixed(0) + 's' : '-';
-  return ['KM Church Translator 2026-12-30f', navigator.userAgent, `running ${running}, voice ${opt.voice}, chosen ${opt.mic ? 'by hand' : 'auto'}, only ${opt.only}, any ${opt.auto}, ${opt.from} to ${opt.to}`,
+  return ['KM Church Translator 2026-12-30g', navigator.userAgent, `running ${running}, voice ${opt.voice}, chosen ${opt.mic ? 'by hand' : 'auto'}, only ${opt.only}, any ${opt.auto}, ${opt.from} to ${opt.to}`,
     `together ${cast.on}, listeners ${cast.count()}, service ${cast.ws?.readyState}`, `own ${own?.label || '-'} | ears ${ears?.label || '-'} | earOut ${earOut?.label || '-'} | sink ${'setSinkId' in HTMLMediaElement.prototype}`,
     `on ${out.on}, wait ${out.wait}, room ${room}, both ${both}, noBoth ${noBoth}, paused ${out.el?.paused}, inEars ${inEars()}`,
     `mic ${t?.label || '-'}, ${t?.readyState}, muted ${t?.muted}, rate ${q.sampleRate}, echo ${q.echoCancellation}`,
     `ctx ${ctx?.state} ${ctx?.sampleRate}, session ${navigator.audioSession?.type}, heard ${ago(lastHeard)}, sound ${ago(lastSound)}, peak ${inPeak.toFixed(4)}, gate ${gate?.open} p${gate?.p?.toFixed(2)} x${gate?.gain?.toFixed(0)}`,
-    `voice in ${ago(player.last)}, level ${player.level.toFixed(3)}, repairs ${fixed}, state ${mood} ${$('state').textContent}`].join('\n');
+    `voice in ${ago(player.last)}, behind ${player.lag().toFixed(1)}s, skips ${player.skips || 0}, level ${player.level.toFixed(3)}, repairs ${fixed}, state ${mood} ${$('state').textContent}`].join('\n');
 }
 const micError = e => e.name === 'NotAllowedError' ? T.errMic : e.name === 'NotFoundError' ? T.errNoMic : e.name === 'NotReadableError' || e.name === 'AbortError' ? T.errMicBusy : T.errAudio;
 
@@ -1461,8 +1469,12 @@ const player = {
     e = Math.sqrt(e/n); this.last = Date.now(); if (e > .004) this.level = this.level ? Math.max(e, this.level*.93 + e*.07) : e;
     const from = this.boost, to = this.boost = inEars() && this.level ? Math.min(8, Math.max(1, .2/this.level)) : 1;
     if (from !== 1 || to !== 1) for (let i = 0; i < n; i++){ const x = out[i]*(from + (to - from)*Math.min(1, i/480)), a = Math.abs(x); out[i] = a < .7 ? x : Math.sign(x)*(.7 + .28*Math.tanh((a - .7)/.28)); }
+    /* Falling behind: long pauses are left out first. When others listen, nobody may be at this device to press "skip", so it skips by itself. */
+    const lag = this.lag(), still = e < .003; this.hush = still ? (this.hush || 0) + n/24 : 0;
+    if (still && lag > 3 && this.hush > 200) return;
+    if (cast.on && lag > 20){ this.stop(); this.skips = (this.skips || 0) + 1; }
     const s = ctx.createBufferSource(); s.buffer = buf; s.connect(bus);
-    s.playbackRate.value = this.lag() > 5 ? 1.07 : 1;             // catch up gently when the voice falls behind
+    s.playbackRate.value = lag > 10 ? 1.14 : lag > 5 ? 1.07 : 1;             // catch up gently when the voice falls behind
     this.at = Math.max(this.at, ctx.currentTime + .15);
     s.start(this.at); this.at += buf.duration/s.playbackRate.value;
     this.live.add(s); s.onended = () => this.live.delete(s);
@@ -1474,25 +1486,45 @@ const player = {
 
 /* ---------- Running ---------- */
 let running = false, link = null, spare = null, waiting = [], tries = 0, retryTimer = 0, run = 0, everReady = false;
+let spent = 0, why = '', ran = false;      // why the translation is not going on, for those who listen together
 let quietSince = 0, quiet = false, note = '', noteTimer = 0;
+
+/* When someone already speaks the language of the listeners, Google says the same sentence again. The captions show it, but the voice stays silent.
+   Whether a piece is such a repetition is told by its words, since the voice comes a little later than the speech. */
+const repeats = {
+  now:false, words:[], last:0,
+  hear(t, code){
+    const c = code && known(code), same = LANGS[c] ? tongue(c) === tongue(opt.to) : inTarget(t), rest = Date.now() - this.last > 1500 && player.lag() < .3;
+    this.words = this.words.filter(x => Date.now() - x.at < 30000); if (same) for (const w of plain(t)) this.words.push({ at:Date.now(), w });
+    if (rest) this.now = same;                                   // nothing else is being said, so it is clear from the first syllable
+  },
+  answer(t){
+    const w = plain(t), had = new Set(this.words.map(x => x.w)); this.last = Date.now();
+    if (w.length) this.now = had.size > 0 && w.filter(x => had.has(x)).length/w.length >= (w.length < 3 ? 1 : .7);
+  }
+};
 
 const handlers = {
   ready(l){
     if (!running){ l.close(); return; }
     if (l === spare){ const old = link; link = l; spare = null; if (old) old.finish(4000); }
-    everReady = true; quietSince = Date.now(); state('live');
+    everReady = true; quietSince = Date.now(); if (why === 'quota') note = ''; why = ''; state('live');
     for (const c of waiting.splice(0)) l.send(c);
-    setTimeout(() => { if (l === link && l.ready && !l.done) tries = 0; }, 8000);
+    setTimeout(() => { if (l === link && l.ready && !l.done) tries = 0; }, 8000); setTimeout(() => { if (l === link && l.ready && !l.done) spent = 0; }, 90000);
   },
-  input(t, code){ if (t = speechOnly(t)){ follow(t, code); hearText(t); } },
-  output(t){ if (!(t = speechOnly(t))) return; en.add(t); if (opt.voice) said.push({ at:Date.now(), words:plain(t) }); },
-  audio(d){ player.add(d); },
+  input(t, code){ if (t = speechOnly(t)){ repeats.hear(t, code); follow(t, code); hearText(t); } },
+  output(t){ if (!(t = speechOnly(t))) return; repeats.answer(t); en.add(t); if (opt.voice && !repeats.now) said.push({ at:Date.now(), words:plain(t) }); },
+  audio(d){ if (!repeats.now) player.add(d); },
   away(l){ if (l === link) swap(); },
   close(l, code, reason, was){
     if (l === spare){ spare = null; return; }
     if (l !== link || !running) return;
     link = null;
-    if (/quota|exhausted|rate limit|429/i.test(reason)) return halt(T.errQuota);
+    if (/quota|exhausted|rate limit|429/i.test(reason)){          // Google's free limit counts by the minute, so waiting helps
+      if (!everReady || ++spent > 6) return halt(T.errQuota, 'quota');
+      const mine = run; state('retry'); note = T.quotaWait; why = 'quota'; paint();
+      clearTimeout(retryTimer); retryTimer = setTimeout(() => { if (running && mine === run && !link) link = new Link(handlers); }, 25000); return;
+    }
     if (/api key|permission|unauthenticated|forbidden/i.test(reason)) return halt(T.errKey);
     if (!was && voiceId() && /voice/i.test(reason)){ store.del(voiceKey()); opt.voiceName = ''; drawVoices(); link = new Link(handlers); tell(T.voiceGone); return; }
     if (!was && !brief && (code === 1007 || code === 1009 || /token|too (?:long|large)|exceed|length|size/i.test(reason))){ brief = true; link = new Link(handlers); return; }
@@ -1507,7 +1539,7 @@ async function retry(){
   if (tries >= 3 && !everReady && navigator.onLine !== false){   // a refused key can look like a network fault
     const k = await checkKey(opt.key); if (mine !== run || !running) return;
     if (k === 'bad' || k === 'model') return halt(T.errKey);
-    if (k === 'quota') return halt(T.errQuota);
+    if (k === 'quota') return halt(T.errQuota, 'quota');
     if (tries >= 5) return halt(T.errNet);
   }
   clearTimeout(retryTimer);
@@ -1521,7 +1553,8 @@ async function start(){
   stopSample();
   if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) return halt(T.errSecure);
   if (!opt.key) return show('setup');
-  running = true; run++; const mine = run; tries = 0; everReady = false; waiting = []; quiet = ignoring = false; noisy = 0; gate = null; filled = 0;
+  running = ran = true; why = ''; spent = 0; repeats.now = false; repeats.words = []; if (!cast.on) store.del('castOn');
+  run++; const mine = run; tries = 0; everReady = false; waiting = []; quiet = ignoring = false; noisy = 0; gate = null; filled = 0;
   if (opt.voice) route();                       // now, while the finger is still on the screen
   goCaps(); state('mic');
   try{ await openAudio(); await openMic(); }
@@ -1533,7 +1566,7 @@ async function start(){
 }
 
 function stop(){
-  running = false; run++; clearTimeout(retryTimer);
+  running = false; why = ''; run++; clearTimeout(retryTimer);
   if (gate) for (let i = 0; i <= gate.wait; i++) send(sift(new Float32Array(512)));      // the last words are still waiting in the gate
   if (link){ link.finish(4000); link = null; }
   if (spare){ spare.close(); spare = null; }
@@ -1542,7 +1575,7 @@ function stop(){
   $('black').hidden = true; if (!hasCaps()) goHome(); state('idle');
   setTimeout(() => { if (!running){ closeCaps(); paint(); } }, 4500);
 }
-function halt(text){ stop(); player.stop(); state('error', text); }
+function halt(text, reason = 'trouble'){ stop(); player.stop(); why = reason; state('error', text); }
 
 let chunk = new Int16Array(1600), filled = 0, loud = 0, noisy = 0, ignoring = false;
 function send(d){       // 100 ms pieces, as Google asks
@@ -1570,7 +1603,7 @@ function heard({ d, level:v }){
   ignoring = !!noisy && now - noisy > 1200;
   if (was !== quiet + '' + ignoring) paint();
   const lag = player.lag(), box = $('behind');
-  if (lag > 8){ box.textContent = T.behind(Math.round(lag)); box.hidden = false; } else box.hidden = true;
+  if (lag > 8 && !cast.on){ box.textContent = T.behind(Math.round(lag)); box.hidden = false; } else box.hidden = true;
 }
 
 async function keepAwake(){ try{ if (navigator.wakeLock && running && !document.hidden) wake = await navigator.wakeLock.request('screen'); }catch{} }
@@ -2080,7 +2113,7 @@ const cast = {
   count(){ let n = 0; for (const p of this.peers.values()) if (p.dc?.readyState === 'open') n++; return n; },
   tell(m, p){ m = JSON.stringify(m); for (const x of p ? [p] : this.peers.values()) if (x.dc?.readyState === 'open') try{ x.dc.send(m); }catch{} },
   cap(c, p, spoken){ if (this.on && !sampling && c.text.trim()) this.tell({ k:'cap', at:c.at, text:c.text, ...(spoken ? { spoken:true, lang:c.lang, rtl:!!LANGS[c.lang || opt.from].rtl } : {}) }, p); },
-  now(){ return { k:'now', on:running, to:opt.to, rtl:!!L.rtl, name:L.self || '', from:opt.from, fromRtl:!!S.rtl, fromName:opt.auto ? '' : S.self || '' }; }
+  now(){ return { k:'now', on:running, live:mood === 'live', why:why || (running ? mood === 'live' ? '' : everReady ? 'net' : 'soon' : ran ? 'pause' : ''), to:opt.to, rtl:!!L.rtl, name:L.self || '', from:opt.from, fromRtl:!!S.rtl, fromName:opt.auto ? '' : S.self || '' }; }
 };
 const RELAYS = [{ urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478'] }];      // they only tell a device its own address
 const someId = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
@@ -2132,18 +2165,23 @@ async function castStart(){
   try{
     if (sampling) stopSample(); if (!cast.id) castName();
     cast.on = true; await openAudio(); room = false; await route(); plug(); refit();
-    cast.waits = 1000; castDial(); castDraw();
+    store.set('castOn', Date.now()); cast.waits = 1000; castDial(); castDraw();
   }catch{ cast.on = false; $('castMsg').textContent = T.errAudio; }
   cast.busy = false; paint();
 }
+/* If the page is opened again while others were listening, one press brings everything back. */
+const wasOn = () => !cast.on && !running && !sampling && !!opt.key && Date.now() - +store.get('castOn', 0) < 3*3600e3;
+setInterval(() => { if (cast.on) store.set('castOn', Date.now()); }, 60000);
+$('castAgain').onclick = async () => { await castStart(); if (cast.on) start(); };
 function castStop(){
-  if (!cast.on) return;
+  if (!cast.on) return; store.del('castOn');
   cast.tell({ k:'end' }); cast.on = false; clearTimeout(cast.again); clearInterval(cast.beat); const ws = cast.ws; cast.ws = null; ws?.close(); player.stop();
   const all = [...cast.peers.keys()]; setTimeout(() => { if (!cast.on) all.forEach(k => castDrop(k)); }, 400);
   if (cast.dest){ try{ bus.disconnect(cast.dest); }catch{} cast.dest = null; }
   plug(); route().then(refit); tell(T.castOff);
 }
 function castPaint(){
+  $('castAgain').hidden = $('castAgainNote').hidden = !wasOn();
   $('castBox').hidden = !cast.on; $('castGo').textContent = cast.busy ? T.castBusy : cast.on ? T.castStop : T.castStart; $('castGo').disabled = cast.busy; $('castGo').className = cast.on ? 'quiet' : 'solid';
   $('castCount').textContent = T.castCount(cast.count()); $('castNow').textContent = cast.lost ? T.castLost : running ? T.castLive : T.castReady;
   const m = cast.now(), x = JSON.stringify(m); if (cast.on && x !== cast.last){ cast.last = x; cast.tell(m); }
@@ -2230,7 +2268,7 @@ try{
   if (Array.isArray(old)) old = { en: old.map(c => ({ at:c.at, text:c.en })), ko: old.filter(c => c.ko).map(c => ({ at:c.at, text:c.ko })) };   // saved by the first version
   if (old){ ko.load(old.ko); en.load(old.en); }
 }catch{}
-home = !hasCaps();
+home = !hasCaps() || wasOn(); if (wasOn() && history.state?.caps) history.replaceState(null, '');
 showInstall(); look(); words(); size(); state('idle'); show(opt.key ? 'app' : 'setup'); loadNews();
 }
 </script>
