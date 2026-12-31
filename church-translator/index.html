@@ -42,7 +42,6 @@ h1,h2{font-family:var(--serif);font-weight:700}
 .share{display:grid;gap:8px}
 #qrCard{display:block;width:auto;max-width:100%;height:auto;max-height:62dvh;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:14px}
 #faq{height:100dvh;width:min(720px,100%)}#faq>div{height:100%;padding-bottom:0;grid-template-rows:auto minmax(0,1fr);gap:12px}#faqPage{display:block;width:calc(100% + 40px);height:100%;margin:0 -20px;border:0;border-top:1px solid var(--line)}
-#hint .helps{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 #castQr{display:block;width:min(100%,320px,46dvh);height:auto;margin:0 auto;border-radius:12px;image-rendering:pixelated}
 #castCount{font-size:19px;font-weight:650;text-align:center}
 #castBox{display:grid;gap:12px}
@@ -141,7 +140,7 @@ h1,h2{font-family:var(--serif);font-weight:700}
 .swap{flex:none;display:grid;place-items:center;width:40px;min-height:38px;padding:0;border-radius:18px;color:var(--gold)}
 .swap svg{width:22px;height:22px;stroke-width:2}
 #hint{max-width:32em;margin:auto;width:100%;display:grid;gap:12px;justify-items:center;text-align:center;padding:6px 0 10px}
-#hint>svg{height:clamp(130px,30dvh,300px);stroke:none}
+#hint>svg{height:clamp(120px,calc(100dvh - 490px),300px);stroke:none}
 #hint blockquote{margin:0;font:700 18px/1.55 var(--serif);text-wrap:balance}
 #hint cite{display:block;font:500 14px/1.5 system-ui,sans-serif;color:var(--dim);margin-top:2px}
 #hint h2{font-size:25px;line-height:1.3;text-wrap:balance;margin-top:6px}
@@ -181,8 +180,8 @@ dialog .check{display:flex;gap:12px;align-items:center;min-height:44px}
 @media(min-width:760px){dialog{margin:auto;border-radius:22px;border:1px solid var(--gold)}#bar{max-width:640px;width:100%;margin:0 auto}}
 @media(max-height:430px) and (min-width:560px){#stage.split{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rule{inset:10px auto 10px -14px;width:28px;height:auto;background:linear-gradient(transparent,var(--gold) 18% calc(50% - 20px),transparent calc(50% - 20px) calc(50% + 20px),var(--gold) calc(50% + 20px) 82%,transparent) center/1.5px 100% no-repeat}}
 @media(max-width:345px){.icon{width:31px}#openBank{min-width:31px;padding:0 2px}#bar .side{padding:0 6px;font-size:12px}}
-@media(max-height:620px){#hint>svg{display:none}}
-@media(max-height:480px){#hint blockquote{display:none}}
+/* On a low screen the verse makes room. The picture always stays. */
+@media(max-height:620px){#hint blockquote{display:none}#hint>svg{height:clamp(96px,calc(100dvh - 405px),200px)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script>try{if(localStorage.getItem('kmt.look')==='evening')document.documentElement.dataset.look='evening'}catch{}</script>
@@ -227,7 +226,7 @@ dialog .check{display:flex;gap:12px;align-items:center;min-height:44px}
     <p class="small" data-t="keyNote"></p>
     <p class="small" data-t="dataNote"></p>
     <div class="extras install" hidden><button class="quiet" type="button" data-t="install"></button><p class="small" role="status"></p></div>
-    <div class="extras"><button class="quiet openFaq" type="button" data-t="faq"></button><button class="quiet langSwap" type="button" data-t="otherLang"></button></div>
+    <p><button class="quiet langSwap" type="button" data-t="otherLang"></button></p>
   </div>
 </main>
 
@@ -258,7 +257,7 @@ dialog .check{display:flex;gap:12px;align-items:center;min-height:44px}
           <svg viewBox="484 4 232 394" aria-hidden="true"><g clip-path="url(#arch)"><use href="#glass" width="1200" height="400"/></g><path d="M490 392V190C490 105 540 45 600 10C660 45 710 105 710 190V392Z" stroke="#d3a94c" stroke-width="5"/></svg>
           <blockquote><span id="verse"></span><cite id="verseRef"></cite></blockquote>
           <div class="way"><span class="tongue"><b></b><select class="fromPick" data-a="fromLabel"></select></span><button class="swap" type="button" data-a="swapLabel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8.5h13M14.5 5l3.5 3.5L14.5 12M19 15.5H6M9.5 12L6 15.5 9.5 19"/></svg></button><span class="tongue"><b></b><select class="toPick" data-a="toLabel"></select></span></div>
-          <h2 id="hintTitle"></h2><p class="small" id="hintText"></p><button class="solid" id="resume" type="button" hidden></button><div class="helps"><button class="quiet openCast" type="button" data-t="castOpen"></button><button class="quiet openFaq" type="button" data-t="faq"></button></div>
+          <h2 id="hintTitle"></h2><p class="small" id="hintText"></p><button class="solid" id="resume" type="button" hidden></button><button class="quiet openCast" type="button" data-t="castOpen"></button>
           <div class="extras install" hidden><button class="quiet" type="button" data-t="install"></button><p class="small" role="status"></p></div>
         </div>
       </div>
@@ -315,7 +314,7 @@ dialog .check{display:flex;gap:12px;align-items:center;min-height:44px}
       <p class="small" data-t="linkNote"></p></div>
     <div class="extras"><button class="quiet openCast" type="button" data-t="castOpen"></button><button class="quiet openFaq" type="button" data-t="faq"></button></div>
     <div class="extras"><button class="quiet openNews" type="button"><span data-t="news"></span></button><button class="quiet" type="button" id="openSuggest" data-t="suggest" hidden></button></div>
-    <div class="install" hidden><button class="quiet" type="button" data-t="install"></button><p class="small" role="status"></p></div>
+    <div class="install always" hidden><button class="quiet" type="button" data-t="install"></button><p class="small" role="status"></p></div>
     <div class="row">
       <button class="quiet langSwap" type="button" data-t="otherLang"></button>
       <button class="quiet" type="button" id="keyDrop" data-t="keyDrop"></button>
@@ -569,6 +568,7 @@ en: {
   castOpen:'Listen together on several phones', cast:'Listen together', castLead:'This device listens and translates. Others scan the code and hear the {L} voice in their own earphones, with captions. They need no key and install nothing.', castStart:'Turn on', castStop:'Turn off', castBusy:'Opening…', castCount:n => n === 0 ? 'Nobody is listening yet' : n === 1 ? '1 person is listening' : `${n} people are listening`, castReady:'Now press Start on the main screen. The voice does not play on this device.', castLive:'Translating. The voice does not play on this device.', castLost:'The connection service cannot be reached. Trying again. People who already listen are not affected.', castCopy:'Copy this link', castNew:'Change the code', castSide:n => `Listeners ${n}`, castQrAlt:'QR code to listen together', castOff:'Listening together is off.', castNote:'Keep this device on, close to the speaker and connected to the internet. A free outside service (PeerJS) introduces the phones to this device. After that, voice and captions go encrypted from this device to each phone. The code stays the same every week, so you can print it.',
   copyLink:'Copy the app link', linkCopied:'Link copied', tellOthers:'Tell others about this app', sendLink:'Send…', qrShow:'Show the QR code', qr:'QR code', qrAlt:'QR code that opens KM Church Translator', qrNote:'Point a phone camera at the code to open the app. You can also send the picture or print it.', qrSend:'Send the picture…', qrSave:'Save the picture', qrFail:'The picture could not be loaded. Check the internet and try again.', linkNote:'Your key is not in the link. Everyone uses a free key of their own.',
   back:'Back to the main screen', stillOn:'Still translating', hintOn:'Change the languages here if you like. It takes effect right away.', toCaps:'Back to the captions', oldCaps:'See the earlier captions',
+  howPhone:'In Safari, press the Share button and choose “Add to Home Screen”. If you see “Open as Web App”, turn it off: otherwise the microphone can stop when the screen locks.', howMac:'In Safari’s File menu, choose “Add to Dock”.', howComputer:'Press the install icon at the right end of the address bar. If it is not there, open the ⋮ menu, then “Cast, save, and share”, then “Install page as app”. If it is already installed, open it with its icon.', howOther:'This browser cannot install it. Open this page in Chrome and press this button again.',
   install:'Install as an app', installHow:'Open this page in Chrome. Then choose “Install app” or “Add to Home screen” in the ⋮ menu.', installed:'Installed. From now on you can open it with its icon.',
   otherLang:'한국어로 보기', smaller:'Smaller text', bigger:'Larger text', settings:'Settings',
   lookLabel:'Screen', lookBright:'Bright', lookEvening:'Evening, for a dark room',
@@ -604,6 +604,7 @@ ko: {
   castOpen:'여러 휴대폰으로 함께 듣기', cast:'함께 듣기', castLead:'이 기기가 듣고 번역합니다. 다른 분들은 QR 코드를 찍어 각자 이어폰으로 {L} 음성을 듣고 자막을 봅니다. 듣는 분은 키도 설치도 필요 없습니다.', castStart:'켜기', castStop:'끄기', castBusy:'여는 중…', castCount:n => n === 0 ? '아직 듣는 분이 없습니다' : `${n}명이 듣고 있습니다`, castReady:'이제 첫 화면에서 시작을 누르세요. 이 기기에서는 음성이 나지 않습니다.', castLive:'번역하고 있습니다. 이 기기에서는 음성이 나지 않습니다.', castLost:'연결 서버에 닿지 않아 다시 시도하고 있습니다. 이미 듣고 있는 분은 그대로 들립니다.', castCopy:'이 주소 복사', castNew:'코드 바꾸기', castSide:n => `듣는 분 ${n}`, castQrAlt:'함께 듣기 QR 코드', castOff:'함께 듣기를 껐습니다.', castNote:'이 기기는 말하는 분 가까이에 두고, 켜 둔 채 인터넷에 연결해 주세요. 휴대폰을 이 기기에 처음 이어 줄 때 무료 외부 서버(PeerJS)를 거칩니다. 그 뒤 음성과 자막은 이 기기에서 각 휴대폰으로 암호화되어 갑니다. 코드는 매주 같으니 인쇄해 두셔도 됩니다.',
   copyLink:'앱 주소 복사', linkCopied:'주소를 복사했습니다', tellOthers:'이 앱을 다른 분께 알려주기', sendLink:'보내기…', qrShow:'QR 코드 보기', qr:'QR 코드', qrAlt:'KM Church Translator를 여는 QR 코드', qrNote:'휴대폰 카메라로 비추면 앱이 열립니다. 그림을 보내거나 인쇄해서 쓸 수도 있습니다.', qrSend:'그림 보내기…', qrSave:'그림 저장', qrFail:'그림을 불러오지 못했습니다. 인터넷을 확인하고 다시 눌러주세요.', linkNote:'주소에 내 키는 들어 있지 않습니다. 받은 분은 각자 무료 키를 받아서 씁니다.',
   back:'첫 화면으로', stillOn:'통역하고 있습니다', hintOn:'여기서 언어를 바꾸면 바로 적용됩니다.', toCaps:'자막으로 돌아가기', oldCaps:'이전 자막 보기',
+  howPhone:'사파리에서 공유 버튼을 누르고 “홈 화면에 추가”를 고르세요. “웹 앱으로 열기”가 보이면 꺼 주세요. 켜 두면 화면이 잠길 때 마이크가 멈출 수 있습니다.', howMac:'사파리의 파일 메뉴에서 “Dock에 추가”를 고르세요.', howComputer:'주소창 오른쪽 끝의 설치 아이콘을 누르세요. 안 보이면 ⋮ 메뉴 → “전송, 저장, 공유” → “페이지를 앱으로 설치”를 고르세요. 이미 설치했다면 그 아이콘으로 여시면 됩니다.', howOther:'이 브라우저로는 설치할 수 없습니다. 크롬에서 이 페이지를 열고 이 버튼을 다시 눌러 주세요.',
   install:'앱으로 설치', installHow:'Chrome에서 이 페이지를 여세요. 그다음 ⋮ 메뉴에서 “앱 설치” 또는 “홈 화면에 추가”를 누르세요.', installed:'설치했습니다. 이제 아이콘을 눌러 열 수 있습니다.',
   otherLang:'View in English', smaller:'글씨 작게', bigger:'글씨 크게', settings:'설정',
   lookLabel:'화면', lookBright:'밝게', lookEvening:'저녁, 어두운 예배당용',
@@ -1636,6 +1637,7 @@ class Pane {
     this.box = $(id); this.log = this.box.querySelector('.log'); this.jump = this.box.querySelector('.latest');
     this.limit = limit; this.items = []; this.open = null; this.lastAt = 0; this.follow = true;
     this.log.addEventListener('scroll', () => {
+      if (home) return;
       const l = this.log; this.follow = l.scrollHeight - l.scrollTop - l.clientHeight < 60;
       if (this.follow) this.jump.hidden = true;
     }, { passive:true });
@@ -1680,7 +1682,7 @@ class Pane {
   }
   load(items){ for (const { at, text, lang } of items){ const c = { at, text, ...(this.box.id === 'paneKo' ? { lang:LANGS[lang] ? lang : opt.from } : {}) }; this.items.push(c); this.draw(c); } }
   clear(){ this.log.querySelectorAll('.cap').forEach(e => e.remove()); this.items = []; this.open = null; this.follow = true; this.jump.hidden = true; this.box.classList.add('blank'); }
-  toEnd(){ if (this.follow) this.log.scrollTop = this.log.scrollHeight; else this.jump.hidden = false; }
+  toEnd(){ if (home) return; if (this.follow) this.log.scrollTop = this.log.scrollHeight; else this.jump.hidden = false; }
 }
 let bank = [];
 const ko = new Pane('paneKo', 90), en = new Pane('paneEn', 200);
@@ -1804,7 +1806,8 @@ $('resume').onclick = goCaps;
 
 function paint(){
   const on = running || sampling;
-  $('app').classList.toggle('home', home); $('hint').hidden = !home; $('back').hidden = home;
+  const came = home && !$('app').classList.contains('home'); $('app').classList.toggle('home', home); if (came) en.log.scrollTop = 0;      // the main screen begins with its picture
+  $('hint').hidden = !home; $('back').hidden = home;
   $('hintTitle').textContent = on ? T.stillOn : T.hintTitle; $('hintText').textContent = on ? T.hintOn : T.hint;
   $('resume').hidden = !(running || hasCaps()); $('resume').textContent = running ? T.toCaps : T.oldCaps; $('resume').className = running ? 'solid' : 'quiet';      // Start is the main button while nothing is running
   $('app').classList.toggle('live', on); $('app').classList.toggle('noise', ignoring && mood === 'live');
@@ -2189,15 +2192,22 @@ $('faqClose').onclick = () => $('faq').close();
 $('faq').addEventListener('close', () => $('faqPage').removeAttribute('src'));
 
 /* ---------- Installing ----------
-   The browser says when it can install the page. Android phones that do not say so are told where to find it. iPhones are not offered it. */
+   The browser says when it can install the page. Android phones that do not say so are told where to find it. On other devices the button is only in the settings and says where to find it.
+   On an iPhone the icon should open Safari: as a web app there, the microphone stops when the screen locks. */
 let offer = null;
 const isApp = () => matchMedia('(display-mode: standalone)').matches;
 const installs = document.querySelectorAll('.install');
-const showInstall = () => installs.forEach(d => d.hidden = isApp() || !(offer || /Android/.test(navigator.userAgent)));
+const showInstall = () => installs.forEach(d => d.hidden = isApp() || !(offer || /Android/.test(navigator.userAgent) || d.classList.contains('always')));
+function howTo(){
+  const u = navigator.userAgent; if (/Android/.test(u)) return T.installHow;
+  if (isPhone()) return T.howPhone; if (/Firefox/.test(u)) return T.howOther;
+  return /Chrome|Edg/.test(u) ? T.howComputer : /Macintosh/.test(u) ? T.howMac : T.howOther;
+}
+const isPhone = () => /iPhone|iPad/.test(navigator.userAgent) || /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); offer = e; showInstall(); });
 addEventListener('appinstalled', () => { offer = null; installs.forEach(d => { d.firstChild.hidden = true; d.lastChild.textContent = T.installed; }); });
 installs.forEach(d => d.firstChild.onclick = async () => {
-  if (!offer){ d.lastChild.textContent = T.installHow; d.lastChild.scrollIntoView({ block:'nearest' }); return; }
+  if (!offer){ d.lastChild.textContent = howTo(); d.lastChild.scrollIntoView({ block:'nearest' }); return; }
   const o = offer; offer = null; o.prompt(); if ((await o.userChoice).outcome !== 'accepted') showInstall();
 });
 
