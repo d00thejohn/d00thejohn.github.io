@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- The page may talk to Google's Gemini API and load its own files, and nothing else, so the key and the audio cannot go anywhere else. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; font-src 'self'; connect-src 'self' https://generativelanguage.googleapis.com wss://generativelanguage.googleapis.com https://script.google.com https://script.googleusercontent.com wss://0.peerjs.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; frame-src 'self'; font-src 'self'; connect-src 'self' https://generativelanguage.googleapis.com wss://generativelanguage.googleapis.com https://script.google.com https://script.googleusercontent.com wss://0.peerjs.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#e6efff">
 <!-- Can be installed on Android and computers. The manifest asks iPhones for a browser page on purpose: opened from the Home Screen there, the microphone stops when the screen locks. -->
@@ -41,6 +41,8 @@ h1,h2{font-family:var(--serif);font-weight:700}
 .install:has(p:not(:empty)){flex-basis:100%}
 .share{display:grid;gap:8px}
 #qrCard{display:block;width:auto;max-width:100%;height:auto;max-height:62dvh;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:14px}
+#faq{height:100dvh;width:min(720px,100%)}#faq>div{height:100%;padding-bottom:0;grid-template-rows:auto minmax(0,1fr);gap:12px}#faqPage{display:block;width:calc(100% + 40px);height:100%;margin:0 -20px;border:0;border-top:1px solid var(--line)}
+#hint .helps{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 #castQr{display:block;width:min(100%,320px,46dvh);height:auto;margin:0 auto;border-radius:12px;image-rendering:pixelated}
 #castCount{font-size:19px;font-weight:650;text-align:center}
 #castBox{display:grid;gap:12px}
@@ -225,7 +227,7 @@ dialog .check{display:flex;gap:12px;align-items:center;min-height:44px}
     <p class="small" data-t="keyNote"></p>
     <p class="small" data-t="dataNote"></p>
     <div class="extras install" hidden><button class="quiet" type="button" data-t="install"></button><p class="small" role="status"></p></div>
-    <p><button class="quiet langSwap" type="button" data-t="otherLang"></button></p>
+    <div class="extras"><button class="quiet openFaq" type="button" data-t="faq"></button><button class="quiet langSwap" type="button" data-t="otherLang"></button></div>
   </div>
 </main>
 
@@ -256,7 +258,7 @@ dialog .check{display:flex;gap:12px;align-items:center;min-height:44px}
           <svg viewBox="484 4 232 394" aria-hidden="true"><g clip-path="url(#arch)"><use href="#glass" width="1200" height="400"/></g><path d="M490 392V190C490 105 540 45 600 10C660 45 710 105 710 190V392Z" stroke="#d3a94c" stroke-width="5"/></svg>
           <blockquote><span id="verse"></span><cite id="verseRef"></cite></blockquote>
           <div class="way"><span class="tongue"><b></b><select class="fromPick" data-a="fromLabel"></select></span><button class="swap" type="button" data-a="swapLabel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8.5h13M14.5 5l3.5 3.5L14.5 12M19 15.5H6M9.5 12L6 15.5 9.5 19"/></svg></button><span class="tongue"><b></b><select class="toPick" data-a="toLabel"></select></span></div>
-          <h2 id="hintTitle"></h2><p class="small" id="hintText"></p><button class="solid" id="resume" type="button" hidden></button><button class="quiet openCast" type="button" data-t="castOpen"></button>
+          <h2 id="hintTitle"></h2><p class="small" id="hintText"></p><button class="solid" id="resume" type="button" hidden></button><div class="helps"><button class="quiet openCast" type="button" data-t="castOpen"></button><button class="quiet openFaq" type="button" data-t="faq"></button></div>
           <div class="extras install" hidden><button class="quiet" type="button" data-t="install"></button><p class="small" role="status"></p></div>
         </div>
       </div>
@@ -311,7 +313,7 @@ dialog .check{display:flex;gap:12px;align-items:center;min-height:44px}
     <div class="share"><b data-t="tellOthers"></b><p class="small" id="link"></p>
       <div class="extras"><button class="quiet copyLink" type="button" data-t="copyLink" aria-live="polite"></button><button class="quiet" type="button" id="sendLink" data-t="sendLink" hidden></button><button class="quiet" type="button" id="openQr" data-t="qrShow"></button></div>
       <p class="small" data-t="linkNote"></p></div>
-    <div class="extras"><button class="quiet openCast" type="button" data-t="castOpen"></button></div>
+    <div class="extras"><button class="quiet openCast" type="button" data-t="castOpen"></button><button class="quiet openFaq" type="button" data-t="faq"></button></div>
     <div class="extras"><button class="quiet openNews" type="button"><span data-t="news"></span></button><button class="quiet" type="button" id="openSuggest" data-t="suggest" hidden></button></div>
     <div class="install" hidden><button class="quiet" type="button" data-t="install"></button><p class="small" role="status"></p></div>
     <div class="row">
@@ -325,7 +327,7 @@ dialog .check{display:flex;gap:12px;align-items:center;min-height:44px}
 <dialog id="bank">
   <form method="dialog">
     <div class="head"><h2 data-t="myWords"></h2><button class="solid" data-t="done"></button></div>
-    <p class="small" data-t="bankHow"></p>
+    <p class="small" data-t="bankHow"></p><div class="extras"><button class="quiet openFaq" type="button" data-t="bankHelp" data-at="words"></button></div>
     <div class="row" id="bankTools">
       <div class="seg" role="group"><button type="button" data-known="0"></button><button type="button" data-known="1"></button></div>
       <label class="check"><input type="checkbox" id="cover"><span data-t="cover"></span></label>
@@ -342,10 +344,14 @@ dialog .check{display:flex;gap:12px;align-items:center;min-height:44px}
     <div id="newsList"></div>
   </form>
 </dialog>
+<dialog id="faq">
+  <div><div class="head"><h2 data-t="faq"></h2><button class="solid" type="button" id="faqClose" data-t="done"></button></div><iframe id="faqPage" data-a="faq"></iframe></div>
+</dialog>
+
 <dialog id="cast">
   <div>
     <div class="head"><h2 data-t="cast"></h2><button class="quiet" type="button" id="castClose" data-t="done"></button></div>
-    <p data-t="castLead"></p>
+    <p data-t="castLead"></p><div class="extras"><button class="quiet openFaq" type="button" data-t="castHelp" data-at="together"></button></div>
     <div id="castBox" hidden><canvas id="castQr" role="img" data-a="castQrAlt"></canvas><p id="castCount" role="status"></p><p class="small" id="castNow"></p>
       <p class="small" id="castLink"></p><div class="extras"><button class="quiet" type="button" id="castCopy" data-t="castCopy"></button><button class="quiet" type="button" id="castSave" data-t="qrSave"></button><button class="quiet" type="button" id="castNew" data-t="castNew"></button></div><span class="small" id="castMsg" role="status"></span></div>
     <button class="solid" type="button" id="castGo"></button>
@@ -559,6 +565,7 @@ en: {
   dataNote:'On Google’s free plan, Google may use the audio to improve its products, and people may review it. You must be 18 or older to use the key.',
   keyEmpty:'Paste your Gemini API key first.', keyBad:'Google did not accept this key. Copy the whole key and paste it again.', keyModel:'This key works, but it cannot use the translation model. Create a key in a new project.',
   news:'What’s new', close:'Close', suggest:'Send a suggestion', suggestAsk:'What would you like to see changed or added?', suggestSend:'Send without a name', suggestNote:'Your name is not sent, so there is no way to answer you unless you write how. It goes to the developer’s email through Google. The developer sees only what you write. You cannot open it here again.', suggestBusy:'Sending…', suggestDone:'Sent. Thank you!', suggestFail:'It could not be sent. Your text is still here. Please try again later.', suggestEmpty:'Please write something first.',
+  faq:'Questions and answers', castHelp:'How does this work?', bankHelp:'How to use My words',
   castOpen:'Listen together on several phones', cast:'Listen together', castLead:'This device listens and translates. Others scan the code and hear the {L} voice in their own earphones, with captions. They need no key and install nothing.', castStart:'Turn on', castStop:'Turn off', castBusy:'Opening…', castCount:n => n === 0 ? 'Nobody is listening yet' : n === 1 ? '1 person is listening' : `${n} people are listening`, castReady:'Now press Start on the main screen. The voice does not play on this device.', castLive:'Translating. The voice does not play on this device.', castLost:'The connection service cannot be reached. Trying again. People who already listen are not affected.', castCopy:'Copy this link', castNew:'Change the code', castSide:n => `Listeners ${n}`, castQrAlt:'QR code to listen together', castOff:'Listening together is off.', castNote:'Keep this device on, close to the speaker and connected to the internet. A free outside service (PeerJS) introduces the phones to this device. After that, voice and captions go encrypted from this device to each phone. The code stays the same every week, so you can print it.',
   copyLink:'Copy the app link', linkCopied:'Link copied', tellOthers:'Tell others about this app', sendLink:'Send…', qrShow:'Show the QR code', qr:'QR code', qrAlt:'QR code that opens KM Church Translator', qrNote:'Point a phone camera at the code to open the app. You can also send the picture or print it.', qrSend:'Send the picture…', qrSave:'Save the picture', qrFail:'The picture could not be loaded. Check the internet and try again.', linkNote:'Your key is not in the link. Everyone uses a free key of their own.',
   back:'Back to the main screen', stillOn:'Still translating', hintOn:'Change the languages here if you like. It takes effect right away.', toCaps:'Back to the captions', oldCaps:'See the earlier captions',
@@ -593,6 +600,7 @@ ko: {
   dataNote:'Google 무료 등급에서는 음성이 제품 개선에 쓰일 수 있고 사람이 검토할 수도 있습니다. 키는 만 18세 이상만 사용할 수 있습니다.',
   keyEmpty:'먼저 Gemini API 키를 붙여넣어 주세요.', keyBad:'Google이 이 키를 받아들이지 않았습니다. 키 전체를 복사해 다시 붙여넣어 주세요.', keyModel:'키는 맞지만 통역 모델을 쓸 수 없습니다. 새 프로젝트에서 키를 만들어 주세요.',
   news:'새 소식', close:'닫기', suggest:'익명으로 건의하기', suggestAsk:'고치거나 추가했으면 하는 점을 적어주세요', suggestSend:'익명으로 보내기', suggestNote:'이름은 전송되지 않습니다. 그래서 답장이 필요하시면 연락처를 함께 적어주세요. 건의는 구글을 거쳐 개발자 이메일로 가고, 개발자에게는 적으신 내용만 보입니다. 보낸 글은 여기서 다시 볼 수 없습니다.', suggestBusy:'보내는 중…', suggestDone:'보냈습니다. 감사합니다!', suggestFail:'보내지 못했습니다. 쓰신 글은 그대로 있으니 잠시 뒤에 다시 눌러주세요.', suggestEmpty:'먼저 내용을 적어주세요.',
+  faq:'자주 묻는 질문', castHelp:'함께 듣기가 뭔가요?', bankHelp:'단어장 쓰는 방법',
   castOpen:'여러 휴대폰으로 함께 듣기', cast:'함께 듣기', castLead:'이 기기가 듣고 번역합니다. 다른 분들은 QR 코드를 찍어 각자 이어폰으로 {L} 음성을 듣고 자막을 봅니다. 듣는 분은 키도 설치도 필요 없습니다.', castStart:'켜기', castStop:'끄기', castBusy:'여는 중…', castCount:n => n === 0 ? '아직 듣는 분이 없습니다' : `${n}명이 듣고 있습니다`, castReady:'이제 첫 화면에서 시작을 누르세요. 이 기기에서는 음성이 나지 않습니다.', castLive:'번역하고 있습니다. 이 기기에서는 음성이 나지 않습니다.', castLost:'연결 서버에 닿지 않아 다시 시도하고 있습니다. 이미 듣고 있는 분은 그대로 들립니다.', castCopy:'이 주소 복사', castNew:'코드 바꾸기', castSide:n => `듣는 분 ${n}`, castQrAlt:'함께 듣기 QR 코드', castOff:'함께 듣기를 껐습니다.', castNote:'이 기기는 말하는 분 가까이에 두고, 켜 둔 채 인터넷에 연결해 주세요. 휴대폰을 이 기기에 처음 이어 줄 때 무료 외부 서버(PeerJS)를 거칩니다. 그 뒤 음성과 자막은 이 기기에서 각 휴대폰으로 암호화되어 갑니다. 코드는 매주 같으니 인쇄해 두셔도 됩니다.',
   copyLink:'앱 주소 복사', linkCopied:'주소를 복사했습니다', tellOthers:'이 앱을 다른 분께 알려주기', sendLink:'보내기…', qrShow:'QR 코드 보기', qr:'QR 코드', qrAlt:'KM Church Translator를 여는 QR 코드', qrNote:'휴대폰 카메라로 비추면 앱이 열립니다. 그림을 보내거나 인쇄해서 쓸 수도 있습니다.', qrSend:'그림 보내기…', qrSave:'그림 저장', qrFail:'그림을 불러오지 못했습니다. 인터넷을 확인하고 다시 눌러주세요.', linkNote:'주소에 내 키는 들어 있지 않습니다. 받은 분은 각자 무료 키를 받아서 씁니다.',
   back:'첫 화면으로', stillOn:'통역하고 있습니다', hintOn:'여기서 언어를 바꾸면 바로 적용됩니다.', toCaps:'자막으로 돌아가기', oldCaps:'이전 자막 보기',
@@ -2173,6 +2181,12 @@ function drawQr(canvas, text, dot = 10){
   const m = qrCode(text), n = m.length + 8, g = canvas.getContext('2d'); canvas.width = canvas.height = n*dot; g.fillStyle = '#fff'; g.fillRect(0, 0, n*dot, n*dot); g.fillStyle = '#1c2459';
   m.forEach((row, y) => row.forEach((v, x) => { if (v) g.fillRect((x+4)*dot, (y+4)*dot, dot, dot); }));
 }
+
+/* ---------- Questions and answers ----------
+   faq.html, shown inside the app so that a running translation goes on. It can also be opened and sent as a page of its own. */
+document.querySelectorAll('.openFaq').forEach(b => b.onclick = () => { $('faqPage').src = `faq.html?lang=${opt.lang}${b.dataset.at ? '#' + b.dataset.at : ''}`; $('faq').showModal(); });
+$('faqClose').onclick = () => $('faq').close();
+$('faq').addEventListener('close', () => $('faqPage').removeAttribute('src'));
 
 /* ---------- Installing ----------
    The browser says when it can install the page. Android phones that do not say so are told where to find it. iPhones are not offered it. */
