@@ -6,8 +6,8 @@
 <meta name="robots" content="noindex">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; media-src blob: mediastream:; connect-src wss://0.peerjs.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?2">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?2">
 <title>KM Church Translator: listen together</title>
 <style>
 @font-face{font-family:"Gowun Batang";src:url(gowun-batang-bold.woff2) format("woff2");font-weight:700;font-display:swap}
@@ -19,9 +19,9 @@ body{margin:0;background:var(--ground);color:var(--ink);font:17px/1.5 system-ui,
 button{font:inherit;color:inherit;min-height:44px;border:0;border-radius:12px;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 main{height:100dvh;background:var(--page);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-#door{display:grid;align-content:start;justify-items:center;gap:18px;text-align:center;overflow-y:auto}
+#door{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;justify-items:center;gap:18px;text-align:center;overflow-y:auto}
 #door>*{max-width:min(420px,calc(100% - 44px))}
-#door img{display:block;object-fit:cover;object-position:50% 40%;--art:clamp(170px,38dvh,400px);height:var(--art);width:min(100%,calc(var(--art)*3));max-width:none;-webkit-mask-image:linear-gradient(#000 66%,transparent);mask-image:linear-gradient(#000 66%,transparent)}
+#door img{display:block;object-fit:cover;object-position:50% 60%;--art:clamp(150px,min(38dvh,88vw),400px);height:var(--art);width:min(100%,calc(var(--art)*2.54));max-width:100%;-webkit-mask-image:linear-gradient(#000 66%,transparent);mask-image:linear-gradient(#000 66%,transparent)}
 @media(prefers-color-scheme:dark){#door img{filter:brightness(.88)}}
 @media(min-width:700px){#door img{-webkit-mask-image:linear-gradient(#000 66%,transparent),linear-gradient(90deg,transparent,#000 24% 76%,transparent);mask-image:linear-gradient(#000 66%,transparent),linear-gradient(90deg,transparent,#000 24% 76%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect}}
 #tongue{font:inherit;font-size:16px;color:var(--ink);background:var(--ground);border:1px solid var(--edge);border-radius:12px;min-height:44px;padding:0 12px}
@@ -52,7 +52,7 @@ h1{margin:0;font:700 32px/1.25 var(--serif);text-wrap:balance}p{margin:0}
 </head>
 <body>
 <main id="door">
-  <img src="window.webp" width="2400" height="800" alt="">
+  <img src="window.webp?2" width="2400" height="944" alt="">
   <h1 id="title"></h1><p id="lead"></p><button id="listen" type="button"></button><p class="small" id="note"></p><a id="help"></a><select id="tongue" aria-label="Language"></select>
 </main>
 <main id="room" translate="no" hidden>

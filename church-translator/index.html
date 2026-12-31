@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#e6efff">
 <!-- Can be installed on Android and computers. The manifest asks iPhones for a browser page on purpose: opened from the Home Screen there, the microphone stops when the screen locks. -->
 <link rel="manifest" href="app.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?2">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?2">
 <link rel="preload" href="gowun-batang-bold.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="description" content="Live captions and voice for sermons, small groups and everyday talk. Korean to English, or between any two of 78 languages.">
 <title>KM Church Translator</title>
@@ -94,13 +94,16 @@ h1,h2{font-family:var(--serif);font-weight:700}
 /* First-run screen */
 #setup{height:100dvh;overflow-y:auto;background:var(--page)}
 /* The window: painted glass that fades into the page. It is as wide as the screen, on wide screens as wide as the whole picture. */
-.glass{display:block;object-fit:cover;object-position:50% 40%;width:min(100%,calc(var(--art)*3));height:var(--art);margin:0 auto;-webkit-mask-image:linear-gradient(#000 66%,transparent);mask-image:linear-gradient(#000 66%,transparent)}
+.glass{display:block;object-fit:cover;object-position:50% 60%;width:min(100%,calc(var(--art)*2.54));max-width:100%;height:var(--art);margin:0 auto;-webkit-mask-image:linear-gradient(#000 66%,transparent);mask-image:linear-gradient(#000 66%,transparent)}
 :root[data-look=evening] .glass{filter:brightness(.88)}
 @media(min-width:700px){.glass{-webkit-mask-image:linear-gradient(#000 66%,transparent),linear-gradient(90deg,transparent,#000 24% 76%,transparent);mask-image:linear-gradient(#000 66%,transparent),linear-gradient(90deg,transparent,#000 24% 76%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect}}
-#hero{--art:clamp(240px,44dvh,480px)}
-#window{--art:calc(var(--room) + 92px + env(safe-area-inset-top));position:absolute;inset:0 0 auto;pointer-events:none}
+/* On phones the height follows the width, so that the dove and the flowers are not cut off. */
+#hero{--art:clamp(150px,min(44dvh,88vw),480px)}
+#window{--art:calc(var(--room) + 80px + env(safe-area-inset-top));position:absolute;inset:0 0 auto;pointer-events:none}
 #app:not(.home) #window{display:none}
-#app{position:relative;--room:clamp(110px,calc(100dvh - 490px),380px)}#room{height:var(--room)}
+#app{position:relative;--room:clamp(96px,min(calc(100dvh - 490px),calc(88vw - 80px)),380px)}
+/* What is left on a tall phone is spread between the lines instead of enlarging the picture. */
+.home .log::before{display:none}.home #hint{flex:1 0 auto;align-content:space-between}#room{height:var(--room)}
 #app>:not(#window){position:relative}
 .home #top{gap:5px}.home #status{flex:0 1 auto;margin-right:auto;background:color-mix(in srgb,var(--ground) 88%,transparent);border-radius:20px;padding:3px 13px}.home #top .icon{background:color-mix(in srgb,var(--ground) 88%,transparent);border-radius:50%;width:38px;min-width:38px;height:38px;min-height:38px;padding:0}
 #setup>div{max-width:520px;margin:-14px auto 0;padding:0 22px max(28px,env(safe-area-inset-bottom));display:grid;gap:16px;position:relative}
@@ -195,7 +198,7 @@ dialog .check{display:flex;gap:12px;align-items:center;min-height:44px}
 @media(max-height:430px) and (min-width:560px){#stage.split{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rule{inset:10px auto 10px -14px;width:28px;height:auto;background:linear-gradient(transparent,var(--gold) 18% calc(50% - 20px),transparent calc(50% - 20px) calc(50% + 20px),var(--gold) calc(50% + 20px) 82%,transparent) center/1.5px 100% no-repeat}}
 @media(max-width:345px){.icon{width:31px}#openBank{min-width:31px;padding:0 2px}#bar .side{padding:0 6px;font-size:12px}}
 /* On a low screen the verse makes room. The picture always stays. */
-@media(max-height:620px){#hint blockquote{display:none}#app{--room:clamp(96px,calc(100dvh - 405px),200px)}}
+@media(max-height:620px){#hint blockquote{display:none}#app{--room:clamp(80px,min(calc(100dvh - 405px),calc(88vw - 80px)),200px)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script>try{if(localStorage.getItem('kmt.look')==='evening')document.documentElement.dataset.look='evening'}catch{}</script>
@@ -209,7 +212,7 @@ dialog .check{display:flex;gap:12px;align-items:center;min-height:44px}
 </svg>
 
 <main id="setup" hidden>
-  <img id="hero" class="glass" src="window.webp" width="2400" height="800" alt="">
+  <img id="hero" class="glass" src="window.webp?2" width="2400" height="944" alt="">
   <div>
     <h1 data-t="setupTitle"></h1>
     <div class="way"><span class="tongue"><b></b><select class="fromPick" data-a="fromLabel"></select></span><button class="swap" type="button" data-a="swapLabel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8.5h13M14.5 5l3.5 3.5L14.5 12M19 15.5H6M9.5 12L6 15.5 9.5 19"/></svg></button><span class="tongue"><b></b><select class="toPick" data-a="toLabel"></select></span></div>
@@ -237,7 +240,7 @@ dialog .check{display:flex;gap:12px;align-items:center;min-height:44px}
 </main>
 
 <div id="app" translate="no" hidden>
-  <img id="window" class="glass" src="window.webp" width="2400" height="800" alt="">
+  <img id="window" class="glass" src="window.webp?2" width="2400" height="944" alt="">
   <header id="top">
     <button class="icon" id="back" type="button" data-a="back" hidden><svg viewBox="0 0 24 24"><path d="M14.5 5l-7 7 7 7"/></svg></button>
     <div id="status">

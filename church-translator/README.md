@@ -4,7 +4,7 @@ https://d00thejohn.github.io/church-translator/
 
 - `index.html`: 앱 전체
 - `news.json`: 앱의 "새 소식"에 나오는 내용. 날짜별로 한국어와 영어가 함께 들어 있습니다.
-- `window.webp`: 첫 화면의 스테인드글라스. `tools/window.py`가 계산으로 그립니다(`python3 tools/window.py 1.2 big.png` 후 2400×800 WebP로 줄임).
+- `window.webp`: 첫 화면의 스테인드글라스. `tools/window.py`가 계산으로 그립니다(`python3 tools/window.py 1.2 big.png` 후 2400×944 WebP로 줄임). 앱 아이콘은 `python3 tools/window.py 1.2 icon.png icon`.
 - `faq.html`: 자주 묻는 질문(한국어, 영어). 앱 안에서 열리고, 주소로 따로 보낼 수도 있습니다. `faq.html#together`는 함께 듣기, `faq.html#words`는 단어장으로 바로 갑니다.
 - `listen.html`: "함께 듣기"로 듣는 분의 화면. 번역하는 기기에서 음성과 자막을 WebRTC로 바로 받습니다. 두 기기가 서로 찾을 때만 무료 공개 서버(PeerJS)를 거칩니다. 키와 마이크는 쓰지 않습니다.
 - `qr.png`: 앱 주소가 담긴 QR 코드. 앱의 설정에서 보거나 보내고, 인쇄해서 쓸 수도 있습니다.
