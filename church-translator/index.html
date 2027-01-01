@@ -544,6 +544,24 @@ const ENGLISH = {
 };
 for (const [id, x] of Object.entries(ENGLISH)) LANGS[id] = { ...LANGS.en, pick:null, self:x.name, full:x.name, spoken:x.name, ...x, spell:x.spell.flat() };
 /* While words are still arriving, the last one may not be finished, so it is left alone until the paragraph closes. */
+/* Words that Google misheard in real services (HEARD), put right in the captions, and only where the sentence leaves no doubt. */
+function mend(t, l, about = ''){
+  const d = new Date(), y = d.getFullYear(), soon = d.getMonth() < 2 ? y : y + 1;
+  const year = to => (m, before, n) => before + (+n < 2010 || Math.abs(n - y) < 2 ? n : to);     // near midnight on New Year's Eve both years are right
+  const past = d.getMonth() === 11 && d.getDate() > 14 ? y : d.getMonth() ? 0 : y - 1;     // the year that people give thanks for in December and January
+  if (/느헤미야|Nehemiah/.test(about + t)) t = t.replace(/내년에 하는 게 뭐라고(?= |$)/g, '느헤미야가 뭐라고').replace(/(느헤미야가 뭐라고 )추구(?=하)/g, '$1간구').replace(/(^|[ .?!])네가(?= 그렇게 기도하고 있습니다)/g, '$1느헤미야가')
+    .replace(/what are we (?:striving|asking) for next year/gi, m => (m[0] === 'W' ? 'What' : 'what') + ' is Nehemiah asking for');
+  if (past) t = t.replace(/()(20\d\d)(?= ?년 (?:한 ?해를 )?지켜 ?주신 하나님)/g, year(past)).replace(/()(20\d\d)(?=, God,? who protected us)/g, year(past)).replace(/(protected us (?:in|throughout|during) )(20\d\d)/g, year(past));
+  if (l === 'ko') return t
+    .replace(/[삼산]발락/g, '산발랏').replace(/에베네셀/g, '에벤에셀').replace(/피아티 고르스키/g, '피아티고르스키').replace(/철리스트/g, '첼리스트').replace(/울증을 (?=하)/g, '울상을 ').replace(/팔장을/g, '팔짱을').replace(/11조(?=를 (?:바르게 )?드)/g, '십일조')
+    .replace(/((?:다가올|다가오는) )(20\d\d)(?= ?년)/g, year(soon))
+    .replace(/((?:올해|금년)(?:는|은|인|도)?,? ?)(20\d\d)(?= ?년)/g, year(y)).replace(/(내년(?:은|인|도|에는)?,? ?)(20\d\d)(?= ?년)/g, year(y + 1)).replace(/(새해(?:는|인|에는)?,? ?)(20\d\d)(?= ?년)/g, year(soon))
+    .replace(/((?:하나님|주님|예수님|성령님)을 )의심(하고|하며)(?= (?:하나님|주님|예수님|성령님)(?:을|과|께|이)? ?(?:생각|기억|동행|따라|따르|사랑|섬기|의지|바라보|찬양|예배))/g, '$1의식$2');
+  if (l === 'en') return t
+    .replace(/\b(this year,? (?:of |is )?)(20\d\d)\b/gi, year(y)).replace(/\b(next year,? (?:of |is )?)(20\d\d)\b/gi, year(y + 1))
+    .replace(/\b(to |we also |we |they |who )?(doubting|doubt) (God|the Lord|Jesus)(?= and (?:(?:be|being|are) remembered|think|walk|remember|follow|lov|serv|trust|worship))/gi, (m, who, v, g) => (who || '') + (/ing$/i.test(v) ? (v[0] === 'D' ? 'Being' : 'being') : /^to /i.test(who || '') ? 'be' : 'are') + ` conscious of ${g}`);
+  return t;
+}
 function respell(text, done){
   if (!L.spell?.length) return text;
   const cut = done ? text.length : text.search(/[\p{L}'’]*$/u), fix = t => L.spell.reduce((x, [a, b]) => x.replace(a, b), t);
@@ -951,6 +969,19 @@ ja:`하나님 = 神様
 };
 
 /* Built-in words with their meanings in English, sent with every session in every language. The lists above come on top and win. */
+/* Learned from records of real services. Add a line here when a word is misheard again. mend() corrects the captions for the ones that are certain. */
+const HEARD = `하나님을 의심하고, 그런 의심이 (doubt) → 하나님을 의식하고, 그런 의식이 (being conscious of God). Preachers call people to live conscious of God. Take 의심 only when doubt itself is meant.
+그것을 의식이 넘어서 → 그것을 의식하면서 (being conscious of it)
+내년에 하는 게, 내년에, 네가 → 느헤미야가 (Nehemiah), when the message is about Nehemiah
+뭐라고 추구하고 있어요 → 뭐라고 간구하고 있어요 (what is he asking God for)
+삼발락 → 산발랏 (Sanballat), the enemy of Nehemiah beside 도비야 (Tobiah)
+에베네셀 → 에벤에셀 (Ebenezer)
+십칠 (17) → 이십칠 (27), and so 2017 → 2027, when the speaker means the present or the year ahead
+2022, 2023 → 2026, when the speaker thanks God for the year that has just passed
+철리스트 → 첼리스트 (cellist, never psychiatrist or pianist)
+피아티 고르스키, 고르스키 → 피아티고르스키 (the cellist Piatigorsky)
+울증을 하면서 → 울상을 하면서 (close to tears)
+팔장 → 팔짱 (folded arms)`;
 const LEXICON = `Books of the Bible: 창세기=Genesis|출애굽기=Exodus|레위기=Leviticus|민수기=Numbers|신명기=Deuteronomy|여호수아=Joshua|사사기=Judges|룻기=Ruth|사무엘상=1 Samuel|사무엘하=2 Samuel|열왕기상=1 Kings|열왕기하=2 Kings|역대상=1 Chronicles|역대하=2 Chronicles|에스라=Ezra|느헤미야=Nehemiah|에스더=Esther|욥기=Job|시편=Psalms|잠언=Proverbs|전도서=Ecclesiastes|아가서=Song of Songs|이사야=Isaiah|예레미야애가=Lamentations|예레미야=Jeremiah|에스겔=Ezekiel|다니엘=Daniel|호세아=Hosea|요엘=Joel|아모스=Amos|오바댜=Obadiah|요나=Jonah|미가=Micah|나훔=Nahum|하박국=Habakkuk|스바냐=Zephaniah|학개=Haggai|스가랴=Zechariah|말라기=Malachi|마태복음=Matthew|마가복음=Mark|누가복음=Luke|요한복음=John|사도행전=Acts|로마서=Romans|고린도전서=1 Corinthians|고린도후서=2 Corinthians|갈라디아서=Galatians|에베소서=Ephesians|빌립보서=Philippians|골로새서=Colossians|데살로니가전서=1 Thessalonians|데살로니가후서=2 Thessalonians|디모데전서=1 Timothy|디모데후서=2 Timothy|디도서=Titus|빌레몬서=Philemon|히브리서=Hebrews|야고보서=James|베드로전서=1 Peter|베드로후서=2 Peter|요한일서=1 John|요한이서=2 John|요한삼서=3 John|유다서=Jude|요한계시록=Revelation|계시록=Revelation
 Bible people and places: 아담과 하와=Adam and Eve|가인=Cain|노아=Noah|아브라함=Abraham|이삭=Isaac|야곱=Jacob|야곱과 에서=Jacob and Esau|요셉=Joseph|모세=Moses|아론=Aaron|기드온=Gideon|삼손=Samson|다윗=David|골리앗=Goliath|솔로몬=Solomon|엘리야=Elijah|엘리사=Elisha|바울=Paul|사울=Saul|베드로=Peter|안드레=Andrew|야고보=James|세례 요한=John the Baptist|도마=Thomas|가룟 유다=Judas Iscariot|빌라도=Pilate|니고데모=Nicodemus|삭개오=Zacchaeus|나사로=Lazarus|마르다=Martha|막달라 마리아=Mary Magdalene|스데반=Stephen|바나바=Barnabas|애굽=Egypt|바로 왕=Pharaoh|바벨론=Babylon|앗수르=Assyria|블레셋=the Philistines|가나안=Canaan|다메섹=Damascus|안디옥=Antioch|고린도=Corinth|에베소=Ephesus|빌립보=Philippi|서머나=Smyrna|갈릴리=Galilee|나사렛=Nazareth|베들레헴=Bethlehem|감람산=the Mount of Olives|골고다=Golgotha|시내산=Mount Sinai|홍해=the Red Sea|요단강=the Jordan River|광야=the wilderness
 Bible words: 여호와=the LORD|가라사대=said|가로되=said|긍휼=mercy|인자=the Son of Man, or steadfast love of God|보혜사=the Helper|언약=covenant|율법=the Law|복음=the gospel|구속=redemption|대속=atonement|속죄=atonement for sin|칭의=justification|성화=sanctification|거듭나다=be born again|회개=repentance|믿음=faith|소망=hope|순종=obedience|영광=glory|영생=eternal life|천국=the kingdom of heaven|부활=resurrection|재림=the second coming|십자가=the cross|보혈=the precious blood|어린양=the Lamb|목자=shepherd|제사장=priest|선지자=prophet|사도=apostle|제자=disciple|바리새인=Pharisee|서기관=scribe|세리=tax collector|백부장=centurion|이방인=Gentile|나그네=sojourner|번제=burnt offering|화목제물=the sacrifice that takes away sin|성막=the tabernacle|언약궤=the ark of the covenant|지성소=the Most Holy Place|회당=synagogue|할례=circumcision|유월절=Passover|오순절=Pentecost|안식일=the Sabbath|방언=tongues|은사=spiritual gift|우상=idol|시험=a test or temptation|환난=tribulation|핍박=persecution|달란트=talent|팔복=the Beatitudes|산상수훈=the Sermon on the Mount|십계명=the Ten Commandments|탕자=the prodigal son|선한 사마리아인=the good Samaritan|오병이어=the five loaves and two fish
@@ -1006,6 +1037,11 @@ let brief = false;      // true once Google has refused the long word list
 
 /* From English into Korean the church list is read backwards. The first Korean word for each English one is the usual one. */
 const backwards = () => [...new Map(WORDS.en.split('\n').map(l => l.split(' = ')).reverse().map(([k, e]) => [e, k]))].reverse();
+/* Without the date, "next year" and a year that is hard to hear cannot be matched. It is read again at every new connection. */
+function today(){
+  const d = new Date(), y = d.getFullYear();
+  return `Today is ${d.toLocaleDateString('en-US', { weekday:'long', day:'numeric', month:'long', year:'numeric' })}. This year is ${y}, last year was ${y-1} and next year is ${y+1}. When the speaker means this year, last year or next year and the number is hard to hear, it is one of these. Keep every other year exactly as it is said.`;
+}
 function guidance(){
   const own = ownWords().map(([k, e]) => `${k} = ${e}`).join('\n');
   const korean = mainFrom() === 'ko', church = korean ? `a Korean church${L.from && L.from !== 'en-US' ? '' : ' in America'}` : L.base === 'ko' ? 'a Korean church' : 'a church';
@@ -1014,9 +1050,12 @@ ${opt.auto ? `The speech can be in any language. It can change from one sentence
 ` : ''}It may be one preacher, with long sentences, Scripture readings and prayers. It may be church members taking turns to share about their lives and pray for one another. It may just as well be ordinary conversation over a meal, games and recreation, or everyday talk that has nothing to do with church. Match what you hear: natural, reverent spoken ${L.spoken} for preaching and prayer, warm and casual ${L.name} for everything else.${L.tone}
 Translate speech only. Ignore music, applause, coughs and every other sound, and say nothing for them.
 Translate only what is said. Do not add explanations, comments or verses.
+${today()}
 In everyday talk, translate by meaning and not word by word, the way ${L.friend || 'a native speaker would say it to a friend'}. Give greetings, jokes, slang and idioms their natural ${L.name} equivalent. Do not turn everyday words into church words.
 ${L.local ? L.local + '\n' : ''}${korean ? `Korean often leaves out the subject of a sentence. Work it out from the context, and do not invent a name.
 형, 오빠, 누나, 언니, 이모 and 삼촌 are often said to friends who are not family. Then use the person's name, or leave the word out.
+These words were misheard in real services: what was heard → what was said. When you seem to hear the left one and it does not fit the message, take the right one.
+${HEARD}
 Korean counts in 만 (10,000) and 억 (100 million). Convert such numbers exactly.
 In yutnori, the throws 도, 개, 걸, 윷 and 모 are do, gae, geol, yut and mo, worth 1, 2, 3, 4 and 5 steps, and 말 is a playing piece, not a horse.
 There is one exception to adding nothing: keep the Korean name of a Korean food, game or custom, and the first time say in two or three words what it is.
@@ -1438,7 +1477,7 @@ document.addEventListener('click', () => { if (running && ctx && ctx.state !== '
 /* What the sound is doing now, to copy into a message when something is wrong. No key, no words, no sound. */
 function soundReport(){
   const t = stream?.getAudioTracks()[0], q = t?.getSettings?.() || {}, now = Date.now(), ago = x => x ? ((now - x)/1000).toFixed(0) + 's' : '-';
-  return ['KM Church Translator 2026-12-30g', navigator.userAgent, `running ${running}, voice ${opt.voice}, chosen ${opt.mic ? 'by hand' : 'auto'}, only ${opt.only}, any ${opt.auto}, ${opt.from} to ${opt.to}`,
+  return ['KM Church Translator 2027-01-01c', navigator.userAgent, `running ${running}, voice ${opt.voice}, chosen ${opt.mic ? 'by hand' : 'auto'}, only ${opt.only}, any ${opt.auto}, ${opt.from} to ${opt.to}`,
     `together ${cast.on}, listeners ${cast.count()}, service ${cast.ws?.readyState}`, `own ${own?.label || '-'} | ears ${ears?.label || '-'} | earOut ${earOut?.label || '-'} | sink ${'setSinkId' in HTMLMediaElement.prototype}`,
     `on ${out.on}, wait ${out.wait}, room ${room}, both ${both}, noBoth ${noBoth}, paused ${out.el?.paused}, inEars ${inEars()}`,
     `mic ${t?.label || '-'}, ${t?.readyState}, muted ${t?.muted}, rate ${q.sampleRate}, echo ${q.echoCancellation}`,
@@ -1690,12 +1729,16 @@ class Pane {
     }
     const c = this.open;
     if (/[.!?,;:]$/.test(c.text) && /^[\p{L}"“‘«¿¡]/u.test(t) && !CJK.test(t[0])) t = ' ' + t;
-    c.text += t; this.write(c.el, t); if (this.box.id !== 'paneKo') this.respell(c);
+    c.text += t; this.write(c.el, t); this.mend(c); if (this.box.id !== 'paneKo') this.respell(c);
     cast.cap(c, null, this.box.id === 'paneKo');
     if (c.text.length > this.limit && ENDS.test(c.text)) this.close();
     this.toEnd();
   }
   close(){ if (this.open){ if (this.box.id !== 'paneKo'){ this.respell(this.open, true); cast.cap(this.open); } this.open = null; keep(); } }
+  mend(c){
+    const t = mend(c.text, this.box.id === 'paneKo' ? c.lang : L.base, this.items.slice(-6).map(x => x.text).join(' ')); if (t === c.text) return;
+    c.text = t; c.el.replaceChildren(); this.write(c.el, t);
+  }
   respell(c, done){ const t = respell(c.text, done); if (t !== c.text) c.el.textContent = c.text = t; }
   draw(c){
     this.log.querySelector('.now')?.classList.remove('now');
