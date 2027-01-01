@@ -179,7 +179,8 @@ function enter(){
   roomName(via ? kept('title') : '');
 }
 $('listen').onclick = enter;
-if (via && kept('enter') === code && window.RTCPeerConnection){ try{ sessionStorage.removeItem('kmt.enter'); }catch{} enter(); }      // where a phone wants a touch before it plays, the button below says so
+if (via && kept('enter') === code && window.RTCPeerConnection){ try{ sessionStorage.removeItem('kmt.enter'); }catch{} enter(); }
+else if (via){ try{ sessionStorage.removeItem('kmt.via'); }catch{} location.replace('./'); }      // opened again later: back to the first page      // where a phone wants a touch before it plays, the button below says so
 document.addEventListener('visibilitychange', () => { if (document.hidden || $('room').hidden) return; stayAwake(); play(); if (dc?.readyState !== 'open' && !ws) call(); });
 document.addEventListener('click', () => { if (blocked) play(); if (!$('room').hidden && (!wake || wake.released)) stayAwake(); });
 addEventListener('online', () => { if (!$('room').hidden && dc?.readyState !== 'open') call(); else paint(); }); addEventListener('offline', paint);

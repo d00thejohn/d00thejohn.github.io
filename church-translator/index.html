@@ -167,7 +167,6 @@ h1,h2{font-family:var(--serif);font-weight:700}
 #hint{max-width:32em;margin:auto;width:100%;display:grid;gap:12px;justify-items:center;text-align:center;padding:6px 0 10px}
 #start blockquote{margin:0;font:700 18px/1.55 var(--serif);text-wrap:balance}
 #start cite{display:block;font:500 14px/1.5 system-ui,sans-serif;color:var(--dim);margin-top:2px}
-#castAgain{order:-2;margin-top:8px}#castAgainNote{order:-1;margin-top:-6px}
 #hint h2{font-size:25px;line-height:1.3;text-wrap:balance;margin-top:6px}
 .latest,#behind{min-height:36px;position:absolute;z-index:2;left:50%;transform:translateX(-50%);bottom:14px;background:var(--accent);color:var(--on);padding:5px 15px;border-radius:18px;white-space:nowrap;font-size:14px}
 #behind{bottom:auto;top:18px}
@@ -288,7 +287,7 @@ dialog .check{display:flex;gap:12px;align-items:center;min-height:44px}
         <div id="hint" dir="ltr">
           <div id="room"></div>
           <div class="way"><span class="tongue"><b></b><select class="fromPick" data-a="fromLabel"></select></span><button class="swap" type="button" data-a="swapLabel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8.5h13M14.5 5l3.5 3.5L14.5 12M19 15.5H6M9.5 12L6 15.5 9.5 19"/></svg></button><span class="tongue"><b></b><select class="toPick" data-a="toLabel"></select></span></div>
-          <h2 id="hintTitle"></h2><p class="small" id="hintText"></p><button class="solid" id="resume" type="button" hidden></button><button class="solid" id="castAgain" type="button" data-t="castAgain" hidden></button><p class="small" id="castAgainNote" data-t="castAgainNote" hidden></p><button class="quiet openRooms" type="button" id="joinHome" data-t="goJoin"></button>
+          <h2 id="hintTitle"></h2><p class="small" id="hintText"></p><button class="solid" id="resume" type="button" hidden></button><button class="quiet openRooms" type="button" id="joinHome" data-t="goJoin"></button>
           <div class="extras install" hidden><button class="quiet" type="button" data-t="install"></button><p class="small" role="status"></p></div>
         </div>
       </div>
@@ -622,7 +621,7 @@ en: {
   dataNote:'On Google’s free plan, Google may use the audio to improve its products, and people may review it. You must be 18 or older to use the key.',
   keyEmpty:'Paste your Gemini API key first.', keyBad:'Google did not accept this key. Copy the whole key and paste it again.', keyModel:'This key works, but it cannot use the translation model. Create a key in a new project.',
   news:'What’s new', close:'Close', suggest:'Send a suggestion', suggestAsk:'What would you like to see changed or added?', suggestSend:'Send without a name', suggestNote:'Your name is not sent, so there is no way to answer you unless you write how. It goes to the developer’s email through Google. The developer sees only what you write. You cannot open it here again.', suggestBusy:'Sending…', suggestDone:'Sent. Thank you!', suggestFail:'It could not be sent. Your text is still here. Please try again later.', suggestEmpty:'Please write something first.',
-  setLang:'Languages', setLook:'Screen and voice', setShare:'Use it with others', setHelp:'Help and app', setCaps:'Captions', setMic:'Microphone and noise', castAgain:'Continue the stream', castAgainNote:'It was on before this page was reloaded.', quotaWait:'The free limit for this minute is used up. It goes on by itself soon.',
+  setLang:'Languages', setLook:'Screen and voice', setShare:'Use it with others', setHelp:'Help and app', setCaps:'Captions', setMic:'Microphone and noise', quotaWait:'The free limit for this minute is used up. It goes on by itself soon.',
   faq:'Questions and answers', castHelp:'How does streaming work?', bankHelp:'How to use My words',
   castOpen:'Start a stream', cast:'Start a stream', castLead:'This device listens and translates. Others press “Join a live stream” in this app, choose their own language, and listen with their own earphones. They need no key.', goJoin:'Join a live stream', goJoinNote:'Best with earphones.\nHear it in your own language.', goSolo:'Translate on my device', goSoloNote:'Best on the speaker, or for silent captions.\nYou need a Google key.', goCast:'Start a stream', goCastNote:'For the person who sets it up.\nSends the translation to everyone who joins.', startKey:'No key is needed to join a live stream. The other two ask for a free Google key, only once.', keyWhy:'Enter a free Google key just this once. Next time you go straight on.', castStart:'Start streaming', castStop:'End the stream', castBusy:'Opening…', castCount:n => n === 0 ? 'Nobody is listening yet' : n === 1 ? '1 person is listening' : `${n} people are listening`, castReady:'Paused. Press Start on the main screen to go on.', castLive:'Live. The voice does not play on this device.', castLost:'The connection service cannot be reached. Trying again. People who already listen are not affected.',
   rooms:'Live streams', roomsTo:'I want to hear it in', roomsPick:'Press a stream to join it. You can change the language there at any time.', roomsFind:'Looking for live streams…', roomsNone:'Nothing is live now. Look again when the service begins.', roomsFar:'A stream is live, but this device cannot connect to it. Try the same Wi-Fi as the streaming device.', roomsFail:'The connection service cannot be reached. Check the internet and look again.', roomsAgain:'Look again', roomIn:l => `Listen in ${l}`, roomLive:'Live', roomSoon:'Paused', roomPeople:n => n === 1 ? '1 listener' : `${n} listeners`,
@@ -662,7 +661,7 @@ ko: {
   dataNote:'Google 무료 등급에서는 음성이 제품 개선에 쓰일 수 있고 사람이 검토할 수도 있습니다. 키는 만 18세 이상만 사용할 수 있습니다.',
   keyEmpty:'먼저 Gemini API 키를 붙여넣어 주세요.', keyBad:'Google이 이 키를 받아들이지 않았습니다. 키 전체를 복사해 다시 붙여넣어 주세요.', keyModel:'키는 맞지만 통역 모델을 쓸 수 없습니다. 새 프로젝트에서 키를 만들어 주세요.',
   news:'새 소식', close:'닫기', suggest:'익명으로 건의하기', suggestAsk:'고치거나 추가했으면 하는 점을 적어주세요', suggestSend:'익명으로 보내기', suggestNote:'이름은 전송되지 않습니다. 그래서 답장이 필요하시면 연락처를 함께 적어주세요. 건의는 구글을 거쳐 개발자 이메일로 가고, 개발자에게는 적으신 내용만 보입니다. 보낸 글은 여기서 다시 볼 수 없습니다.', suggestBusy:'보내는 중…', suggestDone:'보냈습니다. 감사합니다!', suggestFail:'보내지 못했습니다. 쓰신 글은 그대로 있으니 잠시 뒤에 다시 눌러주세요.', suggestEmpty:'먼저 내용을 적어주세요.',
-  setLang:'언어', setLook:'화면과 목소리', setShare:'다른 분과 함께 쓰기', setHelp:'도움말과 앱', setCaps:'자막', setMic:'마이크와 잡음', castAgain:'스트리밍 이어서 하기', castAgainNote:'이 화면이 새로 열리기 전에 켜져 있었습니다.', quotaWait:'1분 동안 쓸 수 있는 무료 한도를 다 썼습니다. 곧 저절로 이어집니다.',
+  setLang:'언어', setLook:'화면과 목소리', setShare:'다른 분과 함께 쓰기', setHelp:'도움말과 앱', setCaps:'자막', setMic:'마이크와 잡음', quotaWait:'1분 동안 쓸 수 있는 무료 한도를 다 썼습니다. 곧 저절로 이어집니다.',
   faq:'자주 묻는 질문', castHelp:'스트리밍이 뭔가요?', bankHelp:'단어장 쓰는 방법',
   castOpen:'스트리밍 하기', cast:'스트리밍 하기', castLead:'이 기기가 듣고 번역합니다. 다른 분들은 이 앱에서 ‘열린 스트리밍 접속하기’를 누르고, 각자 원하는 언어로 듣습니다. 듣는 분은 키가 필요 없습니다.', goJoin:'열린 스트리밍 접속하기', goJoinNote:'이어폰으로 들으실 때 추천합니다.\n예배를 원하는 언어로 듣습니다.', goSolo:'내 기기로 번역 듣기', goSoloNote:'스피커로 듣거나 무음으로 번역을 보실 때 추천합니다.\nGoogle 키가 필요합니다.', goCast:'스트리밍 하기', goCastNote:'예배를 준비하는 분이 씁니다.\n접속한 모든 분께 번역을 보냅니다.', startKey:'열린 스트리밍에 접속할 때는 키가 필요 없습니다. 나머지 둘은 무료 Google 키를 처음 한 번만 넣습니다.', keyWhy:'무료 Google 키를 처음 한 번만 넣어 주세요. 다음부터는 이 화면이 나오지 않습니다.', castStart:'스트리밍 시작', castStop:'스트리밍 끝내기', castBusy:'여는 중…', castCount:n => n === 0 ? '아직 듣는 분이 없습니다' : `${n}명이 듣고 있습니다`, castReady:'잠시 멈췄습니다. 화면 아래의 시작을 누르면 이어집니다.', castLive:'진행 중입니다. 이 기기에서는 음성이 나지 않습니다.', castLost:'연결 서버에 닿지 않아 다시 시도하고 있습니다. 이미 듣고 있는 분은 그대로 들립니다.',
   rooms:'열린 스트리밍', roomsTo:'듣고 싶은 언어', roomsPick:'누르면 바로 들어갑니다. 언어는 들어가서도 바꿀 수 있습니다.', roomsFind:'열린 스트리밍을 찾고 있습니다…', roomsNone:'지금 열린 스트리밍이 없습니다. 예배가 시작되면 다시 찾아 보세요.', roomsFar:'열린 스트리밍이 있지만 이 기기와 연결되지 않습니다. 스트리밍하는 기기와 같은 와이파이를 써 보세요.', roomsFail:'연결 서버에 닿지 않습니다. 인터넷을 확인하고 다시 찾아 주세요.', roomsAgain:'다시 찾기', roomIn:l => `${l}로 듣기`, roomLive:'진행 중', roomSoon:'잠시 멈춤', roomPeople:n => `${n}명 듣는 중`,
@@ -1529,7 +1528,7 @@ document.addEventListener('click', () => { if (running && ctx && ctx.state !== '
 /* What the sound is doing now, to copy into a message when something is wrong. No key, no words, no sound. */
 function soundReport(){
   const t = stream?.getAudioTracks()[0], q = t?.getSettings?.() || {}, now = Date.now(), ago = x => x ? ((now - x)/1000).toFixed(0) + 's' : '-';
-  return ['Church Translator 2027-01-01n', navigator.userAgent, `running ${running}, voice ${opt.voice}, chosen ${opt.mic ? 'by hand' : 'auto'}, only ${opt.only}, any ${opt.auto}, ${opt.from} to ${opt.to}`,
+  return ['Church Translator 2027-01-01p', navigator.userAgent, `running ${running}, voice ${opt.voice}, chosen ${opt.mic ? 'by hand' : 'auto'}, only ${opt.only}, any ${opt.auto}, ${opt.from} to ${opt.to}`,
     `together ${cast.on}, listeners ${cast.count()}, service ${cast.ws?.readyState}`, `own ${own?.label || '-'} | ears ${ears?.label || '-'} | earOut ${earOut?.label || '-'} | sink ${'setSinkId' in HTMLMediaElement.prototype}`,
     `on ${out.on}, wait ${out.wait}, room ${room}, both ${both}, noBoth ${noBoth}, paused ${out.el?.paused}, inEars ${inEars()}`,
     `mic ${t?.label || '-'}, ${t?.readyState}, muted ${t?.muted}, rate ${q.sampleRate}, echo ${q.echoCancellation}`,
@@ -1648,7 +1647,7 @@ async function start(){
   stopSample();
   if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) return halt(T.errSecure);
   if (!opt.key) return openWay(cast.on ? 'cast' : 'solo');
-  running = ran = true; why = ''; spent = 0; repeats.now = false; repeats.words = []; if (!cast.on) store.del('castOn');
+  running = ran = true; why = ''; spent = 0; repeats.now = false; repeats.words = [];
   run++; const mine = run; tries = 0; everReady = false; waiting = []; quiet = ignoring = false; noisy = 0; gate = null; filled = 0;
   if (opt.voice) route();                       // now, while the finger is still on the screen
   goCaps(); state('mic');
@@ -1991,12 +1990,11 @@ function look(){
 function size(){ document.documentElement.style.setProperty('--size', opt.size + 'px'); toEnd(); }
 function show(which){
   for (const x of ['start','setup','app']) $(x).hidden = which !== x; if (which === 'app') toEnd(); else $(which).scrollTop = 0;
-  if (which === 'start'){ $('startKey').hidden = !!opt.key; purpose = ''; } at(which === 'start' ? '' : purpose || 'solo');
+  if (which === 'start'){ $('startKey').hidden = !!opt.key; purpose = ''; }
 }
 /* The first page asks what to do: join a stream, translate for oneself, or stream. Only the last two need a key, and only once.
-   After a reload the same place opens again, so nobody loses a running service. */
+   Every time the app is opened, reloaded or taken up again after a while, this page comes first, with or without a key. */
 let purpose = '';
-const at = x => { try{ x ? sessionStorage.setItem('kmt.at', x) : sessionStorage.removeItem('kmt.at'); }catch{} };
 function openWay(x){ purpose = x; $('setupName').textContent = x === 'cast' ? T.goCast : T.goSolo; $('keyMsg').textContent = ''; if (!opt.key) return show('setup'); show('app'); state('idle'); if (x === 'cast') openCast(true); }
 $('goSolo').onclick = () => openWay('solo'); $('goCast').onclick = () => openWay('cast'); $('goJoin').onclick = () => openRooms(); $('setupBack').onclick = () => show('start');
 
@@ -2341,16 +2339,12 @@ async function castStart(){
   try{
     if (sampling) stopSample(); if (!cast.id) castName();
     cast.on = true; await openAudio(); room = false; await route(); plug(); refit();
-    store.set('castOn', Date.now()); cast.waits = 1000; castDial(); seatSet();
+    cast.waits = 1000; castDial(); seatSet();
   }catch{ cast.on = false; $('castMsg').textContent = T.errAudio; }
   cast.busy = false; paint();
 }
-/* If the page is opened again while others were listening, one press brings everything back. */
-const wasOn = () => !cast.on && !running && !sampling && !!opt.key && Date.now() - +store.get('castOn', 0) < 3*3600e3;
-setInterval(() => { if (cast.on) store.set('castOn', Date.now()); }, 60000);
-$('castAgain').onclick = async () => { await castStart(); if (cast.on) start(); };
 function castStop(){
-  if (!cast.on) return; store.del('castOn');
+  if (!cast.on) return;
   cast.tell({ k:'end' }); cast.on = false; clearTimeout(cast.again); clearInterval(cast.beat); const ws = cast.ws; cast.ws = null; ws?.close(); seatSet(); player.stop();
   const all = [...cast.peers.keys()]; setTimeout(() => { if (!cast.on) all.forEach(k => castDrop(k)); }, 400);
   if (cast.dest){ try{ bus.disconnect(cast.dest); }catch{} cast.dest = null; }
@@ -2358,7 +2352,6 @@ function castStop(){
   plug(); route().then(refit); tell(T.castOff);
 }
 function castPaint(){
-  $('castAgain').hidden = $('castAgainNote').hidden = !wasOn();
   $('castBox').hidden = !cast.on; $('castGo').textContent = cast.busy ? T.castBusy : cast.on ? T.castStop : T.castStart; $('castGo').disabled = cast.busy; $('castGo').className = cast.on ? 'quiet' : 'solid';
   $('castCount').textContent = T.castCount(cast.count()); $('castNow').textContent = cast.lost ? T.castLost : running ? T.castLive : T.castReady;
   if (document.activeElement !== $('castTitle')) $('castTitle').value = castTitle(); $('castTitle').placeholder = T.castTitleHint;
@@ -2501,11 +2494,17 @@ try{
   if (Array.isArray(old)) old = { en: old.map(c => ({ at:c.at, text:c.en })), ko: old.filter(c => c.ko).map(c => ({ at:c.at, text:c.ko })) };   // saved by the first version
   if (old){ ko.load(old.ko); en.load(old.en); }
 }catch{}
-home = !hasCaps() || wasOn(); if (wasOn() && history.state?.caps) history.replaceState(null, '');
-showInstall(); look(); words(); size(); state('idle'); {
-  let was = ''; try{ was = performance.getEntriesByType('navigation')[0]?.type !== 'navigate' ? sessionStorage.getItem('kmt.at') || '' : ''; }catch{}
-  purpose = was; if (was || wasOn()){ if (!opt.key) openWay(was || 'solo'); else show('app'); } else show('start');
+if (history.state?.caps) history.replaceState(null, '');
+showInstall(); look(); words(); size(); state('idle'); show('start');
+/* A phone often keeps the page instead of opening it anew. Then the first page comes back too, unless something is running or the captions are still being read. */
+let left = 0;
+function takenUp(long){
+  if (running || sampling || cast.on || cast.busy || $('app').hidden) return; const box = document.querySelectorAll('dialog[open]');
+  if (!long && Date.now() - left < (home && !box.length ? 60000 : 30*60000)) return;
+  castFirst = false; box.forEach(d => d.close()); goHome(); show('start');
 }
+document.addEventListener('visibilitychange', () => { if (document.hidden) left = Date.now(); else if (left) takenUp(); });
+addEventListener('pageshow', e => { if (e.persisted) takenUp(true); });
 loadNews();
 }
 </script>
