@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png?2">
 <link rel="preload" href="gowun-batang-bold.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="description" content="Live captions and voice for sermons, small groups and everyday talk. Korean to English, or between any two of 78 languages.">
-<title>KM Church Translator</title>
+<title>Church Translator</title>
 <style>
 /* A window of light over white, and a page like a Korean-English parallel Bible. "evening" is the same church at night. */
 @font-face{font-family:"Gowun Batang";src:url(gowun-batang-bold.woff2) format("woff2");font-weight:700;font-display:swap}
@@ -47,12 +47,19 @@ h1,h2{font-family:var(--serif);font-weight:700}
 #settings summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:52px}#settings summary::-webkit-details-marker{display:none}
 #settings summary::after{content:"";flex:none;width:9px;height:9px;margin:-5px 5px 0 0;border:solid var(--gold);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}#settings details[open]>summary::after{transform:rotate(225deg);margin-top:5px}
 #faq{height:100dvh;width:min(720px,100%)}#faq>div{height:100%;padding-bottom:0;grid-template-rows:auto minmax(0,1fr);gap:12px}#faqPage{display:block;width:calc(100% + 40px);height:100%;margin:0 -20px;border:0;border-top:1px solid var(--line)}
-#castQr{display:block;width:min(100%,320px,46dvh);height:auto;margin:0 auto;border-radius:12px;image-rendering:pixelated}
+#start{height:100dvh;overflow-y:auto;background:var(--page)}#start>div{max-width:520px;margin:-14px auto 0;padding:0 20px max(24px,env(safe-area-inset-bottom));display:grid;gap:12px;position:relative}
+#start h1{font-size:clamp(25px,7.4vw,32px);line-height:1.25;text-align:center;margin-bottom:4px}#start>div>p,#start blockquote{text-align:center}#start .hero{--art:clamp(104px,min(calc(100dvh - 505px),88vw),440px)}@media(max-width:699px){#start .hero{width:100%}}#start .install{justify-content:center;text-align:center}
+.choice{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:center;width:100%;min-height:84px;padding:14px 18px;text-align:left;border:1px solid var(--gold);border-radius:18px;background:var(--ground)}
+.choice svg{width:38px;height:38px;fill:none;stroke:var(--accent);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.choice b{display:block;font:700 21px/1.3 var(--serif)}.choice span span{display:block;white-space:pre-line;font-size:15px;line-height:1.45;color:var(--dim)}
+.choice.first{background:var(--accent);border-color:var(--accent);color:var(--on)}.choice.first svg{stroke:currentColor}.choice.first span span{color:inherit;opacity:.88}
+#setupBack{position:absolute;z-index:2;top:calc(8px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));border-radius:50%;background:var(--ground)}#setup{position:relative}
+#castPublicNote{margin-top:-8px}#castTitle{font-weight:500}
+#roomList{display:grid;gap:12px}#roomList section{display:grid;gap:10px;padding:14px 16px 16px;border:1px solid var(--gold);border-radius:16px}#roomList h3{margin:0;font:700 21px/1.35 var(--serif);overflow-wrap:anywhere}
+#roomList button{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 12px;width:100%;min-height:52px;text-align:left}#roomList button span{font-weight:500;font-size:15px}
 #castCount{font-size:19px;font-weight:650;text-align:center}
 #castBox{display:grid;gap:12px}
-#castNow{text-align:center;margin-top:-8px}
-#castShare{justify-content:center}#castShare .solid{width:auto;min-width:min(220px,60%)}
-#link,#castLink{color:var(--ink);overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+#castNow,#castTongues{text-align:center;margin-top:-8px}
+#link{color:var(--ink);overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
 .field{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--edge);border-radius:12px;background:var(--ground);font-size:17px}
 .small{font-size:15px;color:var(--dim)}
 
@@ -99,10 +106,10 @@ h1,h2{font-family:var(--serif);font-weight:700}
 :root[data-look=evening] .glass{filter:brightness(.88)}
 @media(min-width:700px){.glass{-webkit-mask-image:linear-gradient(#000 66%,transparent),linear-gradient(90deg,transparent,#000 24% 76%,transparent);mask-image:linear-gradient(#000 66%,transparent),linear-gradient(90deg,transparent,#000 24% 76%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect}}
 /* On phones the height follows the width, so that the dove and the flowers are not cut off. */
-#hero{--art:clamp(150px,min(44dvh,88vw),480px)}
+.hero{--art:clamp(150px,min(44dvh,88vw),480px)}
 #window{--art:calc(var(--room) + 80px + env(safe-area-inset-top));position:absolute;inset:0 0 auto;pointer-events:none}
 #app:not(.home) #window{display:none}
-#app{position:relative;--room:clamp(96px,min(calc(100dvh - 490px),calc(88vw - 80px)),380px)}
+#app{position:relative;--room:clamp(96px,min(calc(100dvh - 400px),calc(88vw - 80px)),380px)}
 /* What is left on a tall phone is spread between the lines instead of enlarging the picture. */
 .home .log::before{display:none}.home #hint{flex:1 0 auto;align-content:space-between}#room{height:var(--room)}
 #app>:not(#window){position:relative}
@@ -143,9 +150,9 @@ h1,h2{font-family:var(--serif);font-weight:700}
 .other .cap,.cap.other{font-family:ui-serif,"Noto Serif",Georgia,serif}
 .cap:is(:lang(ur),:lang(th),:lang(lo),:lang(km),:lang(my)){line-height:1.75}
 /* Gowun Batang has no kana and few Chinese characters, so these use the device's own book type */
-.cap:lang(ja),#hint blockquote:lang(ja),.ew:lang(ja),.kw:lang(ja),#card span:lang(ja){font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP","Noto Serif JP",serif}
-.cap:lang(zh-Hans),#hint blockquote:lang(zh-Hans),.ew:lang(zh-Hans),.kw:lang(zh-Hans),#card span:lang(zh-Hans){font-family:"Songti SC","Noto Serif CJK SC","Noto Serif SC",SimSun,serif}
-.cap:lang(zh-Hant),#hint blockquote:lang(zh-Hant),.ew:lang(zh-Hant),.kw:lang(zh-Hant),#card span:lang(zh-Hant){font-family:"Songti TC","Noto Serif CJK TC","Noto Serif TC",PMingLiU,serif}
+.cap:lang(ja),#start blockquote:lang(ja),.ew:lang(ja),.kw:lang(ja),#card span:lang(ja){font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP","Noto Serif JP",serif}
+.cap:lang(zh-Hans),#start blockquote:lang(zh-Hans),.ew:lang(zh-Hans),.kw:lang(zh-Hans),#card span:lang(zh-Hans){font-family:"Songti SC","Noto Serif CJK SC","Noto Serif SC",SimSun,serif}
+.cap:lang(zh-Hant),#start blockquote:lang(zh-Hant),.ew:lang(zh-Hant),.kw:lang(zh-Hant),#card span:lang(zh-Hant){font-family:"Songti TC","Noto Serif CJK TC","Noto Serif TC",PMingLiU,serif}
 .cap:lang(ja),.cap:lang(zh){font-size:calc(var(--size)*.94);line-height:1.55;line-break:strict}
 .way{display:flex;align-items:center;justify-content:center;max-width:100%;width:fit-content;padding:2px 4px;border:1px solid var(--gold);border-radius:22px;background:var(--ground)}
 /* The list itself is invisible and lies over the short name, so a long entry never cuts the name off */
@@ -158,8 +165,8 @@ h1,h2{font-family:var(--serif);font-weight:700}
 .swap{flex:none;display:grid;place-items:center;width:40px;min-height:38px;padding:0;border-radius:18px;color:var(--gold)}
 .swap svg{width:22px;height:22px;stroke-width:2}
 #hint{max-width:32em;margin:auto;width:100%;display:grid;gap:12px;justify-items:center;text-align:center;padding:6px 0 10px}
-#hint blockquote{margin:0;font:700 18px/1.55 var(--serif);text-wrap:balance}
-#hint cite{display:block;font:500 14px/1.5 system-ui,sans-serif;color:var(--dim);margin-top:2px}
+#start blockquote{margin:0;font:700 18px/1.55 var(--serif);text-wrap:balance}
+#start cite{display:block;font:500 14px/1.5 system-ui,sans-serif;color:var(--dim);margin-top:2px}
 #castAgain{order:-2;margin-top:8px}#castAgainNote{order:-1;margin-top:-6px}
 #hint h2{font-size:25px;line-height:1.3;text-wrap:balance;margin-top:6px}
 .latest,#behind{min-height:36px;position:absolute;z-index:2;left:50%;transform:translateX(-50%);bottom:14px;background:var(--accent);color:var(--on);padding:5px 15px;border-radius:18px;white-space:nowrap;font-size:14px}
@@ -199,7 +206,7 @@ dialog .check{display:flex;gap:12px;align-items:center;min-height:44px}
 @media(max-height:430px) and (min-width:560px){#stage.split{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rule{inset:10px auto 10px -14px;width:28px;height:auto;background:linear-gradient(transparent,var(--gold) 18% calc(50% - 20px),transparent calc(50% - 20px) calc(50% + 20px),var(--gold) calc(50% + 20px) 82%,transparent) center/1.5px 100% no-repeat}}
 @media(max-width:345px){.icon{width:31px}#openBank{min-width:31px;padding:0 2px}#bar .side{padding:0 6px;font-size:12px}}
 /* On a low screen the verse makes room. The picture always stays. */
-@media(max-height:620px){#hint blockquote{display:none}#app{--room:clamp(80px,min(calc(100dvh - 405px),calc(88vw - 80px)),200px)}}
+@media(max-height:620px){#start blockquote{font-size:16px}#app{--room:clamp(80px,min(calc(100dvh - 405px),calc(88vw - 80px)),200px)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script>try{if(localStorage.getItem('kmt.look')==='evening')document.documentElement.dataset.look='evening'}catch{}</script>
@@ -212,12 +219,26 @@ dialog .check{display:flex;gap:12px;align-items:center;min-height:44px}
   <symbol id="cross" viewBox="0 0 24 24"><path d="M10.6 3h2.8v5.2H18V11h-4.6v10h-2.8V11H6V8.2h4.6Z" fill="currentColor" stroke="none"/></symbol>
 </svg>
 
-<main id="setup" hidden>
-  <img id="hero" class="glass" src="window.webp?2" width="2400" height="944" alt="">
+<main id="start" hidden>
+  <img class="glass hero" src="window.webp?2" width="2400" height="944" alt="">
   <div>
-    <h1 data-t="setupTitle"></h1>
-    <div class="way"><span class="tongue"><b></b><select class="fromPick" data-a="fromLabel"></select></span><button class="swap" type="button" data-a="swapLabel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8.5h13M14.5 5l3.5 3.5L14.5 12M19 15.5H6M9.5 12L6 15.5 9.5 19"/></svg></button><span class="tongue"><b></b><select class="toPick" data-a="toLabel"></select></span></div>
-    <p data-t="setupLead"></p>
+    <blockquote><span id="verse"></span><cite id="verseRef"></cite></blockquote>
+    <h1>Church Translator</h1>
+      <button class="choice first" type="button" id="goJoin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4.5" height="7" rx="2"/><rect x="16.5" y="13" width="4.5" height="7" rx="2"/></svg><span><b data-t="goJoin"></b><span data-t="goJoinNote"></span></span></button>
+      <button class="choice " type="button" id="goSolo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><circle cx="12" cy="14.5" r="3.2"/><path d="M12 7v.01M12 14.5v.01"/></svg><span><b data-t="goSolo"></b><span data-t="goSoloNote"></span></span></button>
+      <button class="choice " type="button" id="goCast"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7"/></svg><span><b data-t="goCast"></b><span data-t="goCastNote"></span></span></button>
+    <p class="small" id="startKey" data-t="startKey"></p>
+    <div class="extras install" hidden><button class="quiet" type="button" data-t="install"></button><p class="small" role="status"></p></div>
+    <p><button class="quiet langSwap" type="button" data-t="otherLang"></button></p>
+  </div>
+</main>
+
+<main id="setup" hidden>
+  <button class="icon" id="setupBack" type="button" data-a="back"><svg viewBox="0 0 24 24"><path d="M14.5 5l-7 7 7 7"/></svg></button>
+  <img id="hero" class="glass hero" src="window.webp?2" width="2400" height="944" alt="">
+  <div>
+    <h1 id="setupName"></h1>
+    <p data-t="keyWhy"></p>
     <ol>
       <li><span data-t="step1"></span> <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a></li>
       <li data-t="step2"></li>
@@ -266,9 +287,8 @@ dialog .check{display:flex;gap:12px;align-items:center;min-height:44px}
       <div class="log" role="log" tabindex="0" lang="en">
         <div id="hint" dir="ltr">
           <div id="room"></div>
-          <blockquote><span id="verse"></span><cite id="verseRef"></cite></blockquote>
           <div class="way"><span class="tongue"><b></b><select class="fromPick" data-a="fromLabel"></select></span><button class="swap" type="button" data-a="swapLabel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8.5h13M14.5 5l3.5 3.5L14.5 12M19 15.5H6M9.5 12L6 15.5 9.5 19"/></svg></button><span class="tongue"><b></b><select class="toPick" data-a="toLabel"></select></span></div>
-          <h2 id="hintTitle"></h2><p class="small" id="hintText"></p><button class="solid" id="resume" type="button" hidden></button><button class="solid" id="castAgain" type="button" data-t="castAgain" hidden></button><p class="small" id="castAgainNote" data-t="castAgainNote" hidden></p><button class="quiet openCast" type="button" data-t="castOpen"></button>
+          <h2 id="hintTitle"></h2><p class="small" id="hintText"></p><button class="solid" id="resume" type="button" hidden></button><button class="solid" id="castAgain" type="button" data-t="castAgain" hidden></button><p class="small" id="castAgainNote" data-t="castAgainNote" hidden></p><button class="quiet openRooms" type="button" id="joinHome" data-t="goJoin"></button>
           <div class="extras install" hidden><button class="quiet" type="button" data-t="install"></button><p class="small" role="status"></p></div>
         </div>
       </div>
@@ -358,12 +378,21 @@ dialog .check{display:flex;gap:12px;align-items:center;min-height:44px}
   <div><div class="head"><h2 data-t="faq"></h2><button class="solid" type="button" id="faqClose" data-t="done"></button></div><iframe id="faqPage" data-a="faq"></iframe></div>
 </dialog>
 
+<dialog id="rooms">
+  <div>
+    <div class="head"><h2 data-t="rooms"></h2><button class="quiet" type="button" id="roomsClose" data-t="done"></button></div>
+    <label><span data-t="roomsTo"></span><select class="field" id="roomsTo"></select></label><p id="roomsState" role="status"></p><div id="roomList"></div>
+    <button class="quiet" type="button" id="roomsAgain" data-t="roomsAgain"></button>
+  </div>
+</dialog>
+
 <dialog id="cast">
   <div>
     <div class="head"><h2 data-t="cast"></h2><button class="quiet" type="button" id="castClose" data-t="done"></button></div>
     <p data-t="castLead"></p><div class="extras"><button class="quiet openFaq" type="button" data-t="castHelp" data-at="together"></button></div>
-    <div id="castBox" hidden><canvas id="castQr" role="img" data-a="castQrAlt"></canvas><div class="extras" id="castShare"><button class="solid" type="button" id="castCopy" data-t="castCopy" aria-live="polite"></button><button class="quiet" type="button" id="castSend" data-t="sendLink" hidden></button></div><p id="castCount" role="status"></p><p class="small" id="castNow"></p>
-      <p class="small" id="castLink"></p><div class="extras"><button class="quiet" type="button" id="castSave" data-t="qrSave"></button><button class="quiet" type="button" id="castNew" data-t="castNew"></button></div><span class="small" id="castMsg" role="status"></span></div>
+    <label><span data-t="castTitle"></span><input class="field" id="castTitle" type="text" maxlength="40" autocomplete="off" enterkeyhint="done"></label>
+    <p class="small" id="castPublicNote"></p>
+    <div id="castBox" hidden><p id="castCount" role="status"></p><p class="small" id="castTongues" hidden></p><p class="small" id="castNow"></p></div><p class="msg" id="castMsg" role="alert"></p>
     <button class="solid" type="button" id="castGo"></button>
     <p class="small" data-t="castNote"></p>
   </div>
@@ -593,10 +622,13 @@ en: {
   dataNote:'On Google’s free plan, Google may use the audio to improve its products, and people may review it. You must be 18 or older to use the key.',
   keyEmpty:'Paste your Gemini API key first.', keyBad:'Google did not accept this key. Copy the whole key and paste it again.', keyModel:'This key works, but it cannot use the translation model. Create a key in a new project.',
   news:'What’s new', close:'Close', suggest:'Send a suggestion', suggestAsk:'What would you like to see changed or added?', suggestSend:'Send without a name', suggestNote:'Your name is not sent, so there is no way to answer you unless you write how. It goes to the developer’s email through Google. The developer sees only what you write. You cannot open it here again.', suggestBusy:'Sending…', suggestDone:'Sent. Thank you!', suggestFail:'It could not be sent. Your text is still here. Please try again later.', suggestEmpty:'Please write something first.',
-  setLang:'Languages', setLook:'Screen and voice', setShare:'Use it with others', setHelp:'Help and app', setCaps:'Captions', setMic:'Microphone and noise', castAgain:'Continue listening together', castAgainNote:'It was on before this page was reloaded.', quotaWait:'The free limit for this minute is used up. It goes on by itself soon.',
-  faq:'Questions and answers', castHelp:'How does this work?', bankHelp:'How to use My words',
-  castOpen:'Listen together on several phones', cast:'Listen together', castLead:'This device listens and translates. Others scan the code or open the link, and hear the {L} voice in their own earphones, with captions. They need no key and install nothing.', castStart:'Turn on', castStop:'Turn off', castBusy:'Opening…', castCount:n => n === 0 ? 'Nobody is listening yet' : n === 1 ? '1 person is listening' : `${n} people are listening`, castReady:'Now press Start on the main screen. The voice does not play on this device.', castLive:'Translating. The voice does not play on this device.', castLost:'The connection service cannot be reached. Trying again. People who already listen are not affected.', castCopy:'Copy the link', castCopied:'Link copied', castNew:'Change the code', castSide:n => `Listeners ${n}`, castQrAlt:'QR code to listen together', castOff:'Listening together is off.', castNote:'Keep this device on, close to the speaker and connected to the internet. A free outside service (PeerJS) introduces the phones to this device. After that, voice and captions go encrypted from this device to each phone. The code stays the same every week, so you can print it.',
-  copyLink:'Copy the app link', linkCopied:'Link copied', tellOthers:'Tell others about this app', sendLink:'Send…', qrShow:'Show the QR code', qr:'QR code', qrAlt:'QR code that opens KM Church Translator', qrNote:'Point a phone camera at the code to open the app. You can also send the picture or print it.', qrSend:'Send the picture…', qrSave:'Save the picture', qrFail:'The picture could not be loaded. Check the internet and try again.', linkNote:'Your key is not in the link. Everyone uses a free key of their own.',
+  setLang:'Languages', setLook:'Screen and voice', setShare:'Use it with others', setHelp:'Help and app', setCaps:'Captions', setMic:'Microphone and noise', castAgain:'Continue the stream', castAgainNote:'It was on before this page was reloaded.', quotaWait:'The free limit for this minute is used up. It goes on by itself soon.',
+  faq:'Questions and answers', castHelp:'How does streaming work?', bankHelp:'How to use My words',
+  castOpen:'Start a stream', cast:'Start a stream', castLead:'This device listens and translates. Others press “Join a live stream” in this app, choose their own language, and listen with their own earphones. They need no key.', goJoin:'Join a live stream', goJoinNote:'Best with earphones.\nHear it in your own language.', goSolo:'Translate on my device', goSoloNote:'Best on the speaker, or for silent captions.\nYou need a Google key.', goCast:'Start a stream', goCastNote:'For the person who sets it up.\nSends the translation to everyone who joins.', startKey:'No key is needed to join a live stream. The other two ask for a free Google key, only once.', keyWhy:'Enter a free Google key just this once. Next time you go straight on.', castStart:'Start streaming', castStop:'End the stream', castBusy:'Opening…', castCount:n => n === 0 ? 'Nobody is listening yet' : n === 1 ? '1 person is listening' : `${n} people are listening`, castReady:'Paused. Press Start on the main screen to go on.', castLive:'Live. The voice does not play on this device.', castLost:'The connection service cannot be reached. Trying again. People who already listen are not affected.',
+  rooms:'Live streams', roomsTo:'I want to hear it in', roomsPick:'Press a stream to join it. You can change the language there at any time.', roomsFind:'Looking for live streams…', roomsNone:'Nothing is live now. Look again when the service begins.', roomsFar:'A stream is live, but this device cannot connect to it. Try the same Wi-Fi as the streaming device.', roomsFail:'The connection service cannot be reached. Check the internet and look again.', roomsAgain:'Look again', roomIn:l => `Listen in ${l}`, roomLive:'Live', roomSoon:'Paused', roomPeople:n => n === 1 ? '1 listener' : `${n} listeners`,
+  castTitle:'Name of the stream', castTitleHint:'e.g. Hope Church, Sunday service', castPublicNote:'Listeners find you by this name, so write your church and the service. Anyone who opens this app can join. Do not stream what should stay private.', castNeedsTitle:'Write a name for the stream first.', castListed:'Your stream is in the list now.', castListing:'Putting your stream in the list…', castFull:'Twelve streams are live already, so this one cannot be shown yet. It is tried again every minute.',
+  castSide:n => `Listeners ${n}`, castOff:'The stream has ended.', castNote:'Keep this device on, close to the speaker and connected to the internet. A free outside service (PeerJS) introduces the phones to this device. After that, voice and captions go encrypted from this device to each phone. Up to five languages run at a time, and each one uses your Google key as much as one translation does.',
+  copyLink:'Copy the app link', linkCopied:'Link copied', tellOthers:'Tell others about this app', sendLink:'Send…', qrShow:'Show the QR code', qr:'QR code', qrAlt:'QR code that opens Church Translator', qrNote:'Point a phone camera at the code to open the app. You can also send the picture or print it.', qrSend:'Send the picture…', qrSave:'Save the picture', qrFail:'The picture could not be loaded. Check the internet and try again.', linkNote:'Your key is not in the link. Everyone uses a free key of their own.',
   back:'Back to the main screen', stillOn:'Still translating', hintOn:'Change the languages here if you like. It takes effect right away.', toCaps:'Back to the captions', oldCaps:'See the earlier captions',
   howPhone:'In Safari, press the Share button and choose “Add to Home Screen”. If you see “Open as Web App”, turn it off: otherwise the microphone can stop when the screen locks.', howMac:'In Safari’s File menu, choose “Add to Dock”.', howComputer:'Press the install icon at the right end of the address bar. If it is not there, open the ⋮ menu, then “Cast, save, and share”, then “Install page as app”. If it is already installed, open it with its icon.', howOther:'This browser cannot install it. Open this page in Chrome and press this button again.',
   install:'Install as an app', installHow:'Open this page in Chrome. Then choose “Install app” or “Add to Home screen” in the ⋮ menu.', installed:'Installed. From now on you can open it with its icon.',
@@ -630,10 +662,13 @@ ko: {
   dataNote:'Google 무료 등급에서는 음성이 제품 개선에 쓰일 수 있고 사람이 검토할 수도 있습니다. 키는 만 18세 이상만 사용할 수 있습니다.',
   keyEmpty:'먼저 Gemini API 키를 붙여넣어 주세요.', keyBad:'Google이 이 키를 받아들이지 않았습니다. 키 전체를 복사해 다시 붙여넣어 주세요.', keyModel:'키는 맞지만 통역 모델을 쓸 수 없습니다. 새 프로젝트에서 키를 만들어 주세요.',
   news:'새 소식', close:'닫기', suggest:'익명으로 건의하기', suggestAsk:'고치거나 추가했으면 하는 점을 적어주세요', suggestSend:'익명으로 보내기', suggestNote:'이름은 전송되지 않습니다. 그래서 답장이 필요하시면 연락처를 함께 적어주세요. 건의는 구글을 거쳐 개발자 이메일로 가고, 개발자에게는 적으신 내용만 보입니다. 보낸 글은 여기서 다시 볼 수 없습니다.', suggestBusy:'보내는 중…', suggestDone:'보냈습니다. 감사합니다!', suggestFail:'보내지 못했습니다. 쓰신 글은 그대로 있으니 잠시 뒤에 다시 눌러주세요.', suggestEmpty:'먼저 내용을 적어주세요.',
-  setLang:'언어', setLook:'화면과 목소리', setShare:'다른 분과 함께 쓰기', setHelp:'도움말과 앱', setCaps:'자막', setMic:'마이크와 잡음', castAgain:'함께 듣기 이어서 하기', castAgainNote:'이 화면이 새로 열리기 전에 켜져 있었습니다.', quotaWait:'1분 동안 쓸 수 있는 무료 한도를 다 썼습니다. 곧 저절로 이어집니다.',
-  faq:'자주 묻는 질문', castHelp:'함께 듣기가 뭔가요?', bankHelp:'단어장 쓰는 방법',
-  castOpen:'여러 휴대폰으로 함께 듣기', cast:'함께 듣기', castLead:'이 기기가 듣고 번역합니다. 다른 분들은 QR 코드를 찍거나 링크를 열어 각자 이어폰으로 {L} 음성을 듣고 자막을 봅니다. 듣는 분은 키도 설치도 필요 없습니다.', castStart:'켜기', castStop:'끄기', castBusy:'여는 중…', castCount:n => n === 0 ? '아직 듣는 분이 없습니다' : `${n}명이 듣고 있습니다`, castReady:'이제 첫 화면에서 시작을 누르세요. 이 기기에서는 음성이 나지 않습니다.', castLive:'번역하고 있습니다. 이 기기에서는 음성이 나지 않습니다.', castLost:'연결 서버에 닿지 않아 다시 시도하고 있습니다. 이미 듣고 있는 분은 그대로 들립니다.', castCopy:'링크 복사', castCopied:'링크를 복사했습니다', castNew:'코드 바꾸기', castSide:n => `듣는 분 ${n}`, castQrAlt:'함께 듣기 QR 코드', castOff:'함께 듣기를 껐습니다.', castNote:'이 기기는 말하는 분 가까이에 두고, 켜 둔 채 인터넷에 연결해 주세요. 휴대폰을 이 기기에 처음 이어 줄 때 무료 외부 서버(PeerJS)를 거칩니다. 그 뒤 음성과 자막은 이 기기에서 각 휴대폰으로 암호화되어 갑니다. 코드는 매주 같으니 인쇄해 두셔도 됩니다.',
-  copyLink:'앱 주소 복사', linkCopied:'주소를 복사했습니다', tellOthers:'이 앱을 다른 분께 알려주기', sendLink:'보내기…', qrShow:'QR 코드 보기', qr:'QR 코드', qrAlt:'KM Church Translator를 여는 QR 코드', qrNote:'휴대폰 카메라로 비추면 앱이 열립니다. 그림을 보내거나 인쇄해서 쓸 수도 있습니다.', qrSend:'그림 보내기…', qrSave:'그림 저장', qrFail:'그림을 불러오지 못했습니다. 인터넷을 확인하고 다시 눌러주세요.', linkNote:'주소에 내 키는 들어 있지 않습니다. 받은 분은 각자 무료 키를 받아서 씁니다.',
+  setLang:'언어', setLook:'화면과 목소리', setShare:'다른 분과 함께 쓰기', setHelp:'도움말과 앱', setCaps:'자막', setMic:'마이크와 잡음', castAgain:'스트리밍 이어서 하기', castAgainNote:'이 화면이 새로 열리기 전에 켜져 있었습니다.', quotaWait:'1분 동안 쓸 수 있는 무료 한도를 다 썼습니다. 곧 저절로 이어집니다.',
+  faq:'자주 묻는 질문', castHelp:'스트리밍이 뭔가요?', bankHelp:'단어장 쓰는 방법',
+  castOpen:'스트리밍 하기', cast:'스트리밍 하기', castLead:'이 기기가 듣고 번역합니다. 다른 분들은 이 앱에서 ‘열린 스트리밍 접속하기’를 누르고, 각자 원하는 언어로 듣습니다. 듣는 분은 키가 필요 없습니다.', goJoin:'열린 스트리밍 접속하기', goJoinNote:'이어폰으로 들으실 때 추천합니다.\n예배를 원하는 언어로 듣습니다.', goSolo:'내 기기로 번역 듣기', goSoloNote:'스피커로 듣거나 무음으로 번역을 보실 때 추천합니다.\nGoogle 키가 필요합니다.', goCast:'스트리밍 하기', goCastNote:'예배를 준비하는 분이 씁니다.\n접속한 모든 분께 번역을 보냅니다.', startKey:'열린 스트리밍에 접속할 때는 키가 필요 없습니다. 나머지 둘은 무료 Google 키를 처음 한 번만 넣습니다.', keyWhy:'무료 Google 키를 처음 한 번만 넣어 주세요. 다음부터는 이 화면이 나오지 않습니다.', castStart:'스트리밍 시작', castStop:'스트리밍 끝내기', castBusy:'여는 중…', castCount:n => n === 0 ? '아직 듣는 분이 없습니다' : `${n}명이 듣고 있습니다`, castReady:'잠시 멈췄습니다. 화면 아래의 시작을 누르면 이어집니다.', castLive:'진행 중입니다. 이 기기에서는 음성이 나지 않습니다.', castLost:'연결 서버에 닿지 않아 다시 시도하고 있습니다. 이미 듣고 있는 분은 그대로 들립니다.',
+  rooms:'열린 스트리밍', roomsTo:'듣고 싶은 언어', roomsPick:'누르면 바로 들어갑니다. 언어는 들어가서도 바꿀 수 있습니다.', roomsFind:'열린 스트리밍을 찾고 있습니다…', roomsNone:'지금 열린 스트리밍이 없습니다. 예배가 시작되면 다시 찾아 보세요.', roomsFar:'열린 스트리밍이 있지만 이 기기와 연결되지 않습니다. 스트리밍하는 기기와 같은 와이파이를 써 보세요.', roomsFail:'연결 서버에 닿지 않습니다. 인터넷을 확인하고 다시 찾아 주세요.', roomsAgain:'다시 찾기', roomIn:l => `${l}로 듣기`, roomLive:'진행 중', roomSoon:'잠시 멈춤', roomPeople:n => `${n}명 듣는 중`,
+  castTitle:'스트리밍 이름', castTitleHint:'예: 소망교회 주일예배', castPublicNote:'듣는 분이 이 이름을 보고 들어오니, 교회와 예배 이름을 써 주세요. 앱을 여는 누구나 들을 수 있습니다. 밖에 알려지면 안 되는 나눔은 스트리밍하지 마세요.', castNeedsTitle:'먼저 스트리밍 이름을 써 주세요.', castListed:'지금 목록에 나오고 있습니다.', castListing:'목록에 올리는 중…', castFull:'이미 열두 개가 열려 있어 아직 목록에 나오지 않습니다. 1분마다 다시 시도합니다.',
+  castSide:n => `듣는 분 ${n}`, castOff:'스트리밍을 끝냈습니다.', castNote:'이 기기는 말하는 분 가까이에 두고, 켜 둔 채 인터넷에 연결해 주세요. 휴대폰을 이 기기에 처음 이어 줄 때 무료 외부 서버(PeerJS)를 거칩니다. 그 뒤 음성과 자막은 이 기기에서 각 휴대폰으로 암호화되어 갑니다. 한 번에 다섯 언어까지 되고, 언어가 하나 늘 때마다 이 기기의 Google 사용량도 번역 하나만큼 늘어납니다.',
+  copyLink:'앱 주소 복사', linkCopied:'주소를 복사했습니다', tellOthers:'이 앱을 다른 분께 알려주기', sendLink:'보내기…', qrShow:'QR 코드 보기', qr:'QR 코드', qrAlt:'Church Translator를 여는 QR 코드', qrNote:'휴대폰 카메라로 비추면 앱이 열립니다. 그림을 보내거나 인쇄해서 쓸 수도 있습니다.', qrSend:'그림 보내기…', qrSave:'그림 저장', qrFail:'그림을 불러오지 못했습니다. 인터넷을 확인하고 다시 눌러주세요.', linkNote:'주소에 내 키는 들어 있지 않습니다. 받은 분은 각자 무료 키를 받아서 씁니다.',
   back:'첫 화면으로', stillOn:'통역하고 있습니다', hintOn:'여기서 언어를 바꾸면 바로 적용됩니다.', toCaps:'자막으로 돌아가기', oldCaps:'이전 자막 보기',
   howPhone:'사파리에서 공유 버튼을 누르고 “홈 화면에 추가”를 고르세요. “웹 앱으로 열기”가 보이면 꺼 주세요. 켜 두면 화면이 잠길 때 마이크가 멈출 수 있습니다.', howMac:'사파리의 파일 메뉴에서 “Dock에 추가”를 고르세요.', howComputer:'주소창 오른쪽 끝의 설치 아이콘을 누르세요. 안 보이면 ⋮ 메뉴 → “전송, 저장, 공유” → “페이지를 앱으로 설치”를 고르세요. 이미 설치했다면 그 아이콘으로 여시면 됩니다.', howOther:'이 브라우저로는 설치할 수 없습니다. 크롬에서 이 페이지를 열고 이 버튼을 다시 눌러 주세요.',
   install:'앱으로 설치', installHow:'Chrome에서 이 페이지를 여세요. 그다음 ⋮ 메뉴에서 “앱 설치” 또는 “홈 화면에 추가”를 누르세요.', installed:'설치했습니다. 이제 아이콘을 눌러 열 수 있습니다.',
@@ -1117,14 +1152,20 @@ function setupMessage(){
   return { setup:{ model:'models/'+MODEL, systemInstruction:{ parts:[{ text: guidance() }] }, inputAudioTranscription:{}, outputAudioTranscription:{}, generationConfig } };
 }
 
-/* One connection. `on` gets ready, input, output, audio, away and close. */
+/* Runs something as if the translation went into another language. It must not wait for anything inside. */
+function inLang(to, f){
+  const was = [opt.to, L, opt.words, opt.voiceName]; opt.to = to; L = LANGS[to];
+  try{ opt.words = store.get(wordsKey(), firstWords()); opt.voiceName = store.get(voiceKey(), L.from ? 'auto' : ''); return f(); }finally{ [opt.to, L, opt.words, opt.voiceName] = was; }
+}
+
+/* One connection. `on` gets ready, input, output, audio, away and close. `to` is a language other than the one on this screen. */
 class Link {
-  constructor(on){
+  constructor(on, to){
     this.on = on; this.ready = false; this.done = false; this.keeps = keepsTarget();
     const ws = this.ws = new WebSocket(`wss://${HOST}/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(opt.key)}`);
     ws.binaryType = 'arraybuffer';
     this.timer = setTimeout(() => { if (!this.ready) this.fail(4000, ''); }, 12000);
-    ws.onopen = () => ws.send(JSON.stringify(setupMessage()));
+    ws.onopen = () => ws.send(JSON.stringify(to ? inLang(to, setupMessage) : setupMessage()));
     ws.onmessage = e => this.read(e.data);
     ws.onclose = e => this.fail(e.code, e.reason);
   }
@@ -1488,7 +1529,7 @@ document.addEventListener('click', () => { if (running && ctx && ctx.state !== '
 /* What the sound is doing now, to copy into a message when something is wrong. No key, no words, no sound. */
 function soundReport(){
   const t = stream?.getAudioTracks()[0], q = t?.getSettings?.() || {}, now = Date.now(), ago = x => x ? ((now - x)/1000).toFixed(0) + 's' : '-';
-  return ['KM Church Translator 2027-01-01e', navigator.userAgent, `running ${running}, voice ${opt.voice}, chosen ${opt.mic ? 'by hand' : 'auto'}, only ${opt.only}, any ${opt.auto}, ${opt.from} to ${opt.to}`,
+  return ['Church Translator 2027-01-01m', navigator.userAgent, `running ${running}, voice ${opt.voice}, chosen ${opt.mic ? 'by hand' : 'auto'}, only ${opt.only}, any ${opt.auto}, ${opt.from} to ${opt.to}`,
     `together ${cast.on}, listeners ${cast.count()}, service ${cast.ws?.readyState}`, `own ${own?.label || '-'} | ears ${ears?.label || '-'} | earOut ${earOut?.label || '-'} | sink ${'setSinkId' in HTMLMediaElement.prototype}`,
     `on ${out.on}, wait ${out.wait}, room ${room}, both ${both}, noBoth ${noBoth}, paused ${out.el?.paused}, inEars ${inEars()}`,
     `mic ${t?.label || '-'}, ${t?.readyState}, muted ${t?.muted}, rate ${q.sampleRate}, echo ${q.echoCancellation}`,
@@ -1514,20 +1555,20 @@ async function listMics(){
 const player = {
   at:0, live:new Set(), level:0, boost:1, last:0,
   add(data){
-    if (!opt.voice && !cast.on || !ctx) return;
+    if (!this.into && !opt.voice && !cast.on || !ctx) return;
     const raw = Uint8Array.from(atob(data), c => c.charCodeAt(0)), n = raw.length >> 1;
     if (n < 3) return;
     const v = new DataView(raw.buffer), buf = ctx.createBuffer(1, n, 24000), out = buf.getChannelData(0);
     let e = 0; for (let i = 0; i < n; i++){ const x = out[i] = v.getInt16(i*2, true)/32768; e += x*x; }
     /* In earphones every voice comes at the same good loudness, however softly the speaker or Google's voice talks. */
     e = Math.sqrt(e/n); this.last = Date.now(); if (e > .004) this.level = this.level ? Math.max(e, this.level*.93 + e*.07) : e;
-    const from = this.boost, to = this.boost = inEars() && this.level ? Math.min(8, Math.max(1, .2/this.level)) : 1;
+    const from = this.boost, to = this.boost = !this.into && inEars() && this.level ? Math.min(8, Math.max(1, .2/this.level)) : 1;
     if (from !== 1 || to !== 1) for (let i = 0; i < n; i++){ const x = out[i]*(from + (to - from)*Math.min(1, i/480)), a = Math.abs(x); out[i] = a < .7 ? x : Math.sign(x)*(.7 + .28*Math.tanh((a - .7)/.28)); }
     /* Falling behind: long pauses are left out first. When others listen, nobody may be at this device to press "skip", so it skips by itself. */
     const lag = this.lag(), still = e < .003; this.hush = still ? (this.hush || 0) + n/24 : 0;
     if (still && lag > 3 && this.hush > 200) return;
     if (cast.on && lag > 20){ this.stop(); this.skips = (this.skips || 0) + 1; }
-    const s = ctx.createBufferSource(); s.buffer = buf; s.connect(bus);
+    const s = ctx.createBufferSource(); s.buffer = buf; s.connect(this.into || bus);
     s.playbackRate.value = lag > 10 ? 1.14 : lag > 5 ? 1.07 : 1;             // catch up gently when the voice falls behind
     this.at = Math.max(this.at, ctx.currentTime + .15);
     s.start(this.at); this.at += buf.duration/s.playbackRate.value;
@@ -1546,9 +1587,9 @@ let quietSince = 0, quiet = false, note = '', noteTimer = 0;
 /* When someone already speaks the language of the listeners, Google says the same sentence again. The captions show it, but the voice stays silent.
    Whether a piece is such a repetition is told by its words, since the voice comes a little later than the speech. */
 const repeats = {
-  now:false, words:[], last:0,
+  now:false, words:[], last:0, voice:player,
   hear(t, code){
-    const c = code && known(code), same = LANGS[c] ? tongue(c) === tongue(opt.to) : inTarget(t), rest = Date.now() - this.last > 1500 && player.lag() < .3;
+    const c = code && known(code), same = LANGS[c] ? tongue(c) === tongue(opt.to) : inTarget(t), rest = Date.now() - this.last > 1500 && this.voice.lag() < .3;
     this.words = this.words.filter(x => Date.now() - x.at < 30000); if (same) for (const w of plain(t)) this.words.push({ at:Date.now(), w });
     if (rest) this.now = same;                                   // nothing else is being said, so it is clear from the first syllable
   },
@@ -1606,7 +1647,7 @@ async function start(){
   if (running) return;
   stopSample();
   if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) return halt(T.errSecure);
-  if (!opt.key) return show('setup');
+  if (!opt.key) return openWay(cast.on ? 'cast' : 'solo');
   running = ran = true; why = ''; spent = 0; repeats.now = false; repeats.words = []; if (!cast.on) store.del('castOn');
   run++; const mine = run; tries = 0; everReady = false; waiting = []; quiet = ignoring = false; noisy = 0; gate = null; filled = 0;
   if (opt.voice) route();                       // now, while the finger is still on the screen
@@ -1616,7 +1657,7 @@ async function start(){
   if (mine !== run || !running) return;
   keepAwake(); state('connecting');
   const wait = accentReady(); if (wait){ await wait; if (mine !== run || !running || link) return; }
-  link = new Link(handlers);
+  link = new Link(handlers); branchesOn();
 }
 
 function stop(){
@@ -1624,6 +1665,7 @@ function stop(){
   if (gate) for (let i = 0; i <= gate.wait; i++) send(sift(new Float32Array(512)));      // the last words are still waiting in the gate
   if (link){ link.finish(4000); link = null; }
   if (spare){ spare.close(); spare = null; }
+  for (const b of branches.values()) b.hush();
   closeMic(); waiting = []; quiet = ignoring = false; gate = null; level(0); $('hear').textContent = '';
   try{ wake?.release(); }catch{} wake = null;
   $('black').hidden = true; if (!hasCaps()) goHome(); state('idle');
@@ -1637,6 +1679,7 @@ function send(d){       // 100 ms pieces, as Google asks
     chunk[filled++] = Math.round(Math.max(-1, Math.min(1, d[i]))*32767);
     if (filled < 1600) continue;
     const data = b64(chunk.buffer); filled = 0;
+    for (const b of branches.values()) b.send(data);
     if (link?.ready) link.send(data);
     else { waiting.push(data); if (waiting.length > 100) waiting.shift(); }   // keep the last 10 s while connecting
   }
@@ -1891,14 +1934,14 @@ addEventListener('popstate', () => {
   if (leaving){ leaving = false; if (ahead){ ahead = false; history.pushState({ caps:true }, ''); } return; }
   if (history.state?.caps){ if (running || hasCaps()) goCaps(); } else back();
 });
-function back(){ if (sampling){ stopSample(); if (!opt.key) show('setup'); } else goHome(); }
+function back(){ if (sampling){ stopSample(); if (!opt.key) show('setup'); } else if (home) show('start'); else goHome(); }
 $('back').onclick = back;
 $('resume').onclick = goCaps;
 
 function paint(){
   const on = running || sampling;
   const came = home && !$('app').classList.contains('home'); $('app').classList.toggle('home', home); if (came) en.log.scrollTop = 0;      // the main screen begins with its picture
-  $('hint').hidden = !home; $('back').hidden = home;
+  $('hint').hidden = !home; $('back').hidden = home && (on || cast.on); $('joinHome').hidden = on || cast.on;
   $('hintTitle').textContent = on ? T.stillOn : T.hintTitle; $('hintText').textContent = on ? T.hintOn : T.hint;
   $('resume').hidden = !(running || hasCaps()); $('resume').textContent = running ? T.toCaps : T.oldCaps; $('resume').className = running ? 'solid' : 'quiet';      // Start is the main button while nothing is running
   $('app').classList.toggle('live', on); $('app').classList.toggle('noise', ignoring && mood === 'live');
@@ -1922,12 +1965,13 @@ function words(){
   ko.log.lang = $('hear').lang = opt.from; ko.log.dir = S.rtl ? 'rtl' : 'ltr';
   for (const [pane, x] of [[en, L]]) pane.log.classList.toggle('other', !x.latin && x.base !== 'ko');      // Gowun Batang has Hangul and Latin letters
   en.limit = L.limit; ko.limit = S.tight ? 90 : S.limit; $('wordsReset').hidden = !firstWords();
-  const [verse, ref] = L.verse ? [L.verse, L.ref] : VERSE[opt.lang] || VERSE.en;
-  $('verse').textContent = verse; $('verseRef').textContent = ref; $('verse').parentNode.lang = L.verse ? opt.to : opt.lang; $('verse').parentNode.dir = 'auto';
+  const [verse, ref] = VERSE[opt.lang] || VERSE.en;
+  $('verse').textContent = verse; $('verseRef').textContent = ref; $('verse').parentNode.lang = opt.lang;
   fillPickers();
   document.querySelectorAll('[data-t]').forEach(e => { const v = T[e.dataset.t]; e.textContent = typeof v === 'function' ? v(mainFrom() === 'ko' ? entries.length : 0) : v; });
   document.querySelectorAll('[data-a]').forEach(e => e.setAttribute('aria-label', T[e.dataset.a]));
   ko.log.dataset.empty = T.emptyKo; en.log.dataset.empty = T.emptyEn;
+  $('setupName').textContent = purpose === 'cast' ? T.goCast : T.goSolo;
   drawVoices(); loadAccent();
   listMics(); paint(); drawBank();
 }
@@ -1945,7 +1989,16 @@ function look(){
   document.querySelector('[name=theme-color]').content = night ? '#283178' : '#e6efff';
 }
 function size(){ document.documentElement.style.setProperty('--size', opt.size + 'px'); toEnd(); }
-function show(which){ $('setup').hidden = which !== 'setup'; $('app').hidden = which !== 'app'; if (which === 'app') toEnd(); }
+function show(which){
+  for (const x of ['start','setup','app']) $(x).hidden = which !== x; if (which === 'app') toEnd(); else $(which).scrollTop = 0;
+  if (which === 'start'){ $('startKey').hidden = !!opt.key; purpose = ''; } at(which === 'start' ? '' : purpose || 'solo');
+}
+/* The first page asks what to do: join a stream, translate for oneself, or stream. Only the last two need a key, and only once.
+   After a reload the same place opens again, so nobody loses a running service. */
+let purpose = '';
+const at = x => { try{ x ? sessionStorage.setItem('kmt.at', x) : sessionStorage.removeItem('kmt.at'); }catch{} };
+function openWay(x){ purpose = x; $('setupName').textContent = x === 'cast' ? T.goCast : T.goSolo; $('keyMsg').textContent = ''; if (!opt.key) return show('setup'); show('app'); state('idle'); if (x === 'cast') openCast(true); }
+$('goSolo').onclick = () => openWay('solo'); $('goCast').onclick = () => openWay('cast'); $('goJoin').onclick = () => openRooms(); $('setupBack').onclick = () => show('start');
 
 /* ---------- Sample ---------- */
 let sampling = false, sampleTimer = 0;
@@ -2025,7 +2078,7 @@ function turn(from, to){
   kept[tongue(opt.to)] = opt.to; if (tongue(opt.to) !== tongue(to)) kept.last = opt.to;
   opt.auto = any; store.set('auto', any ? '1' : '0'); opt.from = from; opt.to = to; if (!any) store.set('from', from); store.set('to', to);
   clearTimeout(heldTimer); heldText = ''; said = [];
-  closeCaps(); words(); markAll(); $('words').value = opt.words; before = snap(); player.stop();
+  closeCaps(); words(); if (cast.on) castServe(); markAll(); $('words').value = opt.words; before = snap(); player.stop();
   if (sampling) return runSample();
   const wait = running && accentReady(); if (wait) wait.then(() => { if (opt.to === to) renew(); }); else renew();
 }
@@ -2067,8 +2120,8 @@ $('showKo').onchange = e => { opt.split = e.target.checked; store.set('split', o
 $('words').oninput = e => { opt.words = e.target.value; store.set(wordsKey(), opt.words); };
 $('wordsReset').onclick = () => { opt.words = firstWords(); store.del(wordsKey()); $('words').value = opt.words; };
 $('settings').addEventListener('close', () => { if (snap() !== before) swap(); });
-document.querySelectorAll('.langSwap').forEach(b => b.onclick = () => { opt.lang = opt.lang === 'ko' ? 'en' : 'ko'; store.set('lang', opt.lang); $('keyMsg').textContent = ''; installs.forEach(d => d.lastChild.textContent = ''); words(); drawNews(); });
-$('keyDrop').onclick = () => { stop(); player.stop(); opt.key = ''; store.del('key'); $('key').value = ''; $('settings').close(); show('setup'); };
+document.querySelectorAll('.langSwap').forEach(b => b.onclick = () => { opt.lang = opt.lang === 'ko' ? 'en' : 'ko'; store.set('lang', opt.lang); $('keyMsg').textContent = ''; installs.forEach(d => d.lastChild.textContent = ''); $('setupName').textContent = ''; words(); drawNews(); });
+$('keyDrop').onclick = () => { stop(); player.stop(); opt.key = ''; store.del('key'); $('key').value = ''; $('settings').close(); show('start'); };
 $('clear').onclick = () => { clearCaps(); $('shareMsg').textContent = ''; };
 $('share').onclick = async () => {
   if (!sampling) closeCaps();
@@ -2077,9 +2130,9 @@ $('share').onclick = async () => {
   const time = d => new Date(d).toLocaleTimeString(opt.lang === 'ko' ? 'ko-KR' : 'en-US', { hour:'2-digit', minute:'2-digit' });
   const day = new Date((en.items[0] || ko.items[0]).at), stamp = [day.getFullYear(), day.getMonth()+1, day.getDate()].map(n => String(n).padStart(2,'0')).join('-');
   const list = p => p.items.map(c => `[${time(c.at)}] ${c.text.trim()}`).join('\n\n');
-  const text = `KM Church Translator ${stamp}\n${T.fileHead}\n\n` + (opt.split ? `${T.enHead}\n\n${list(en)}\n\n\n${T.koHead}\n\n${list(ko)}\n` : list(en) + '\n');
+  const text = `Church Translator ${stamp}\n${T.fileHead}\n\n` + (opt.split ? `${T.enHead}\n\n${list(en)}\n\n\n${T.koHead}\n\n${list(ko)}\n` : list(en) + '\n');
   try{
-    if (navigator.share && matchMedia('(pointer:coarse)').matches){ await navigator.share({ title:`KM Church Translator ${stamp}`, text }); return say(T.shared); }
+    if (navigator.share && matchMedia('(pointer:coarse)').matches){ await navigator.share({ title:`Church Translator ${stamp}`, text }); return say(T.shared); }
   }catch(e){ if (e.name === 'AbortError') return; }
   try{ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type:'text/plain' })); a.download = `captions-${stamp}.txt`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); say(T.shared); }
   catch{ try{ await navigator.clipboard.writeText(text); say(T.copied); }catch{} }
@@ -2092,7 +2145,7 @@ $('keyForm').onsubmit = async e => {
   const r = await checkKey(key); b.disabled = false; b.textContent = T.keySave;
   if (r === 'bad'){ m.textContent = T.keyBad; return; }
   if (r === 'model'){ m.textContent = T.keyModel; return; }
-  opt.key = key; store.set('key', key); $('key').value = ''; show('app'); state('idle');
+  opt.key = key; store.set('key', key); $('key').value = ''; openWay(purpose || 'solo');
 };
 $('sample').onclick = () => runSample();
 
@@ -2151,13 +2204,13 @@ document.querySelectorAll('.copyLink').forEach(b => b.onclick = async () => {
 });
 $('soundCopy').onclick = async () => { const x = soundReport(); if (await copyText(x)) $('soundMsg').textContent = T.soundCopied; else prompt(T.soundCopy, x); };
 $('sendLink').hidden = !navigator.share;
-$('sendLink').onclick = () => navigator.share({ title:'KM Church Translator', url:LINK }).catch(() => {});
+$('sendLink').onclick = () => navigator.share({ title:'Church Translator', url:LINK }).catch(() => {});
 
 /* The same address as a picture (qr.png): to show, to send or to print. */
 let card = null;
 $('openQr').onclick = async () => {
   $('qrMsg').textContent = ''; $('qrCard').alt = T.qrAlt; $('qrCard').src = 'qr.png'; $('qr').showModal(); $('qr').scrollTop = 0;
-  try{ if (!card){ const r = await fetch('qr.png'); if (!r.ok) throw 0; card = new File([await r.blob()], 'KM-Church-Translator-QR.png', { type:'image/png' }); } }catch{ $('qrMsg').textContent = T.qrFail; }
+  try{ if (!card){ const r = await fetch('qr.png'); if (!r.ok) throw 0; card = new File([await r.blob()], 'Church-Translator-QR.png', { type:'image/png' }); } }catch{ $('qrMsg').textContent = T.qrFail; }
   $('qrSave').hidden = !card; $('qrSend').hidden = !card || !navigator.canShare?.({ files:[card] });
 };
 $('qrSend').onclick = () => navigator.share({ files:[card] }).catch(() => {});
@@ -2167,22 +2220,85 @@ $('qrSave').onclick = () => { const a = document.createElement('a'); a.href = UR
    This device listens and translates. Each listener's phone opens listen.html and gets the voice and the captions straight from here
    over WebRTC. A free public service (PeerJS) only passes the first few messages with which two devices find each other. */
 const cast = {
-  on:false, busy:false, id:'', token:'', ws:null, lost:false, beat:0, again:0, waits:1000, peers:new Map(), dest:null, last:'',
+  on:false, busy:false, id:'', token:'', ws:null, lost:false, beat:0, again:0, waits:1000, peers:new Map(), dest:null,
   count(){ let n = 0; for (const p of this.peers.values()) if (p.dc?.readyState === 'open') n++; return n; },
-  tell(m, p){ m = JSON.stringify(m); for (const x of p ? [p] : this.peers.values()) if (x.dc?.readyState === 'open') try{ x.dc.send(m); }catch{} },
-  cap(c, p, spoken){ if (this.on && !sampling && c.text.trim()) this.tell({ k:'cap', at:c.at, text:c.text, ...(spoken ? { spoken:true, lang:c.lang, rtl:!!LANGS[c.lang || opt.from].rtl } : {}) }, p); },
-  now(){ return { k:'now', on:running, live:mood === 'live', why:why || (running ? mood === 'live' ? '' : everReady ? 'net' : 'soon' : ran ? 'pause' : ''), to:opt.to, rtl:!!L.rtl, name:L.self || '', from:opt.from, fromRtl:!!S.rtl, fromName:opt.auto ? '' : S.self || '' }; }
+  tell(m, p, to){ m = JSON.stringify(m); for (const x of p ? [p] : this.peers.values()) if (x.dc?.readyState === 'open' && (!to || langOf(x) === to)) try{ x.dc.send(m); }catch{} },
+  cap(c, p, spoken, to = opt.to){ if (this.on && !sampling && c.text.trim()) this.tell({ k:'cap', at:c.at, text:c.text, ...(spoken ? { spoken:true, lang:c.lang, rtl:!!LANGS[c.lang || opt.from].rtl } : {}) }, p, spoken ? '' : to); },
+  now(p){
+    const to = p ? langOf(p) : opt.to, b = branches.get(to), X = LANGS[to], main = why || (running ? mood === 'live' ? '' : everReady ? 'net' : 'soon' : ran ? 'pause' : '');
+    return { k:'now', on:running, live:b ? !!b.link?.ready : mood === 'live', why:b && running ? b.link?.ready ? '' : b.why || 'soon' : main, to, pick:true, rtl:!!X.rtl, name:X.self || '', from:opt.from, fromRtl:!!S.rtl, fromName:opt.auto ? '' : S.self || '', title:castTitle() };
+  }
 };
+/* ---------- Every listener chooses a language ----------
+   The language on this screen uses the connection that runs anyway. Every other language that somebody asks for gets a connection, a voice and captions of its own.
+   All of them hear the same microphone. A language that nobody has wanted for a minute is closed again. */
+const MOST = 4, branches = new Map();       // so five languages at a time with the one on this screen
+const langOf = p => p.want && (p.want === opt.to || branches.has(p.want)) ? p.want : opt.to, plainEnglish = l => LANGS[l]?.base === 'en' && LANGS[opt.to].base === 'en' ? opt.to : l;
+class Branch {
+  constructor(to){ this.to = to; this.link = this.spare = null; this.waiting = []; this.items = []; this.open = null; this.lastAt = 0; this.why = ''; this.tries = this.spent = this.timer = this.idle = 0; this.short = false; this.rep = Object.assign(Object.create(repeats), { now:false, words:[], last:0 }); this.tune(); if (running) this.dial(); }
+  tune(){ this.voice?.stop(); this.dest = ctx.createMediaStreamDestination(); this.dest.channelCount = 1; this.voice = this.rep.voice = Object.assign(Object.create(player), { into:this.dest, at:0, live:new Set(), level:0, boost:1, last:0, hush:0, skips:0 }); }
+  get track(){ return this.dest.stream.getAudioTracks()[0]; }
+  dial(){ clearTimeout(this.timer); this.link?.close(); this.spare?.close(); this.spare = null; if (!running || branches.get(this.to) !== this && branches.has(this.to)) return; this.link = this.fresh(); castPaint(); }
+  fresh(){ const was = brief; if (this.short) brief = true; try{ return new Link(this, this.to); }finally{ brief = was; } }
+  send(d){ if (this.link?.ready) this.link.send(d); else { this.waiting.push(d); if (this.waiting.length > 100) this.waiting.shift(); } }
+  ready(l){ if (l === this.spare){ this.link?.finish(4000); this.link = l; this.spare = null; } this.why = ''; for (const d of this.waiting.splice(0)) l.send(d); setTimeout(() => { if (l === this.link && !l.done) this.tries = this.spent = 0; }, 8000); castPaint(); }
+  input(t, code){ if (t = speechOnly(t)) inLang(this.to, () => this.rep.hear(t, code)); }
+  output(t){ if (!(t = speechOnly(t))) return; this.rep.answer(t); this.add(t); }
+  audio(d){ if (!this.rep.now) this.voice.add(d); }
+  away(l){ if (l === this.link && !this.spare && running) this.spare = this.fresh(); }
+  close(l, code, reason, was){
+    if (l === this.spare){ this.spare = null; return; } if (l !== this.link) return; this.link = null; if (!running) return;
+    const full = /quota|exhausted|rate limit|429|409|concurrent|too many/i.test(reason); this.why = full ? 'quota' : was ? 'net' : 'soon'; if (!was) this.short = true;        // the next try sends the short instructions
+    if (full && ++this.spent > 3 || ++this.tries > 7) return branchEnd(this, true);
+    this.timer = setTimeout(() => this.dial(), full ? 25000 : Math.min(15000, 500*2**(this.tries - 1))); castPaint();
+  }
+  /* Captions, in paragraphs like those on this screen */
+  add(t){
+    const now = Date.now(), gap = now - this.lastAt, X = LANGS[this.to]; this.lastAt = now; const o = this.open;
+    if (o && (gap > 6000 || gap > 2500 && ENDS.test(o.text) || o.text.length > 2*X.limit && (/^\s/.test(t) || CJK.test(t[0])))) this.shut();
+    if (!this.open){ t = t.trimStart(); if (!t) return; this.items.push(this.open = { at:now, text:'' }); if (this.items.length > 12) this.items.shift(); }
+    const c = this.open; if (/[.!?,;:]$/.test(c.text) && /^[\p{L}"“‘«¿¡]/u.test(t) && !CJK.test(t[0])) t = ' ' + t;
+    c.text = inLang(this.to, () => respell(mend(c.text + t, L.base, this.items.slice(-6).map(x => x.text).join(' ')))); cast.cap(c, null, false, this.to);
+    if (c.text.length > X.limit && ENDS.test(c.text)) this.shut();
+  }
+  shut(){ if (!this.open) return; this.open.text = inLang(this.to, () => respell(this.open.text, true)); cast.cap(this.open, null, false, this.to); this.open = null; }
+  hush(){ clearTimeout(this.timer); this.link?.finish(4000); this.link = null; this.spare?.close(); this.spare = null; this.waiting = []; this.why = ''; this.tries = this.spent = 0; this.shut(); }
+}
+function branchesOn(){ [...branches.values()].forEach((b, i) => { clearTimeout(b.timer); b.timer = setTimeout(() => b.dial(), 1200*(i + 1)); }); }      // one after the other, which Google's limit by the minute likes better
+function branchEnd(b, refused){
+  branches.delete(b.to); b.hush(); clearTimeout(b.idle); b.voice.stop();
+  if (refused) for (const p of cast.peers.values()) if (p.want === b.to){ p.want = ''; cast.tell(castFullWord(), p); }
+  castServe();
+}
+const castFullWord = () => ({ k:'full', langs:[opt.to, ...branches.keys()].map(l => LANGS[l].self || l) });
+function castWant(p, to){
+  if (!LANGS[to]) return; to = plainEnglish(to);
+  if (to !== opt.to && !branches.has(to)){
+    for (const b of branches.values()) if (branches.size >= MOST && ![...cast.peers.values()].some(x => x !== p && x.want === b.to)) branchEnd(b);
+    if (branches.size >= MOST) return cast.tell(castFullWord(), p);
+    branches.set(to, new Branch(to)); inLang(to, () => loadAccent());
+  }
+  p.want = to; castServe(); castPast(p);
+}
+/* Gives every listener the voice of the chosen language, and closes the languages that nobody wants any more. */
+function castServe(){
+  if (branches.has(opt.to)) branchEndQuiet(branches.get(opt.to));
+  for (const p of cast.peers.values()){ const t = (branches.get(langOf(p)) || cast).dest?.stream.getAudioTracks()[0]; if (t && p.sender && p.sender.track !== t) p.sender.replaceTrack(t).catch(() => {}); }
+  for (const b of branches.values()){ const wanted = [...cast.peers.values()].some(p => p.want === b.to); if (wanted){ clearTimeout(b.idle); b.idle = 0; } else b.idle ||= setTimeout(() => branchEnd(b), 60000); }
+  castPaint();
+}
+function branchEndQuiet(b){ branches.delete(b.to); b.hush(); clearTimeout(b.idle); b.voice.stop(); }      // this screen changed to that language, so its own connection takes over
+function castPast(p){ if (sampling) return; const b = branches.get(langOf(p)); ko.items.slice(-4).forEach(c => cast.cap(c, p, true)); (b || en).items.slice(-4).forEach(c => cast.cap(c, p, false, langOf(p))); }
 const RELAYS = [{ urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478'] }];      // they only tell a device its own address
 const someId = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
-const castUrl = () => new URL('listen.html#' + cast.id, LINK).href;
+const castTitle = () => store.get('castTitle','').trim().slice(0, 40);
 function castName(fresh){
   cast.id = !fresh && store.get('cast','') || someId(12); cast.token = !fresh && store.get('castToken','') || someId(20);
   store.set('cast', cast.id); store.set('castToken', cast.token);
 }
 function castPlug(){
   if (!cast.on || !ctx) return;
-  if (cast.dest?.context !== ctx){ cast.dest = ctx.createMediaStreamDestination(); cast.dest.channelCount = 1; bus.connect(cast.dest); const t = cast.dest.stream.getAudioTracks()[0]; for (const p of cast.peers.values()) p.sender?.replaceTrack(t).catch(() => {}); }
+  if (cast.dest?.context !== ctx){ cast.dest = ctx.createMediaStreamDestination(); cast.dest.channelCount = 1; bus.connect(cast.dest); for (const b of branches.values()) b.tune(); castServe(); }
 }
 function castDial(){
   clearTimeout(cast.again); if (!cast.on) return;
@@ -2192,7 +2308,7 @@ function castDial(){
     let m; try{ m = JSON.parse(e.data); }catch{ return; }
     if (ws !== cast.ws) return;
     if (m.type === 'OPEN'){ cast.lost = false; cast.waits = 1000; clearInterval(cast.beat); cast.beat = setInterval(() => { if (ws.readyState === 1) ws.send('{"type":"HEARTBEAT"}'); }, 5000); castPaint(); }
-    else if (m.type === 'ID-TAKEN'){ castName(true); castPaint(); castDraw(); ws.close(); }
+    else if (m.type === 'ID-TAKEN'){ castName(true); castPaint(); ws.close(); }
     else if (m.type === 'OFFER') castWelcome(m.src, m.payload).catch(() => castDrop(m.src));
     else if (m.type === 'CANDIDATE') castWay(cast.peers.get(m.src), m.payload?.candidate);
     else if (m.type === 'LEAVE') castDrop(m.src);
@@ -2205,9 +2321,9 @@ async function castWay(p, c){ if (!p || !c) return; if (p.ready) await p.pc.addI
 async function castWelcome(who, offer){
   if (!cast.on || !who || !offer?.sdp?.sdp || !offer.connectionId || !cast.dest) return;
   castDrop(who); if (cast.peers.size >= 50) return castPost('LEAVE', who);
-  const pc = new RTCPeerConnection({ iceServers:RELAYS }), form = { type:'data', connectionId:offer.connectionId }, p = { pc, ways:[], ready:false, dc:null, sender:null, gone:0 }; cast.peers.set(who, p);
+  const pc = new RTCPeerConnection({ iceServers:RELAYS }), form = { type:'data', connectionId:offer.connectionId }, p = { pc, ways:[], ready:false, dc:null, sender:null, gone:0, want:'', last:'' }; cast.peers.set(who, p);
   pc.onicecandidate = e => { if (e.candidate) castPost('CANDIDATE', who, { candidate:e.candidate.toJSON(), ...form }); };
-  pc.ondatachannel = e => { p.dc = e.channel; p.dc.onopen = () => { cast.tell(cast.now(), p); if (!sampling){ ko.items.slice(-4).forEach(c => cast.cap(c, p, true)); en.items.slice(-4).forEach(c => cast.cap(c, p)); } paint(); }; p.dc.onclose = () => castDrop(who, p); p.dc.onmessage = e => { if (e.data === 'bye') castDrop(who, p); }; if (p.dc.readyState === 'open') p.dc.onopen(); };
+  pc.ondatachannel = e => { p.dc = e.channel; p.dc.onopen = () => { paint(); castPast(p); }; p.dc.onclose = () => castDrop(who, p); p.dc.onmessage = e => { if (e.data === 'bye') return castDrop(who, p); let m; try{ m = JSON.parse(e.data); }catch{} if (m?.k === 'want' && typeof m.to === 'string') castWant(p, m.to); }; if (p.dc.readyState === 'open') p.dc.onopen(); };
   pc.onconnectionstatechange = () => { clearTimeout(p.gone); if (pc.connectionState === 'failed' || pc.connectionState === 'closed') castDrop(who, p); else if (pc.connectionState === 'disconnected') p.gone = setTimeout(() => castDrop(who, p), 15000); };
   setTimeout(() => { if (p.dc?.readyState !== 'open') castDrop(who, p); }, 40000);
   await pc.setRemoteDescription({ type:'offer', sdp:offer.sdp.sdp });
@@ -2217,13 +2333,15 @@ async function castWelcome(who, offer){
   castPost('ANSWER', who, { sdp:{ type:'answer', sdp:pc.localDescription.sdp }, browser:'other', ...form });
   try{ const q = p.sender.getParameters(); q.encodings[0].maxBitrate = 48000; await p.sender.setParameters(q); }catch{}
 }
-function castDrop(who, only){ const p = cast.peers.get(who); if (!p || only && p !== only) return; cast.peers.delete(who); clearTimeout(p.gone); try{ p.pc.close(); }catch{} paint(); }
+function castDrop(who, only){ const p = cast.peers.get(who); if (!p || only && p !== only) return; cast.peers.delete(who); clearTimeout(p.gone); try{ p.pc.close(); }catch{} if (branches.size) castServe(); paint(); }
 async function castStart(){
-  if (cast.on || cast.busy) return; cast.busy = true; castPaint();
+  if (cast.on || cast.busy) return;
+  if (!castTitle()){ if (!$('cast').open) openCast(); $('castMsg').textContent = T.castNeedsTitle; $('castTitle').focus(); return; }
+  cast.busy = true; castPaint();
   try{
     if (sampling) stopSample(); if (!cast.id) castName();
     cast.on = true; await openAudio(); room = false; await route(); plug(); refit();
-    store.set('castOn', Date.now()); cast.waits = 1000; castDial(); castDraw();
+    store.set('castOn', Date.now()); cast.waits = 1000; castDial(); seatSet();
   }catch{ cast.on = false; $('castMsg').textContent = T.errAudio; }
   cast.busy = false; paint();
 }
@@ -2233,58 +2351,110 @@ setInterval(() => { if (cast.on) store.set('castOn', Date.now()); }, 60000);
 $('castAgain').onclick = async () => { await castStart(); if (cast.on) start(); };
 function castStop(){
   if (!cast.on) return; store.del('castOn');
-  cast.tell({ k:'end' }); cast.on = false; clearTimeout(cast.again); clearInterval(cast.beat); const ws = cast.ws; cast.ws = null; ws?.close(); player.stop();
+  cast.tell({ k:'end' }); cast.on = false; clearTimeout(cast.again); clearInterval(cast.beat); const ws = cast.ws; cast.ws = null; ws?.close(); seatSet(); player.stop();
   const all = [...cast.peers.keys()]; setTimeout(() => { if (!cast.on) all.forEach(k => castDrop(k)); }, 400);
   if (cast.dest){ try{ bus.disconnect(cast.dest); }catch{} cast.dest = null; }
+  for (const b of [...branches.values()]) branchEndQuiet(b);
   plug(); route().then(refit); tell(T.castOff);
 }
 function castPaint(){
   $('castAgain').hidden = $('castAgainNote').hidden = !wasOn();
   $('castBox').hidden = !cast.on; $('castGo').textContent = cast.busy ? T.castBusy : cast.on ? T.castStop : T.castStart; $('castGo').disabled = cast.busy; $('castGo').className = cast.on ? 'quiet' : 'solid';
   $('castCount').textContent = T.castCount(cast.count()); $('castNow').textContent = cast.lost ? T.castLost : running ? T.castLive : T.castReady;
-  const m = cast.now(), x = JSON.stringify(m); if (cast.on && x !== cast.last){ cast.last = x; cast.tell(m); }
+  if (document.activeElement !== $('castTitle')) $('castTitle').value = castTitle(); $('castTitle').placeholder = T.castTitleHint;
+  $('castPublicNote').textContent = `${!cast.on ? '' : seat.full ? T.castFull : seat.ok ? T.castListed : T.castListing} ${T.castPublicNote}`.trim();
+  const often = new Map(); for (const p of cast.peers.values()) if (p.dc?.readyState === 'open') often.set(langOf(p), (often.get(langOf(p)) || 0) + 1);
+  $('castTongues').textContent = [...often].sort((a, b) => b[1] - a[1]).map(([l, n]) => `${opt.lang === 'ko' ? LANGS[l].ko : LANGS[l].name} ${n}`).join(', '); $('castTongues').hidden = !often.size;
+  if (cast.on) for (const p of cast.peers.values()){ const m = cast.now(p), x = JSON.stringify(m); if (x !== p.last && p.dc?.readyState === 'open'){ p.last = x; cast.tell(m, p); } }
 }
-function castDraw(){ $('castLink').textContent = castUrl(); drawQr($('castQr'), castUrl()); }
-function openCast(){ if ($('settings').open) $('settings').close(); $('castMsg').textContent = ''; castPaint(); $('cast').showModal(); $('cast').scrollTop = 0; }
-document.querySelectorAll('.openCast').forEach(b => b.onclick = openCast);
-$('castClose').onclick = () => $('cast').close();
-$('castGo').onclick = () => { $('castMsg').textContent = ''; cast.on ? castStop() : castStart(); };
-$('castCopy').onclick = async () => {
-  const b = $('castCopy'); if (!await copyText(castUrl())) return prompt(T.castCopy, castUrl());
-  b.textContent = T.castCopied; clearTimeout(b.back); b.back = setTimeout(() => b.textContent = T.castCopy, 2500);
-};
-$('castSend').hidden = !navigator.share;
-$('castSend').onclick = () => navigator.share({ title:`KM Church Translator · ${T.cast}`, url:castUrl() }).catch(() => {});     // closing the sheet is no error
-$('castSave').onclick = () => { const c = document.createElement('canvas'); drawQr(c, castUrl(), 24); c.toBlob(b => give(new File([b], 'listen-together-qr.png', { type:'image/png' }), $('castMsg'))); };
-$('castNew').onclick = () => { cast.tell({ k:'end' }); [...cast.peers.keys()].forEach(k => castDrop(k)); castName(true); castDraw(); const ws = cast.ws; cast.ws = null; ws?.close(); cast.waits = 1000; castDial(); };
 
-/* A QR code (versions 5 and 6, level M), so that the address is never sent to another service to be drawn. */
-function qrCode(text){
-  const bytes = new TextEncoder().encode(text), V = bytes.length <= 84 ? 5 : 6, blocks = V === 5 ? 2 : 4, dl = V === 5 ? 43 : 27, el = V === 5 ? 24 : 16, N = 17 + 4*V; if (bytes.length > 106) throw 0;
-  const bits = []; const put = (v, n) => { while (n--) bits.push(v >> n & 1); };
-  put(4, 4); put(bytes.length, 8); bytes.forEach(b => put(b, 8)); put(0, Math.min(4, blocks*dl*8 - bits.length)); while (bits.length % 8) bits.push(0);
-  const data = []; for (let i = 0; i < bits.length; i += 8) data.push(parseInt(bits.slice(i, i+8).join(''), 2)); for (let i = 0; data.length < blocks*dl; i++) data.push(i % 2 ? 17 : 236);
-  const E = [], G = []; for (let i = 0, x = 1; i < 255; i++){ E[i] = x; G[x] = i; x <<= 1; if (x > 255) x ^= 285; } const mul = (a, b) => a && b ? E[(G[a] + G[b]) % 255] : 0;
-  let gen = [1]; for (let i = 0; i < el; i++){ const g = [...gen, 0]; gen.forEach((c, j) => g[j+1] ^= mul(c, E[i])); gen = g; }
-  const D = [], C = []; for (let b = 0; b < blocks; b++){ const d = data.slice(b*dl, b*dl + dl), m = [...d, ...Array(el).fill(0)]; for (let i = 0; i < dl; i++){ const f = m[i]; if (f) gen.forEach((c, j) => m[i+j] ^= mul(c, f)); } D.push(d); C.push(m.slice(dl)); }
-  const all = []; for (let i = 0; i < dl; i++) D.forEach(d => all.push(d[i])); for (let i = 0; i < el; i++) C.forEach(c => all.push(c[i]));
-  const M = Array.from({ length:N }, () => Array(N).fill(0)), F = Array.from({ length:N }, () => Array(N).fill(false)), set = (r, c, v) => { if (r >= 0 && c >= 0 && r < N && c < N){ M[r][c] = +v; F[r][c] = true; } };
-  for (const [y, x] of [[3, 3], [3, N-4], [N-4, 3]]) for (let r = -4; r <= 4; r++) for (let c = -4; c <= 4; c++){ const d = Math.max(Math.abs(r), Math.abs(c)); set(y+r, x+c, d !== 2 && d !== 4); }
-  for (let i = 8; i < N-8; i++){ set(6, i, !(i % 2)); set(i, 6, !(i % 2)); }
-  for (let r = -2; r <= 2; r++) for (let c = -2; c <= 2; c++) set(N-7+r, N-7+c, Math.max(Math.abs(r), Math.abs(c)) !== 1);
-  const format = mask => { let v = mask << 10; for (let i = 14; i >= 10; i--) if (v >> i & 1) v ^= 1335 << i-10; v = (mask << 10 | v) ^ 21522;      // level M is 00
-    for (let i = 0; i < 15; i++){ const b = v >> i & 1; set(i < 6 ? i : i < 8 ? i+1 : N-15+i, 8, b); set(8, i < 8 ? N-1-i : i < 9 ? 7 : 14-i, b); } set(N-8, 8, 1); };
-  format(0); const spots = []; for (let c = N-1, up = true; c > 0; c -= 2, up = !up){ if (c === 6) c--; for (let i = 0; i < N; i++) for (const x of [c, c-1]){ const y = up ? N-1-i : i; if (!F[y][x]) spots.push([y, x]); } }
-  const flip = [(r,c) => (r+c)%2, r => r%2, (r,c) => c%3, (r,c) => (r+c)%3, (r,c) => ((r>>1)+Math.floor(c/3))%2, (r,c) => r*c%2 + r*c%3, (r,c) => (r*c%2 + r*c%3)%2, (r,c) => ((r+c)%2 + r*c%3)%2];
-  const cost = () => { let s = 0, dark = 0; const T2 = M[0].map((_, i) => M.map(r => r[i])); for (const g of [M, T2]) for (const row of g){ const t = row.join(''); for (const m of t.match(/0{5,}|1{5,}/g) || []) s += m.length - 2; for (let i = 0; i + 11 <= N; i++){ const q = t.slice(i, i+11); if (q === '10111010000' || q === '00001011101') s += 40; } }
-    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++){ dark += M[r][c]; if (r && c && M[r][c] === M[r-1][c] && M[r][c] === M[r][c-1] && M[r][c] === M[r-1][c-1]) s += 3; } return s + 10*Math.floor(Math.abs(dark*20/N/N - 10)); };
-  const lay = k => { format(k); spots.forEach(([y, x], i) => { M[y][x] = (i < all.length*8 ? all[i >> 3] >> 7 - (i & 7) & 1 : 0) ^ (flip[k](y, x) ? 0 : 1); }); };
-  let best = 0, low = Infinity; for (let k = 0; k < 8; k++){ lay(k); const s = cost(); if (s < low){ low = s; best = k; } } lay(best); return M;
+/* ---------- The list of live rooms ----------
+   There is no server that keeps a list. A room that wants to be found also takes one of twelve fixed names at the same public service.
+   Whoever looks for rooms asks these twelve names, and each room answers over a direct connection with its title, language and code. */
+const SEATS = 12, seat = { ws:null, n:0, ok:false, full:false, beat:0, again:0, guests:new Map() }, peerUrl = (id, token) => `wss://0.peerjs.com/peerjs?key=peerjs&id=${id}&token=${token}&version=1.5.5`;
+const seatWanted = () => cast.on && !!castTitle();
+function seatSet(){
+  if (seatWanted()){ if (!seat.ws && !seat.again) seatTake(+store.get('seat', 1) || 1); return; }
+  clearTimeout(seat.again); clearInterval(seat.beat); seat.again = 0; const ws = seat.ws; seat.ws = null; seat.ok = seat.full = false; ws?.close(); for (const p of seat.guests.values()) p.pc.close(); seat.guests.clear();
 }
-function drawQr(canvas, text, dot = 10){
-  const m = qrCode(text), n = m.length + 8, g = canvas.getContext('2d'); canvas.width = canvas.height = n*dot; g.fillStyle = '#fff'; g.fillRect(0, 0, n*dot, n*dot); g.fillStyle = '#1c2459';
-  m.forEach((row, y) => row.forEach((v, x) => { if (v) g.fillRect((x+4)*dot, (y+4)*dot, dot, dot); }));
+function seatTake(n, tried = 0){
+  clearTimeout(seat.again); seat.again = 0; if (!seatWanted()) return seatSet();
+  const ws = seat.ws = new WebSocket(peerUrl('kmcr-' + n, cast.token)), alive = setTimeout(() => { if (ws.readyState !== 1) ws.close(); }, 10000);
+  ws.onmessage = e => {
+    let m; try{ m = JSON.parse(e.data); }catch{ return; } if (ws !== seat.ws) return;
+    if (m.type === 'OPEN'){ seat.n = n; seat.ok = true; seat.full = false; store.set('seat', n); clearInterval(seat.beat); seat.beat = setInterval(() => { if (ws.readyState === 1) ws.send('{"type":"HEARTBEAT"}'); }, 5000); castPaint(); }
+    else if (m.type === 'ID-TAKEN'){
+      seat.ws = null; clearTimeout(alive); ws.close();
+      if (tried + 1 < SEATS) seatTake(n % SEATS + 1, tried + 1); else { seat.full = true; seat.again = setTimeout(() => seatTake(1), 60000); castPaint(); }
+    }
+    else if (m.type === 'OFFER') seatAnswer(ws, m.src, m.payload).catch(() => {});
+    else if (m.type === 'CANDIDATE') castWay(seat.guests.get(m.src), m.payload?.candidate);
+  };
+  ws.onclose = () => { clearTimeout(alive); if (ws !== seat.ws) return; clearInterval(seat.beat); seat.ws = null; seat.ok = false; castPaint(); seat.again = setTimeout(() => seatTake(n), 5000); };
 }
+async function seatAnswer(ws, who, offer){
+  if (!who || !offer?.sdp?.sdp || !offer.connectionId || seat.guests.size >= 30) return;
+  const pc = new RTCPeerConnection({ iceServers:RELAYS }), form = { type:'data', connectionId:offer.connectionId }, p = { pc, ways:[], ready:false }, over = () => { pc.close(); if (seat.guests.get(who) === p) seat.guests.delete(who); }; seat.guests.get(who)?.pc.close(); seat.guests.set(who, p);
+  const post = (type, payload) => { if (ws.readyState === 1) ws.send(JSON.stringify({ type, dst:who, payload })); };
+  pc.onicecandidate = e => { if (e.candidate) post('CANDIDATE', { candidate:e.candidate.toJSON(), ...form }); };
+  pc.ondatachannel = e => { const dc = e.channel, say = () => { try{ const m = cast.now(); dc.send(JSON.stringify({ k:'room', code:cast.id, title:m.title, live:m.on, n:cast.count() })); }catch{} }; dc.onclose = over; if (dc.readyState === 'open') say(); else dc.onopen = say; };
+  setTimeout(over, 20000);
+  await pc.setRemoteDescription({ type:'offer', sdp:offer.sdp.sdp }); p.ready = true; for (const c of p.ways.splice(0)) castWay(p, c);
+  await pc.setLocalDescription(await pc.createAnswer()); post('ANSWER', { sdp:{ type:'answer', sdp:pc.localDescription.sdp }, browser:'other', ...form });
+}
+const scan = { round:0, ws:null, asked:new Map(), found:new Map(), state:'', far:false, end:0 };
+function lookStop(){ scan.round++; clearTimeout(scan.end); const ws = scan.ws; scan.ws = null; ws?.close(); for (const q of scan.asked.values()) q?.pc.close(); scan.asked.clear(); }
+function lookFor(){
+  lookStop(); const mine = scan.round, here = f => (...a) => { if (mine === scan.round) return f(...a); }; scan.found.clear(); scan.far = false; scan.state = 'find'; lookPaint();
+  const finish = here(why => { lookStop(); scan.state = why || (scan.found.size ? 'pick' : scan.far ? 'far' : 'none'); lookPaint(); });
+  const settle = (who, q) => { q.pc.close(); scan.asked.delete(who); if (!scan.asked.size) finish(); };
+  if (!window.RTCPeerConnection) return finish('fail');
+  const ws = scan.ws = new WebSocket(peerUrl('kmcl-' + someId(20), someId(20))), post = (type, dst, payload) => { if (ws.readyState === 1) ws.send(JSON.stringify({ type, dst, payload })); };
+  scan.end = setTimeout(() => finish(ws.readyState !== 1 && !scan.asked.size ? 'fail' : ''), 16000);
+  ws.onclose = here(() => finish(scan.found.size ? '' : 'fail'));
+  ws.onmessage = here(async e => {
+    let m; try{ m = JSON.parse(e.data); }catch{ return; }
+    if (m.type === 'OPEN'){ for (let n = 1; n <= SEATS; n++) scan.asked.set('kmcr-' + n, null); for (const who of [...scan.asked.keys()]) await ask(who).catch(() => scan.asked.delete(who)); return; }
+    const q = scan.asked.get(m.src); if (!q) return;
+    if (m.type === 'EXPIRE' || m.type === 'LEAVE'){ if (!q.ready) settle(m.src, q); }
+    else if (m.type === 'ANSWER' && m.payload?.sdp?.sdp){ scan.far = true; try{ await q.pc.setRemoteDescription({ type:'answer', sdp:m.payload.sdp.sdp }); }catch{ return settle(m.src, q); } q.ready = true; for (const c of q.out.splice(0)) post('CANDIDATE', m.src, c); for (const c of q.ways.splice(0)) castWay(q, c); }
+    else if (m.type === 'CANDIDATE') castWay(q, m.payload?.candidate);
+  });
+  async function ask(who){
+    const pc = new RTCPeerConnection({ iceServers:RELAYS }), form = { type:'data', connectionId:'dc_' + someId(16) }, q = { pc, ways:[], out:[], ready:false }, dc = pc.createDataChannel('room'); scan.asked.set(who, q);
+    pc.onicecandidate = e => { if (!e.candidate) return; const c = { candidate:e.candidate.toJSON(), ...form }; if (q.ready) post('CANDIDATE', who, c); else q.out.push(c); };      // an empty place gets no more than one message
+    dc.onmessage = here(e => { let r; try{ r = JSON.parse(e.data); }catch{} if (r?.k === 'room' && /^[a-z0-9]{8,24}$/.test(r.code) && String(r.title || '').trim()){ scan.found.set(r.code, { code:r.code, title:String(r.title).trim().slice(0, 40), live:!!r.live, n:Math.max(0, Math.min(99, r.n | 0)) }); lookPaint(); } settle(who, q); });
+    await pc.setLocalDescription(await pc.createOffer()); if (mine !== scan.round) return pc.close();
+    post('OFFER', who, { sdp:{ type:'offer', sdp:pc.localDescription.sdp }, label:'room', reliable:true, serialization:'json', browser:'other', ...form });
+  }
+}
+/* One button for each room. Names come from other people and are shown as plain text. */
+function lookPaint(){
+  if (!$('rooms').open) return; const called = l => opt.lang === 'ko' ? LANGS[l].ko : LANGS[l].name, to = $('roomsTo').value;
+  $('roomsState').textContent = scan.state === 'find' && scan.found.size ? T.roomsPick : { find:T.roomsFind, pick:T.roomsPick, none:T.roomsNone, far:T.roomsFar, fail:T.roomsFail }[scan.state]; $('roomsAgain').disabled = scan.state === 'find';
+  $('roomList').replaceChildren(...[...scan.found.values()].sort((a, b) => b.live - a.live || b.n - a.n || a.title.localeCompare(b.title)).map(x => {
+    const box = document.createElement('section'), h = document.createElement('h3'), b = document.createElement('button'), how = document.createElement('span'); h.textContent = x.title; h.dir = 'auto';
+    b.type = 'button'; b.className = x.live ? 'solid' : 'quiet'; b.textContent = T.roomIn(called(to)); how.textContent = [x.live ? T.roomLive : T.roomSoon, x.n ? T.roomPeople(x.n) : ''].filter(Boolean).join(', '); b.append(how); b.onclick = () => roomEnter(x); box.append(h, b); return box;
+  }));
+}
+function roomTongues(){
+  const box = $('roomsTo'), name = l => opt.lang === 'ko' ? LANGS[l].ko : LANGS[l].name, all = Object.keys(LANGS).filter(l => !ENGLISH[l]), first = ['en','ko','es','zh-Hans','zh-Hant','ja','fr','vi'], wanted = store.get('want','');
+  const option = l => { const a = l === 'en' ? 'English' : LANGS[l].self, b = name(l); return new Option(a === b ? a : `${a} · ${b}`, l); };
+  box.replaceChildren(...first.map(option), ...all.filter(l => !first.includes(l)).sort((a, b) => name(a).localeCompare(name(b), opt.lang)).map(option)); box.value = all.includes(wanted) ? wanted : all.includes(opt.to) ? opt.to : 'en';
+}
+$('roomsTo').onchange = () => { store.set('want', $('roomsTo').value); lookPaint(); };
+function roomEnter(x){ store.set('want', $('roomsTo').value); try{ sessionStorage.setItem('kmt.enter', x.code); sessionStorage.setItem('kmt.via', x.code); sessionStorage.setItem('kmt.title', x.title); }catch{} location.href = new URL('listen.html#' + x.code, LINK).href; }
+function openRooms(){ if ($('settings').open) $('settings').close(); roomTongues(); $('rooms').showModal(); $('rooms').scrollTop = 0; lookFor(); }
+document.querySelectorAll('.openRooms').forEach(b => b.onclick = openRooms);
+$('roomsAgain').onclick = lookFor; $('roomsClose').onclick = () => $('rooms').close(); $('rooms').addEventListener('close', lookStop);
+let titleTimer = 0; const titled = () => { clearTimeout(titleTimer); const x = $('castTitle').value.trim().slice(0, 40); if (x || !cast.on) store.set('castTitle', x); if (x) $('castMsg').textContent = ''; seatSet(); castPaint(); };
+$('castTitle').oninput = () => { clearTimeout(titleTimer); titleTimer = setTimeout(titled, 800); }; $('castTitle').onchange = titled; $('castTitle').onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); $('castTitle').blur(); } };
+
+let castFirst = false;      // opened from the first page: closing it without streaming leads back there
+function openCast(first){ castFirst = first === true; if ($('settings').open) $('settings').close(); $('castMsg').textContent = ''; castPaint(); $('cast').showModal(); $('cast').scrollTop = 0; }
+document.querySelectorAll('.openCast').forEach(b => b.onclick = () => openCast());
+$('castClose').onclick = () => $('cast').close(); $('cast').addEventListener('close', () => { if (castFirst && !cast.on && !cast.busy) show('start'); castFirst = false; });
+$('castGo').onclick = async () => { titled(); $('castMsg').textContent = ''; if (cast.on){ castStop(); stop(); return; } await castStart(); if (!cast.on) return; $('cast').close(); if (!running) start(); };
 
 /* ---------- Questions and answers ----------
    faq.html, shown inside the app so that a running translation goes on. It can also be opened and sent as a page of its own. */
@@ -2319,7 +2489,7 @@ document.addEventListener('visibilitychange', async () => {
 });
 addEventListener('resize', toEnd);
 document.fonts?.ready.then(toEnd);
-addEventListener('online', () => { if (!running) return; tries = 0; clearTimeout(retryTimer); link?.close(); link = new Link(handlers); state('retry'); });
+addEventListener('online', () => { if (!running) return; tries = 0; clearTimeout(retryTimer); link?.close(); link = new Link(handlers); state('retry'); for (const b of branches.values()) b.dial(); });
 addEventListener('offline', () => { if (running) state('offline'); });
 addEventListener('pagehide', keep);
 addEventListener('beforeunload', e => { if (running || cast.on && cast.count()) e.preventDefault(); });
@@ -2332,7 +2502,11 @@ try{
   if (old){ ko.load(old.ko); en.load(old.en); }
 }catch{}
 home = !hasCaps() || wasOn(); if (wasOn() && history.state?.caps) history.replaceState(null, '');
-showInstall(); look(); words(); size(); state('idle'); show(opt.key ? 'app' : 'setup'); loadNews();
+showInstall(); look(); words(); size(); state('idle'); {
+  let was = ''; try{ was = performance.getEntriesByType('navigation')[0]?.type !== 'navigate' ? sessionStorage.getItem('kmt.at') || '' : ''; }catch{}
+  purpose = was; if (was || wasOn()){ if (!opt.key) openWay(was || 'solo'); else show('app'); } else show('start');
+}
+loadNews();
 }
 </script>
 </body>

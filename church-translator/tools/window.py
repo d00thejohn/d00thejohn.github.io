@@ -1,4 +1,4 @@
-"""The stained glass window of KM Church Translator, drawn by calculation: a cross in the light, hills, a river, a dove and roses of Sharon (mugunghwa)."""
+"""The stained glass window of Church Translator, drawn by calculation: a cross in the light, hills, a river, a dove and roses of Sharon (mugunghwa)."""
 # python3 window.py SCALE OUT.png        the window: 3000 x 1180 units, x from -500, y from -180
 # python3 window.py SCALE OUT.png icon   the app icon: the middle of it, with fewer and larger pieces
 import numpy as np, sys

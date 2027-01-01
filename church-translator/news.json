@@ -2,10 +2,16 @@
   {
     "date": "2027-01-01",
     "ko": [
+      "첫 화면에서 열린 스트리밍 접속하기, 내 기기로 번역 듣기, 스트리밍 하기 가운데 고릅니다.",
+      "스트리밍: 듣는 분이 각자 원하는 언어를 고릅니다. 한 번에 다섯 언어까지 됩니다.",
+      "앱 이름이 Church Translator로 바뀌었습니다.",
       "함께 듣기: QR 코드 바로 아래에서 듣는 링크를 복사하거나 보낼 수 있습니다.",
       "실제 예배에서 잘못 들은 단어를 배웠습니다. 의식과 의심, 올해와 내년 연도, 느헤미야와 산발랏 같은 이름을 더 바르게 적습니다."
     ],
     "en": [
+      "The first page offers three choices: join a live stream, translate on my device, or start a stream.",
+      "Live streams: every listener chooses a language. Up to five languages run at a time.",
+      "The app is now called Church Translator.",
       "Listen together: copy or send the listening link right under the QR code.",
       "Learned words that were misheard in a real service: being conscious of God is no longer taken for doubt, and years and names such as Nehemiah and Sanballat come out right more often."
     ]
@@ -59,7 +65,7 @@
   {
     "date": "2026-12-28",
     "ko": [
-      "KM Church Translator를 공개했습니다.",
+      "Church Translator를 공개했습니다.",
       "한국어를 77개 언어로 번역합니다. 말하는 언어도 고를 수 있습니다.",
       "영국, 호주, 미국 남부 등 지역별 영어를 고를 수 있습니다.",
       "번역 음성을 말하는 사람과 비슷한 목소리로 듣거나 다른 목소리로 바꿀 수 있습니다.",
@@ -68,7 +74,7 @@
       "말소리가 아닌 소리는 번역하지 않습니다."
     ],
     "en": [
-      "KM Church Translator is open to everyone.",
+      "Church Translator is open to everyone.",
       "It translates Korean into 77 languages. You can choose the spoken language too.",
       "English comes in British, Australian, Southern US and other kinds.",
       "Hear the translation in a voice like the speaker’s, or choose another voice.",

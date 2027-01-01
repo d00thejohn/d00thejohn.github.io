@@ -1,7 +1,7 @@
 {
   "id": "/church-translator/",
-  "name": "KM Church Translator",
-  "short_name": "KM Translator",
+  "name": "Church Translator",
+  "short_name": "Translator",
   "description": "Live captions and voice for sermons, small groups and everyday talk.",
   "lang": "en",
   "start_url": "./",
