@@ -48,7 +48,7 @@ h1,h2{font-family:var(--serif);font-weight:700}
 #settings summary::after{content:"";flex:none;width:9px;height:9px;margin:-5px 5px 0 0;border:solid var(--gold);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}#settings details[open]>summary::after{transform:rotate(225deg);margin-top:5px}
 #faq{height:100dvh;width:min(720px,100%)}#faq>div{height:100%;padding-bottom:0;grid-template-rows:auto minmax(0,1fr);gap:12px}#faqPage{display:block;width:calc(100% + 40px);height:100%;margin:0 -20px;border:0;border-top:1px solid var(--line)}
 #start{height:100dvh;overflow-y:auto;background:var(--page)}#start>div{max-width:520px;margin:-14px auto 0;padding:0 20px max(24px,env(safe-area-inset-bottom));display:grid;gap:12px;position:relative}
-#start h1{font-size:clamp(25px,7.4vw,32px);line-height:1.25;text-align:center;margin-bottom:4px}#start>div>p,#start blockquote{text-align:center}#start .hero{--art:clamp(104px,min(calc(100dvh - 505px),88vw),440px)}@media(max-width:699px){#start .hero{width:100%}}#start .install{justify-content:center;text-align:center}
+#start h1{font-size:clamp(25px,7.4vw,32px);line-height:1.25;text-align:center;margin-bottom:4px}#start>div>p,#start blockquote{text-align:center}#start .hero{--art:clamp(104px,min(calc(100dvh - 550px),88vw),440px)}@media(max-width:699px){#start .hero{width:100%}}#start .tongues{margin:-6px 0 4px}#start .install{justify-content:center;text-align:center}
 .choice{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:center;width:100%;min-height:84px;padding:14px 18px;text-align:left;border:1px solid var(--gold);border-radius:18px;background:var(--ground)}
 .choice svg{width:38px;height:38px;fill:none;stroke:var(--accent);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.choice b{display:block;font:700 21px/1.3 var(--serif)}.choice span span{display:block;white-space:pre-line;font-size:15px;line-height:1.45;color:var(--dim)}
 .choice.first{background:var(--accent);border-color:var(--accent);color:var(--on)}.choice.first svg{stroke:currentColor}.choice.first span span{color:inherit;opacity:.88}
@@ -224,12 +224,12 @@ dialog .check{display:flex;gap:12px;align-items:center;min-height:44px}
   <div>
     <blockquote><span id="verse"></span><cite id="verseRef"></cite></blockquote>
     <h1>Church Translator</h1>
+    <p class="tongues"><button class="quiet langSwap" type="button" data-t="otherLang"></button></p>
       <button class="choice first" type="button" id="goJoin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4.5" height="7" rx="2"/><rect x="16.5" y="13" width="4.5" height="7" rx="2"/></svg><span><b data-t="goJoin"></b><span data-t="goJoinNote"></span></span></button>
       <button class="choice " type="button" id="goSolo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><circle cx="12" cy="14.5" r="3.2"/><path d="M12 7v.01M12 14.5v.01"/></svg><span><b data-t="goSolo"></b><span data-t="goSoloNote"></span></span></button>
       <button class="choice " type="button" id="goCast"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7"/></svg><span><b data-t="goCast"></b><span data-t="goCastNote"></span></span></button>
     <p class="small" id="startKey" data-t="startKey"></p>
     <div class="extras install" hidden><button class="quiet" type="button" data-t="install"></button><p class="small" role="status"></p></div>
-    <p><button class="quiet langSwap" type="button" data-t="otherLang"></button></p>
   </div>
 </main>
 
@@ -1529,7 +1529,7 @@ document.addEventListener('click', () => { if (running && ctx && ctx.state !== '
 /* What the sound is doing now, to copy into a message when something is wrong. No key, no words, no sound. */
 function soundReport(){
   const t = stream?.getAudioTracks()[0], q = t?.getSettings?.() || {}, now = Date.now(), ago = x => x ? ((now - x)/1000).toFixed(0) + 's' : '-';
-  return ['Church Translator 2027-01-01m', navigator.userAgent, `running ${running}, voice ${opt.voice}, chosen ${opt.mic ? 'by hand' : 'auto'}, only ${opt.only}, any ${opt.auto}, ${opt.from} to ${opt.to}`,
+  return ['Church Translator 2027-01-01n', navigator.userAgent, `running ${running}, voice ${opt.voice}, chosen ${opt.mic ? 'by hand' : 'auto'}, only ${opt.only}, any ${opt.auto}, ${opt.from} to ${opt.to}`,
     `together ${cast.on}, listeners ${cast.count()}, service ${cast.ws?.readyState}`, `own ${own?.label || '-'} | ears ${ears?.label || '-'} | earOut ${earOut?.label || '-'} | sink ${'setSinkId' in HTMLMediaElement.prototype}`,
     `on ${out.on}, wait ${out.wait}, room ${room}, both ${both}, noBoth ${noBoth}, paused ${out.el?.paused}, inEars ${inEars()}`,
     `mic ${t?.label || '-'}, ${t?.readyState}, muted ${t?.muted}, rate ${q.sampleRate}, echo ${q.echoCancellation}`,
