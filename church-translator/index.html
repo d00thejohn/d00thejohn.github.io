@@ -288,7 +288,7 @@ dialog .check{display:flex;gap:12px;align-items:center;min-height:44px}
         <div id="hint" dir="ltr">
           <div id="room"></div>
           <div class="way"><span class="tongue"><b></b><select class="fromPick" data-a="fromLabel"></select></span><button class="swap" type="button" data-a="swapLabel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8.5h13M14.5 5l3.5 3.5L14.5 12M19 15.5H6M9.5 12L6 15.5 9.5 19"/></svg></button><span class="tongue"><b></b><select class="toPick" data-a="toLabel"></select></span></div>
-          <h2 id="hintTitle"></h2><p class="small" id="hintText"></p><button class="solid" id="resume" type="button" hidden></button><button class="quiet openRooms" type="button" id="joinHome" data-t="goJoin"></button>
+          <h2 id="hintTitle"></h2><p class="small" id="hintText"></p><button class="solid" id="resume" type="button" hidden></button>
           <div class="extras install" hidden><button class="quiet" type="button" data-t="install"></button><p class="small" role="status"></p></div>
         </div>
       </div>
@@ -1529,7 +1529,7 @@ document.addEventListener('click', () => { if (running && ctx && ctx.state !== '
 /* What the sound is doing now, to copy into a message when something is wrong. No key, no words, no sound. */
 function soundReport(){
   const t = stream?.getAudioTracks()[0], q = t?.getSettings?.() || {}, now = Date.now(), ago = x => x ? ((now - x)/1000).toFixed(0) + 's' : '-';
-  return ['Church Translator 2027-01-01s', navigator.userAgent, `running ${running}, voice ${opt.voice}, chosen ${opt.mic ? 'by hand' : 'auto'}, only ${opt.only}, any ${opt.auto}, ${opt.from} to ${opt.to}`,
+  return ['Church Translator 2027-01-01t', navigator.userAgent, `running ${running}, voice ${opt.voice}, chosen ${opt.mic ? 'by hand' : 'auto'}, only ${opt.only}, any ${opt.auto}, ${opt.from} to ${opt.to}`,
     `together ${cast.on}, listeners ${cast.count()}, service ${cast.ws?.readyState}`, `own ${own?.label || '-'} | ears ${ears?.label || '-'} | earOut ${earOut?.label || '-'} | sink ${'setSinkId' in HTMLMediaElement.prototype}`,
     `on ${out.on}, wait ${out.wait}, room ${room}, both ${both}, noBoth ${noBoth}, paused ${out.el?.paused}, inEars ${inEars()}`,
     `mic ${t?.label || '-'}, ${t?.readyState}, muted ${t?.muted}, rate ${q.sampleRate}, echo ${q.echoCancellation}`,
@@ -1941,7 +1941,7 @@ $('resume').onclick = goCaps;
 function paint(){
   const on = running || sampling;
   const came = home && !$('app').classList.contains('home'); $('app').classList.toggle('home', home); if (came) en.log.scrollTop = 0;      // the main screen begins with its picture
-  $('hint').hidden = !home; $('back').hidden = home && on; startPaint(); $('joinHome').hidden = on || cast.on;
+  $('hint').hidden = !home; $('back').hidden = home && on; startPaint();
   $('hintTitle').textContent = on ? T.stillOn : T.hintTitle; $('hintText').textContent = on ? T.hintOn : T.hint;
   $('resume').hidden = !(running || hasCaps()); $('resume').textContent = running ? T.toCaps : T.oldCaps; $('resume').className = running ? 'solid' : 'quiet';      // Start is the main button while nothing is running
   $('app').classList.toggle('live', on); $('app').classList.toggle('noise', ignoring && mood === 'live');
@@ -2444,7 +2444,6 @@ function roomTongues(){
 $('roomsTo').onchange = () => { store.set('want', $('roomsTo').value); lookPaint(); };
 function roomEnter(x){ store.set('want', $('roomsTo').value); try{ sessionStorage.setItem('kmt.enter', x.code); sessionStorage.setItem('kmt.via', x.code); sessionStorage.setItem('kmt.title', x.title); }catch{} location.href = new URL('listen.html#' + x.code, LINK).href; }
 function openRooms(){ if ($('settings').open) $('settings').close(); roomTongues(); $('rooms').showModal(); $('rooms').scrollTop = 0; lookFor(); }
-document.querySelectorAll('.openRooms').forEach(b => b.onclick = openRooms);
 $('roomsAgain').onclick = lookFor; $('roomsClose').onclick = () => $('rooms').close(); $('rooms').addEventListener('close', lookStop);
 let titleTimer = 0; const titled = () => { clearTimeout(titleTimer); const x = $('castTitle').value.trim().slice(0, 40); if (x || !cast.on) store.set('castTitle', x); if (x) $('castMsg').textContent = ''; seatSet(); castPaint(); };
 $('castTitle').oninput = () => { clearTimeout(titleTimer); titleTimer = setTimeout(titled, 800); }; $('castTitle').onchange = titled; $('castTitle').onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); $('castTitle').blur(); } };
