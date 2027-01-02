@@ -1,5 +1,14 @@
 [
   {
+    "date": "2027-01-02",
+    "ko": [
+      "의식과 의심처럼 비슷하게 들리는 말을 앞뒤 문맥으로 바로 구분합니다."
+    ],
+    "en": [
+      "Korean words that sound alike, such as being conscious of and doubting, are told apart at once by the words around them."
+    ]
+  },
+  {
     "date": "2027-01-01",
     "ko": [
       "음성 버튼이 스위치 모양으로 바뀌었습니다. 초록색 ON이면 켜진 것이고, 회색 OFF면 꺼진 것입니다.",

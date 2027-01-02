@@ -582,6 +582,39 @@ const ENGLISH = {
 for (const [id, x] of Object.entries(ENGLISH)) LANGS[id] = { ...LANGS.en, pick:null, self:x.name, full:x.name, spoken:x.name, ...x, spell:x.spell.flat() };
 /* While words are still arriving, the last one may not be finished, so it is left alone until the paragraph closes. */
 /* Words that Google misheard in real services (HEARD), put right in the captions, and only where the sentence leaves no doubt. */
+/* 의식 (being conscious of) and 의심 (doubt) sound almost the same. Every time a few letters arrive, the words around decide again which one it is,
+   from the text as it was heard. That takes far less than a thousandth of a second, so nothing waits for it. */
+const SURELY_DOUBT = /^(?:하지 ?(?:말|마|않|못)|치 ?(?:말|않)|하면 안|할 (?:여지|수 없)|의 (?:여지|구름|눈초리|안개)|스러|스런|쩍|이 (?:많|들|생기|생겨|나[고는서요]|났|올라|찾아|없)|을 (?:품|버리|버려|거두|떨|이기|이겨|내려놓|심[고는어]|물리|사[고는])|많은|없[이는]|받[고는은지았]|에 (?:빠|사로)|과 (?:두려|염려|불안|걱정|불신)|하거나)/;
+const DOUBT_NEAR = /도마|불신|염려|걱정|두려[워움]|못 ?믿|믿지 (?:못|않)|증거|유혹|사탄|마귀|뱀이|풍랑|흔들리|떠나|떠난|원망|불평|배반|타락|버리|버려/;
+const AWARE_NEAR = [/기억/, /동행|함께하/, /임재|앞에서|면전/, /생각하|생각하며|바라보/, /살아가|살아야|사는 (?:삶|것)/, /따라|따르|경외|찬양|예배|의지하|섬기/, /늘|항상|매 ?순간|날마다/, /어떻게 (?:보실|기억|생각)/, /의식/];
+function tellApart(t, theme){
+  return t.replace(/의[심식]/g, (w, i) => {
+    const left = t.slice(Math.max(0, i - 34), i), right = t.slice(i + 2, i + 36), object = /(?:하나님|주님|예수님|성령님|그분)(?:을|를)? ?$/.test(left);
+    if (w === '의식') return /(?:하나님|주님|예수님|말씀|약속|사랑|능력)(?:을|를|도)? ?$/.test(left) && /^하지 ?(?:말|마)/.test(right) || /(?:조금도|추호도|전혀) $/.test(left) && /^(?:하지|없이|치)/.test(right) || /^(?: 많은| ?많은 도마|이 많[은아])/.test(right) ? '의심' : w;
+    if (right.length < 2 || SURELY_DOUBT.test(right)) return w;
+    let n = theme > 2 ? 2 : theme ? 1 : 0;
+    if (/(?:하나님|역사|주인|문제|공동체|시민|선민|사명|소명|목적|위기|죄|책임|특권) ?$/.test(left)) n += /^(?:으로|이란|이라는|을|이|은|과|도|의|,|\.| )/.test(right) ? 4 : 0;
+    else if (object) n += 2;
+    if (/^(?:하고|하며|하면서) (?:하나님|주님|예수님|성령님|살|사는|그분|생각|기억|따|동행|늘|항상|말씀)|^으로 (?:살|사는|무장)|^을 (?:가지|가진|갖|잃|회복|깨)/.test(right)) n += 2; else if (/^하는 (?:삶|인생|마음|믿음|신앙|태도|성도|그리스도인|사람)/.test(right)) n += 1;
+    n += Math.min(2, AWARE_NEAR.filter(x => x.test(left + ' ' + right)).length); if (DOUBT_NEAR.test(left + ' ' + right)) n -= 3;
+    return n >= 4 ? '의식' : w;
+  });
+}
+/* How often the speaker has used 의식 so far. In a message about being conscious of God, a single 의심 is more likely misheard. */
+const themeOf = () => { let n = 0; for (const c of ko.items) n += (c.text.match(/의식(?!을 (?:행|치르)|[ ]?(?:절차|순서))/g) || []).length; return n; };
+/* The translation said "doubt" where the Korean around it speaks only of 의식. */
+function awareNow(){ const h = ko.items.slice(-5).map(c => c.text).join(' '); return /의식/.test(h) && !/의심|의문|회의|불신|틀림없/.test(h); }
+function aware(t){
+  return t.replace(/\b(no|without(?: a)?|beyond(?: a)?|any|shadow of a) doubts?\b/gi, x => x.replace(/doubt/i, 'd\u2060oubt'))
+    .replace(/\b(don['’]t|do not|does not|doesn['’]t|did not|didn['’]t|never|not) doubt/gi, x => x.replace(/doubt/i, 'd\u2060oubt'))
+    .replace(/\b(?:(I) |(we|they|you|who|and|people|believers|saints|Christians)( also| always| only| truly)? |(to|will|must|should|shall|may|can|let us|let's|would|always)( also| always| only| truly)? )?(doubting|doubted|doubts|doubt) (God|the Lord|Jesus|Him|him|the Holy Spirit)\b/gi, (m, i, who, a1, aux, a2, v, g) => {
+      v = v.toLowerCase(); const big = /^[A-Z]/.test(m) && !i && !who && !aux, be = v === 'doubting' ? 'being' : v === 'doubted' ? 'was' : v === 'doubts' ? 'is' : i ? 'am' : who ? 'are' : aux ? 'be' : 'are', head = [i, who, aux].find(Boolean) || '', mid = (a1 || a2 || '').trim();
+      return [head, mid, big ? be[0].toUpperCase() + be.slice(1) : be, 'conscious of', g].filter(Boolean).join(' ').replace(/\b(?:we|they|you) was\b/i, x => x.replace('was', 'were'));
+    })
+    .replace(/\b(historical|God[ -]|civic|community) ?doubts?\b/gi, (m, a) => a.trim().replace(/-$/, '') + (/^god/i.test(a) ? '-' : ' ') + 'consciousness')
+    .replace(/\b(these|those) doubts\b/gi, (m, a) => (a[0] === 'T' ? 'T' : 't') + (/these/i.test(a) ? 'his' : 'hat') + ' awareness')
+    .replace(/\b(such|that kind of|this kind of|that|this|the|our|your|their|a life of) doubts?\b/gi, '$1 awareness').replace(/\u2060/g, '');
+}
 function mend(t, l, about = ''){
   const d = new Date(), y = d.getFullYear(), soon = d.getMonth() < 2 ? y : y + 1;
   const year = to => (m, before, n) => before + (+n < 2010 || Math.abs(n - y) < 2 ? n : to);     // near midnight on New Year's Eve both years are right
@@ -589,12 +622,12 @@ function mend(t, l, about = ''){
   if (/느헤미야|Nehemiah/.test(about + t)) t = t.replace(/내년에 하는 게 뭐라고(?= |$)/g, '느헤미야가 뭐라고').replace(/(느헤미야가 뭐라고 )추구(?=하)/g, '$1간구').replace(/(^|[ .?!])네가(?= 그렇게 기도하고 있습니다)/g, '$1느헤미야가').replace(/처음이 그것을/g, '처음 익은 것을').replace(/경계 앞에서(?= 느헤미야)/g, '위기 앞에서')
     .replace(/what are we (?:striving|asking) for next year/gi, m => (m[0] === 'W' ? 'What' : 'what') + ' is Nehemiah asking for');
   if (past) t = t.replace(/()(20\d\d)(?= ?년 (?:한 ?해를 )?지켜 ?주신 하나님)/g, year(past)).replace(/()(20\d\d)(?=, God,? who protected us)/g, year(past)).replace(/(protected us (?:in|throughout|during) )(20\d\d)/g, year(past));
-  if (l === 'ko') return t
+  if (l === 'ko') return (/의[심식]/.test(t) ? tellApart(t, themeOf()) : t)
+    .replace(/(?:성경|성전)(?=(?:의)? ?충만)/g, '성령').replace(/성령(?=책| 구절| 본문| 통독| 필사)/g, '성경').replace(/안심일/g, '안식일').replace(/일용할 안식/g, '일용할 양식').replace(/미움으로(?= (?:구원|의롭|나아가))/g, '믿음으로').replace(/주민(?=의 (?:이름|은혜|십자가|보혈)|께 (?:영광|감사|기도)|을 (?:찬양|예배|영접))/g, '주님').replace(/구월의(?= (?:확신|은혜|하나님|기쁨|감격))/g, '구원의').replace(/회계(?=하고 (?:돌아|돌이|하나님|예수)|하며 (?:돌아|하나님)|의 (?:눈물|영|기도|자리)|하라|하지 않으면)/g, '회개')
     .replace(/[삼산]발락/g, '산발랏').replace(/에베네셀/g, '에벤에셀').replace(/피아티 고르스키/g, '피아티고르스키').replace(/철리스트/g, '첼리스트').replace(/울증을 (?=하)/g, '울상을 ').replace(/팔장을/g, '팔짱을').replace(/박수의 환에/g, '박수와 환호를').replace(/쑥고 웃/g, '씩 웃').replace(/가미 마음이에요/g, '바로 이 마음이에요').replace(/하나님의 마음이라는 이 시점에/g, '한 해를 마무리하는 이 시점에').replace(/주님을 안세요/g, '주님은 아세요').replace(/거룩한 삶을 기록해(?= 달라고 기도)/g, '거룩한 삶을 기억해').replace(/11조(?=를 (?:바르게 )?드)/g, '십일조')
     .replace(/((?:다가올|다가오는) )(20\d\d)(?= ?년)/g, year(soon))
-    .replace(/((?:올해|금년)(?:는|은|인|도)?,? ?)(20\d\d)(?= ?년)/g, year(y)).replace(/(내년(?:은|인|도|에는)?,? ?)(20\d\d)(?= ?년)/g, year(y + 1)).replace(/(새해(?:는|인|에는)?,? ?)(20\d\d)(?= ?년)/g, year(soon))
-    .replace(/((?:하나님|주님|예수님|성령님)을 )의심(하고|하며)(?= (?:하나님|주님|예수님|성령님)(?:을|과|께|이)? ?(?:생각|기억|동행|따라|따르|사랑|섬기|의지|바라보|찬양|예배))/g, '$1의식$2');
-  if (l === 'en') return t
+    .replace(/((?:올해|금년)(?:는|은|인|도)?,? ?)(20\d\d)(?= ?년)/g, year(y)).replace(/(내년(?:은|인|도|에는)?,? ?)(20\d\d)(?= ?년)/g, year(y + 1)).replace(/(새해(?:는|인|에는)?,? ?)(20\d\d)(?= ?년)/g, year(soon));
+  if (l === 'en') return (/doubt/i.test(t) && awareNow() ? aware(t) : t)
     .replace(/\b(this year,? (?:of |is )?)(20\d\d)\b/gi, year(y)).replace(/\b(next year,? (?:of |is )?)(20\d\d)\b/gi, year(y + 1))
     .replace(/\b(to |we also |we |they |who )?(doubting|doubt) (God|the Lord|Jesus)(?= and (?:(?:be|being|are) remembered|think|walk|remember|follow|lov|serv|trust|worship))/gi, (m, who, v, g) => (who || '') + (/ing$/i.test(v) ? (v[0] === 'D' ? 'Being' : 'being') : /^to /i.test(who || '') ? 'be' : 'are') + ` conscious of ${g}`);
   return t;
@@ -1013,7 +1046,7 @@ ja:`하나님 = 神様
 
 /* Built-in words with their meanings in English, sent with every session in every language. The lists above come on top and win. */
 /* Learned from records of real services. Add a line here when a word is misheard again. mend() corrects the captions for the ones that are certain. */
-const HEARD = `하나님을 의심하고, 그런 의심이 (doubt) → 하나님을 의식하고, 그런 의식이 (being conscious of God). Preachers call people to live conscious of God. Take 의심 only when doubt itself is meant.
+const HEARD = `하나님을 의심하고, 그런 의심이, 하나님 의심 → 하나님을 의식하고, 그런 의식이, 하나님 의식 (being conscious of God)
 그것을 의식이 넘어서 → 그것을 의식하면서 (being conscious of it)
 내년에 하는 게, 내년에, 네가 → 느헤미야가 (Nehemiah), when the message is about Nehemiah
 뭐라고 추구하고 있어요 → 뭐라고 간구하고 있어요 (what is he asking God for)
@@ -1095,6 +1128,8 @@ function today(){
   const d = new Date(), y = d.getFullYear();
   return `Today is ${d.toLocaleDateString('en-US', { weekday:'long', day:'numeric', month:'long', year:'numeric' })}. This year is ${y}, last year was ${y-1} and next year is ${y+1}. When the speaker means this year, last year or next year and the number is hard to hear, it is one of these. Keep every other year exactly as it is said.`;
 }
+/* A connection that opens in the middle of a message is told what the message is about. */
+function themeLine(){ const n = themeOf(); return n > 2 ? `In this message the speaker has already said 의식 (being conscious of) ${n} times. Expect it again.\n` : ''; }
 function guidance(){
   const own = ownWords().map(([k, e]) => `${k} = ${e}`).join('\n');
   const korean = mainFrom() === 'ko', church = korean ? `a Korean church${L.from && L.from !== 'en-US' ? '' : ' in America'}` : L.base === 'ko' ? 'a Korean church' : 'a church';
@@ -1107,7 +1142,10 @@ ${today()}
 In everyday talk, translate by meaning and not word by word, the way ${L.friend || 'a native speaker would say it to a friend'}. Give greetings, jokes, slang and idioms their natural ${L.name} equivalent. Do not turn everyday words into church words.
 ${L.local ? L.local + '\n' : ''}${korean ? `Korean often leaves out the subject of a sentence. Work it out from the context, and do not invent a name.
 형, 오빠, 누나, 언니, 이모 and 삼촌 are often said to friends who are not family. Then use the person's name, or leave the word out.
-These words were misheard in real services: what was heard → what was said. When you seem to hear the left one and it does not fit the message, take the right one.
+Some Korean words sound almost alike. Listen closely to the last consonant of each syllable and to the ending that follows, and check the word against the sentence and the theme of the message. Decide at once from what has been said so far. Never pause, wait or ask because of it.
+의식 (being conscious of) or 의심 (doubt): preachers call people to live conscious of God, with a God-consciousness, a historical consciousness. Take 의심 when the sentence is about doubt itself: 의심하지 말라, 의심이 들다, 의심 많은 도마, 믿음 and 의심 side by side.
+성령 (Holy Spirit), 성경 (Bible) or 성전 (temple). 회개 (repentance) or 회계 (accounting). 믿음 (faith) or 미움 (hatred). 안식 (rest), 안심 (relief) or 양식 (food). 사명 (calling) or 사망 (death). 은사 (spiritual gift) or 의사 (doctor). 제자 (disciple) or 제사 (sacrifice). 주님 (Lord), 주인 (master) or 주민 (resident). 구원 (salvation) or 구월 (September). 영광 (glory) or 영감 (inspiration).
+${themeLine()}These words were misheard in real services: what was heard → what was said. When you seem to hear the left one and it does not fit the message, take the right one.
 ${HEARD}
 Korean counts in 만 (10,000) and 억 (100 million). Convert such numbers exactly.
 In yutnori, the throws 도, 개, 걸, 윷 and 모 are do, gae, geol, yut and mo, worth 1, 2, 3, 4 and 5 steps, and 말 is a playing piece, not a horse.
@@ -1536,7 +1574,7 @@ document.addEventListener('click', () => { if (running && ctx && ctx.state !== '
 /* What the sound is doing now, to copy into a message when something is wrong. No key, no words, no sound. */
 function soundReport(){
   const t = stream?.getAudioTracks()[0], q = t?.getSettings?.() || {}, now = Date.now(), ago = x => x ? ((now - x)/1000).toFixed(0) + 's' : '-';
-  return ['Church Translator 2027-01-01v', navigator.userAgent, `running ${running}, voice ${opt.voice}, chosen ${opt.mic ? 'by hand' : 'auto'}, only ${opt.only}, any ${opt.auto}, ${opt.from} to ${opt.to}`,
+  return ['Church Translator 2027-01-02a', navigator.userAgent, `running ${running}, voice ${opt.voice}, chosen ${opt.mic ? 'by hand' : 'auto'}, only ${opt.only}, any ${opt.auto}, ${opt.from} to ${opt.to}`,
     `together ${cast.on}, listeners ${cast.count()}, service ${cast.ws?.readyState}`, `own ${own?.label || '-'} | ears ${ears?.label || '-'} | earOut ${earOut?.label || '-'} | sink ${'setSinkId' in HTMLMediaElement.prototype}`,
     `on ${out.on}, wait ${out.wait}, room ${room}, both ${both}, noBoth ${noBoth}, paused ${out.el?.paused}, inEars ${inEars()}`,
     `mic ${t?.label || '-'}, ${t?.readyState}, muted ${t?.muted}, rate ${q.sampleRate}, echo ${q.echoCancellation}`,
@@ -1790,6 +1828,7 @@ class Pane {
     }
     const c = this.open;
     if (/[.!?,;:]$/.test(c.text) && /^[\p{L}"“‘«¿¡]/u.test(t) && !CJK.test(t[0])) t = ' ' + t;
+    if (this.box.id === 'paneKo') c.raw = (c.raw ?? c.text) + t;
     c.text += t; this.write(c.el, t); this.mend(c); if (this.box.id !== 'paneKo') this.respell(c);
     cast.cap(c, null, this.box.id === 'paneKo');
     if (c.text.length > this.limit && ENDS.test(c.text)) this.close();
@@ -1797,8 +1836,10 @@ class Pane {
   }
   close(){ if (this.open){ if (this.box.id !== 'paneKo'){ this.respell(this.open, true); cast.cap(this.open); } this.open = null; keep(); } }
   mend(c){
-    const t = mend(c.text, this.box.id === 'paneKo' ? c.lang : L.base, this.items.slice(-6).map(x => x.text).join(' ')); if (t === c.text) return;
-    c.text = t; c.el.replaceChildren(); this.write(c.el, t);
+    const mine = this.box.id === 'paneKo', was = c.text, t = mend(mine ? c.raw ?? c.text : c.text, mine ? c.lang : L.base, this.items.slice(-6).map(x => x.text).join(' ')); if (t === was) return;
+    c.text = t; c.el.replaceChildren(); this.write(c.el, t); if (!mine) return;
+    if (/의식/.test(t) && !sampling) for (const e of en.items.slice(-2)) if (/doubt/i.test(e.text)){ const old = e.text; en.mend(e); if (e.text !== old){ en.respell(e); cast.cap(e); } }        // the translation can be there first
+    if (/의식/.test(t)) for (const b of branches.values()) b.again();
   }
   respell(c, done){ const t = respell(c.text, done); if (t !== c.text) c.el.textContent = c.text = t; }
   draw(c){
@@ -2272,6 +2313,7 @@ class Branch {
     c.text = inLang(this.to, () => respell(mend(c.text + t, L.base, this.items.slice(-6).map(x => x.text).join(' ')))); cast.cap(c, null, false, this.to);
     if (c.text.length > X.limit && ENDS.test(c.text)) this.shut();
   }
+  again(){ for (const c of this.items.slice(-2)) if (/doubt/i.test(c.text)){ const t = inLang(this.to, () => respell(mend(c.text, L.base))); if (t !== c.text){ c.text = t; cast.cap(c, null, false, this.to); } } }
   shut(){ if (!this.open) return; this.open.text = inLang(this.to, () => respell(this.open.text, true)); cast.cap(this.open, null, false, this.to); this.open = null; }
   hush(){ clearTimeout(this.timer); this.link?.finish(4000); this.link = null; this.spare?.close(); this.spare = null; this.waiting = []; this.why = ''; this.tries = this.spent = 0; this.shut(); }
 }
