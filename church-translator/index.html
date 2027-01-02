@@ -1574,7 +1574,7 @@ document.addEventListener('click', () => { if (running && ctx && ctx.state !== '
 /* What the sound is doing now, to copy into a message when something is wrong. No key, no words, no sound. */
 function soundReport(){
   const t = stream?.getAudioTracks()[0], q = t?.getSettings?.() || {}, now = Date.now(), ago = x => x ? ((now - x)/1000).toFixed(0) + 's' : '-';
-  return ['Church Translator 2027-01-02b', navigator.userAgent, `running ${running}, voice ${opt.voice}, chosen ${opt.mic ? 'by hand' : 'auto'}, only ${opt.only}, any ${opt.auto}, ${opt.from} to ${opt.to}`,
+  return ['Church Translator 2027-01-02c', navigator.userAgent, `running ${running}, voice ${opt.voice}, chosen ${opt.mic ? 'by hand' : 'auto'}, only ${opt.only}, any ${opt.auto}, ${opt.from} to ${opt.to}`,
     `together ${cast.on}, listeners ${cast.count()}, service ${cast.ws?.readyState}`, `own ${own?.label || '-'} | ears ${ears?.label || '-'} | earOut ${earOut?.label || '-'} | sink ${'setSinkId' in HTMLMediaElement.prototype}`,
     `on ${out.on}, wait ${out.wait}, room ${room}, both ${both}, noBoth ${noBoth}, paused ${out.el?.paused}, inEars ${inEars()}`,
     `mic ${t?.label || '-'}, ${t?.readyState}, muted ${t?.muted}, rate ${q.sampleRate}, echo ${q.echoCancellation}`,
@@ -2453,11 +2453,11 @@ async function seatAnswer(ws, who, offer){
   await pc.setLocalDescription(await pc.createAnswer()); post('ANSWER', { sdp:{ type:'answer', sdp:pc.localDescription.sdp }, browser:'other', ...form });
 }
 const scan = { round:0, ws:null, asked:new Map(), found:new Map(), state:'', far:false, end:0 };
-function lookStop(){ scan.round++; clearTimeout(scan.end); const ws = scan.ws; scan.ws = null; ws?.close(); for (const q of scan.asked.values()) q?.pc.close(); scan.asked.clear(); }
+function lookStop(){ scan.round++; clearTimeout(scan.end); const ws = scan.ws; scan.ws = null; ws?.close(); for (const q of scan.asked.values()) if (q){ clearTimeout(q.again); q.pc.close(); } scan.asked.clear(); }
 function lookFor(){
   lookStop(); const mine = scan.round, here = f => (...a) => { if (mine === scan.round) return f(...a); }; scan.found.clear(); scan.far = false; scan.state = 'find'; lookPaint();
   const finish = here(why => { lookStop(); scan.state = why || (scan.found.size ? 'pick' : scan.far ? 'far' : 'none'); lookPaint(); });
-  const settle = (who, q) => { q.pc.close(); scan.asked.delete(who); if (!scan.asked.size) finish(); };
+  const settle = (who, q) => { clearTimeout(q.again); q.pc.close(); scan.asked.delete(who); if (!scan.asked.size) finish(); };
   if (!window.RTCPeerConnection) return finish('fail');
   const ws = scan.ws = new WebSocket(peerUrl('kmcl-' + someId(20), someId(20))), post = (type, dst, payload) => { if (ws.readyState === 1) ws.send(JSON.stringify({ type, dst, payload })); };
   scan.end = setTimeout(() => finish(ws.readyState !== 1 && !scan.asked.size ? 'fail' : ''), 16000);
@@ -2465,13 +2465,14 @@ function lookFor(){
   ws.onmessage = here(async e => {
     let m; try{ m = JSON.parse(e.data); }catch{ return; }
     if (m.type === 'OPEN'){ for (let n = 1; n <= SEATS; n++) scan.asked.set('kmcr-' + n, null); for (const who of [...scan.asked.keys()]) await ask(who).catch(() => scan.asked.delete(who)); return; }
-    const q = scan.asked.get(m.src); if (!q) return;
+    const q = scan.asked.get(m.src); if (!q || m.payload?.connectionId && m.payload.connectionId !== q.id) return;
     if (m.type === 'EXPIRE' || m.type === 'LEAVE'){ if (!q.ready) settle(m.src, q); }
-    else if (m.type === 'ANSWER' && m.payload?.sdp?.sdp){ scan.far = true; try{ await q.pc.setRemoteDescription({ type:'answer', sdp:m.payload.sdp.sdp }); }catch{ return settle(m.src, q); } q.ready = true; for (const c of q.out.splice(0)) post('CANDIDATE', m.src, c); for (const c of q.ways.splice(0)) castWay(q, c); }
+    else if (m.type === 'ANSWER' && m.payload?.sdp?.sdp){ scan.far = true; try{ await q.pc.setRemoteDescription({ type:'answer', sdp:m.payload.sdp.sdp }); }catch{ return settle(m.src, q); } q.ready = true; for (const c of q.out.splice(0)) post('CANDIDATE', m.src, c); for (const c of q.ways.splice(0)) castWay(q, c);
+      q.again = setTimeout(here(() => { if (scan.asked.get(m.src) !== q) return; q.pc.close(); ask(m.src).catch(() => {}); }), 4000); }      // now and then the first way to a device that has answered stays shut, and the second opens at once
     else if (m.type === 'CANDIDATE') castWay(q, m.payload?.candidate);
   });
   async function ask(who){
-    const pc = new RTCPeerConnection({ iceServers:RELAYS }), form = { type:'data', connectionId:'dc_' + someId(16) }, q = { pc, ways:[], out:[], ready:false }, dc = pc.createDataChannel('room'); scan.asked.set(who, q);
+    const pc = new RTCPeerConnection({ iceServers:RELAYS }), form = { type:'data', connectionId:'dc_' + someId(16) }, q = { pc, id:form.connectionId, again:0, ways:[], out:[], ready:false }, dc = pc.createDataChannel('room'); scan.asked.set(who, q);
     pc.onicecandidate = e => { if (!e.candidate) return; const c = { candidate:e.candidate.toJSON(), ...form }; if (q.ready) post('CANDIDATE', who, c); else q.out.push(c); };      // an empty place gets no more than one message
     dc.onmessage = here(e => { let r; try{ r = JSON.parse(e.data); }catch{} if (r?.k === 'room' && /^[a-z0-9]{8,24}$/.test(r.code) && String(r.title || '').trim()){ scan.found.set(r.code, { code:r.code, title:String(r.title).trim().slice(0, 40), live:!!r.live, n:Math.max(0, Math.min(99, r.n | 0)) }); lookPaint(); } settle(who, q); });
     await pc.setLocalDescription(await pc.createOffer()); if (mine !== scan.round) return pc.close();

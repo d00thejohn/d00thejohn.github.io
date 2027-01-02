@@ -159,7 +159,7 @@ function call(){
       await p.setLocalDescription(await p.createOffer()); if (mine === round) post('OFFER', { sdp:{ type:'offer', sdp:p.localDescription.sdp }, label:'captions', reliable:true, serialization:'json', browser:'other', ...form });      // the form that the service expects
     }
     else if (m.src && m.src !== you) return;
-    else if (m.type === 'ANSWER'){ const p = pc; try{ await p.setRemoteDescription({ type:'answer', sdp:m.payload.sdp.sdp }); ready = true; for (const c of ways.splice(0)) p.addIceCandidate(c).catch(() => {}); }catch{ if (mine === round) again('lost'); } }
+    else if (m.type === 'ANSWER'){ const p = pc; try{ await p.setRemoteDescription({ type:'answer', sdp:m.payload.sdp.sdp }); ready = true; for (const c of ways.splice(0)) p.addIceCandidate(c).catch(() => {}); if (mine === round && dc?.readyState !== 'open'){ clearTimeout(limit); limit = setTimeout(() => { if (mine === round && dc?.readyState !== 'open') again('wait', 0); }, 10000); } }catch{ if (mine === round) again('lost'); } }
     else if (m.type === 'CANDIDATE'){ const c = m.payload?.candidate; if (!c) return; if (ready) pc.addIceCandidate(c).catch(() => {}); else ways.push(c); }
     else if ((m.type === 'EXPIRE' || m.type === 'LEAVE') && dc?.readyState !== 'open' && !ready) again('wait', 4000);       // nobody has this code now
   });
