@@ -2,12 +2,14 @@
   {
     "date": "2027-01-01",
     "ko": [
+      "음성 버튼이 스위치 모양으로 바뀌었습니다. 초록색 ON이면 켜진 것이고, 회색 OFF면 꺼진 것입니다.",
       "첫 화면에서 열린 스트리밍 접속하기, 내 기기로 번역 듣기, 스트리밍 하기 가운데 고릅니다.",
       "스트리밍: 듣는 분이 각자 원하는 언어를 고릅니다. 한 번에 다섯 언어까지 됩니다.",
       "앱 이름이 Church Translator로 바뀌었습니다.",
       "실제 예배에서 잘못 들은 단어를 배웠습니다. 의식과 의심, 올해와 내년 연도, 느헤미야와 산발랏 같은 이름을 더 바르게 적습니다."
     ],
     "en": [
+      "The voice button is now a switch: green ON means it is on, gray OFF means it is off.",
       "The first page offers three choices: join a live stream, translate on my device, or start a stream.",
       "Live streams: every listener chooses a language. Up to five languages run at a time.",
       "The app is now called Church Translator.",

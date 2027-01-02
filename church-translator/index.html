@@ -185,6 +185,13 @@ h1,h2{font-family:var(--serif);font-weight:700}
 #bar button{min-height:42px;border-radius:12px;font-size:13px;line-height:1.15}
 #bar .side{border:1px solid var(--line);background:var(--ground);display:flex;align-items:center;justify-content:center;gap:5px;padding:0 10px;white-space:nowrap;color:var(--dim)}
 #bar .side svg{width:18px;height:18px}
+/* The voice: a switch that is green when on and gray when off */
+.switch{position:relative;flex:none;width:60px;height:28px;border-radius:99px;font:700 12px/28px var(--sans,system-ui),sans-serif;letter-spacing:.02em;color:#fff;background:linear-gradient(#6f7276,#96999d);box-shadow:0 0 0 2px #d9d9de,inset 0 1px 3px rgba(0,0,0,.35);transition:background-color .15s}
+.switch::before{content:"OFF";position:absolute;inset:0 8px 0 auto}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle,#ececef 52%,#fff 56%);box-shadow:0 1px 3px rgba(0,0,0,.4);transition:transform .15s}
+[aria-pressed=true]>.switch{background:linear-gradient(#2f8a0a,#58b41a)}[aria-pressed=true]>.switch::before{content:"ON";inset:0 auto 0 10px}[aria-pressed=true]>.switch::after{transform:translateX(32px)}
+@media(prefers-reduced-motion:reduce){.switch,.switch::after{transition:none}}
+#voice.flip{gap:9px}#voice.flip svg,#voice:not(.flip) .switch{display:none}#bar #voice.flip{background:var(--ground);border-color:var(--line);color:var(--ink);font-weight:600}
 #bar .side[aria-pressed=true]{background:var(--soft);color:var(--ink);border-color:var(--accent)}
 #go{font:700 18px/1.2 var(--serif)!important;background:var(--accent);color:var(--on)}
 .live #go{background:var(--ground);color:var(--accent);border:2px solid var(--accent)}
@@ -204,7 +211,7 @@ dialog .check{display:flex;gap:12px;align-items:center;min-height:44px}
 .head{display:flex;justify-content:space-between;align-items:center;gap:10px}
 @media(min-width:760px){dialog{margin:auto;border-radius:22px;border:1px solid var(--gold)}#bar{max-width:640px;width:100%;margin:0 auto}}
 @media(max-height:430px) and (min-width:560px){#stage.split{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rule{inset:10px auto 10px -14px;width:28px;height:auto;background:linear-gradient(transparent,var(--gold) 18% calc(50% - 20px),transparent calc(50% - 20px) calc(50% + 20px),var(--gold) calc(50% + 20px) 82%,transparent) center/1.5px 100% no-repeat}}
-@media(max-width:345px){.icon{width:31px}#openBank{min-width:31px;padding:0 2px}#bar .side{padding:0 6px;font-size:12px}}
+@media(max-width:345px){.icon{width:31px}#openBank{min-width:31px;padding:0 2px}#bar .side{padding:0 6px;font-size:12px}#bar #voice.flip{gap:6px}#bar .side svg{display:none}}
 /* On a low screen the verse makes room. The picture always stays. */
 @media(max-height:620px){#start blockquote{font-size:16px}#app{--room:clamp(80px,min(calc(100dvh - 405px),calc(88vw - 80px)),200px)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -298,7 +305,7 @@ dialog .check{display:flex;gap:12px;align-items:center;min-height:44px}
   </div>
 
   <footer id="bar">
-    <button class="side" id="voice" type="button"><svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4.5" height="7" rx="2"/><rect x="16.5" y="13" width="4.5" height="7" rx="2"/></svg><span></span></button>
+    <button class="side" id="voice" type="button"><svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4.5" height="7" rx="2"/><rect x="16.5" y="13" width="4.5" height="7" rx="2"/></svg><span></span><i class="switch" aria-hidden="true"></i></button>
     <button id="go" type="button"></button>
     <button class="side" id="dark" type="button"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/></svg><span data-t="blackBtn"></span></button>
   </footer>
@@ -636,7 +643,7 @@ en: {
   lookLabel:'Screen', lookBright:'Bright', lookEvening:'Evening, for a dark room',
   hintTitle:'Press Start when the {S} begins', hint:'Sit near a loudspeaker, or lay the phone in the middle of the table. In a small group, ask everyone first. Press Stop during songs.',
   latest:'Go to latest', behind:s=>`Voice is ${s} s behind. Skip to now`,
-  start:'Start', stop:'Stop', voiceOn:'Voice on', voiceOff:'Voice off', blackBtn:'Black screen', blackHint:'Still translating. Tap twice to go back.',
+  start:'Start', stop:'Stop', voice:'Voice', blackBtn:'Black screen', blackHint:'Still translating. Tap twice to go back.',
   idle:'Ready', mic:'Opening microphone…', connecting:'Connecting…', live:'Listening', retry:'Reconnecting…', offline:'No internet. Waiting to reconnect…', sampleOn:'Sample captions',
   quietHint:'It is hard to hear. Move the phone closer to the speaker.',
   earphones:'Voice on. Listen on the speaker.',
@@ -676,7 +683,7 @@ ko: {
   lookLabel:'화면', lookBright:'밝게', lookEvening:'저녁, 어두운 예배당용',
   hintTitle:'{S}가 시작되면 시작을 누르세요', hint:'스피커 가까이에 앉거나, 휴대폰을 테이블 가운데에 두세요. 소그룹에서는 먼저 모두의 동의를 구하세요. 찬양 시간에는 중지를 누르세요.',
   latest:'최신 자막으로', behind:s=>`음성이 ${s}초 늦습니다. 지금으로 건너뛰기`,
-  start:'시작', stop:'중지', voiceOn:'음성 켜짐', voiceOff:'음성 꺼짐', blackBtn:'화면 어둡게', blackHint:'계속 통역 중입니다. 두 번 누르면 돌아갑니다.',
+  start:'시작', stop:'중지', voice:'음성', blackBtn:'화면 어둡게', blackHint:'계속 통역 중입니다. 두 번 누르면 돌아갑니다.',
   idle:'준비됨', mic:'마이크 여는 중…', connecting:'연결 중…', live:'듣는 중', retry:'다시 연결 중…', offline:'인터넷이 끊겼습니다. 연결을 기다리는 중…', sampleOn:'예시 자막',
   quietHint:'소리가 작습니다. 휴대폰을 말하는 사람 쪽으로 옮겨 주세요.',
   earphones:'음성을 켰습니다. 스피커로 들으세요.',
@@ -1529,7 +1536,7 @@ document.addEventListener('click', () => { if (running && ctx && ctx.state !== '
 /* What the sound is doing now, to copy into a message when something is wrong. No key, no words, no sound. */
 function soundReport(){
   const t = stream?.getAudioTracks()[0], q = t?.getSettings?.() || {}, now = Date.now(), ago = x => x ? ((now - x)/1000).toFixed(0) + 's' : '-';
-  return ['Church Translator 2027-01-01t', navigator.userAgent, `running ${running}, voice ${opt.voice}, chosen ${opt.mic ? 'by hand' : 'auto'}, only ${opt.only}, any ${opt.auto}, ${opt.from} to ${opt.to}`,
+  return ['Church Translator 2027-01-01v', navigator.userAgent, `running ${running}, voice ${opt.voice}, chosen ${opt.mic ? 'by hand' : 'auto'}, only ${opt.only}, any ${opt.auto}, ${opt.from} to ${opt.to}`,
     `together ${cast.on}, listeners ${cast.count()}, service ${cast.ws?.readyState}`, `own ${own?.label || '-'} | ears ${ears?.label || '-'} | earOut ${earOut?.label || '-'} | sink ${'setSinkId' in HTMLMediaElement.prototype}`,
     `on ${out.on}, wait ${out.wait}, room ${room}, both ${both}, noBoth ${noBoth}, paused ${out.el?.paused}, inEars ${inEars()}`,
     `mic ${t?.label || '-'}, ${t?.readyState}, muted ${t?.muted}, rate ${q.sampleRate}, echo ${q.echoCancellation}`,
@@ -1952,7 +1959,7 @@ function paint(){
   $('state').textContent = ask || note || (mood === 'error' ? moodText : mood === 'live' && quiet ? T.quietHint : mood === 'live' && ignoring ? T.ignoring : (typeof T[mood] === 'function' ? T[mood](...pairNames) : T[mood]) || '');
   $('status').classList.toggle('note', !!(ask || note)); $('hear').hidden = bad || !!(ask || note) || opt.split;   // the Korean half already shows it
   $('voice').setAttribute('aria-pressed', opt.voice || cast.on);
-  $('voice').lastElementChild.textContent = cast.on ? T.castSide(cast.count()) : opt.voice ? T.voiceOn : T.voiceOff;
+  $('voice').querySelector('span').textContent = cast.on ? T.castSide(cast.count()) : T.voice; $('voice').classList.toggle('flip', !cast.on);
   castPaint();
   en.log.setAttribute('aria-live', opt.voice ? 'off' : 'polite');
   $('stage').classList.toggle('split', !home && opt.split && (on || hasCaps()));
