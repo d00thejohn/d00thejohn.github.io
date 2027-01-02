@@ -1204,13 +1204,20 @@ function inLang(to, f){
 }
 
 /* One connection. `on` gets ready, input, output, audio, away and close. `to` is a language other than the one on this screen. */
+/* Google's free limit counts by the minute, and nearly all of it is the instructions at the start of a connection, not the voice.
+   Measured on 2 January 2027: 56,000 characters within a minute passed, and at 70,000 every connection was closed at once. So the app counts along. */
+const spend = { list:[], MOST:48000,
+  add(n){ this.list.push({ at:Date.now(), n }); },
+  wait(n){ const now = Date.now(); this.list = this.list.filter(x => now - x.at < 62000); let sum = this.list.reduce((a, x) => a + x.n, n); if (sum <= this.MOST || !this.list.length) return 0; for (const x of this.list){ sum -= x.n; if (sum <= this.MOST) return x.at + 62000 - now; } return 62000; },      // how long until n more fit in
+  full(){ this.add(this.MOST - 20000); } };
 class Link {
-  constructor(on, to){
+  constructor(on, to, short){
+    const was = brief; if (short) brief = true; let first; try{ first = JSON.stringify(to ? inLang(to, setupMessage) : setupMessage()); }finally{ brief = was; }
     this.on = on; this.ready = false; this.done = false; this.keeps = keepsTarget();
     const ws = this.ws = new WebSocket(`wss://${HOST}/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(opt.key)}`);
     ws.binaryType = 'arraybuffer';
     this.timer = setTimeout(() => { if (!this.ready) this.fail(4000, ''); }, 12000);
-    ws.onopen = () => ws.send(JSON.stringify(to ? inLang(to, setupMessage) : setupMessage()));
+    spend.add(first.length); ws.onopen = () => ws.send(first);
     ws.onmessage = e => this.read(e.data);
     ws.onclose = e => this.fail(e.code, e.reason);
   }
@@ -1574,7 +1581,7 @@ document.addEventListener('click', () => { if (running && ctx && ctx.state !== '
 /* What the sound is doing now, to copy into a message when something is wrong. No key, no words, no sound. */
 function soundReport(){
   const t = stream?.getAudioTracks()[0], q = t?.getSettings?.() || {}, now = Date.now(), ago = x => x ? ((now - x)/1000).toFixed(0) + 's' : '-';
-  return ['Church Translator 2027-01-02c', navigator.userAgent, `running ${running}, voice ${opt.voice}, chosen ${opt.mic ? 'by hand' : 'auto'}, only ${opt.only}, any ${opt.auto}, ${opt.from} to ${opt.to}`,
+  return ['Church Translator 2027-01-02d', navigator.userAgent, `running ${running}, voice ${opt.voice}, chosen ${opt.mic ? 'by hand' : 'auto'}, only ${opt.only}, any ${opt.auto}, ${opt.from} to ${opt.to}`,
     `together ${cast.on}, listeners ${cast.count()}, service ${cast.ws?.readyState}`, `own ${own?.label || '-'} | ears ${ears?.label || '-'} | earOut ${earOut?.label || '-'} | sink ${'setSinkId' in HTMLMediaElement.prototype}`,
     `on ${out.on}, wait ${out.wait}, room ${room}, both ${both}, noBoth ${noBoth}, paused ${out.el?.paused}, inEars ${inEars()}`,
     `mic ${t?.label || '-'}, ${t?.readyState}, muted ${t?.muted}, rate ${q.sampleRate}, echo ${q.echoCancellation}`,
@@ -1664,8 +1671,8 @@ const handlers = {
     link = null;
     if (/quota|exhausted|rate limit|429/i.test(reason)){          // Google's free limit counts by the minute, so waiting helps
       if (!everReady || ++spent > 6) return halt(T.errQuota, 'quota');
-      const mine = run; state('retry'); note = T.quotaWait; why = 'quota'; paint();
-      clearTimeout(retryTimer); retryTimer = setTimeout(() => { if (running && mine === run && !link) link = new Link(handlers); }, 25000); return;
+      const mine = run; state('retry'); note = T.quotaWait; why = 'quota'; spend.full(); paint();
+      clearTimeout(retryTimer); retryTimer = setTimeout(() => { if (running && mine === run && !link) link = new Link(handlers, null, true); }, 25000); return;
     }
     if (/api key|permission|unauthenticated|forbidden/i.test(reason)) return halt(T.errKey);
     if (!was && voiceId() && /voice/i.test(reason)){ store.del(voiceKey()); opt.voiceName = ''; drawVoices(); link = new Link(handlers); tell(T.voiceGone); return; }
@@ -1704,7 +1711,7 @@ async function start(){
   if (mine !== run || !running) return;
   keepAwake(); state('connecting');
   const wait = accentReady(); if (wait){ await wait; if (mine !== run || !running || link) return; }
-  link = new Link(handlers); branchesOn();
+  link = new Link(handlers, null, spend.wait(14000) > 0); branchesOn();
 }
 
 function stop(){
@@ -1728,7 +1735,7 @@ function send(d){       // 100 ms pieces, as Google asks
     const data = b64(chunk.buffer); filled = 0;
     for (const b of branches.values()) b.send(data);
     if (link?.ready) link.send(data);
-    else { waiting.push(data); if (waiting.length > 100) waiting.shift(); }   // keep the last 10 s while connecting
+    else { waiting.push(data); if (waiting.length > 50) waiting.shift(); }   // keep the last 5 s while connecting
   }
 }
 /* What is left of the app's own voice in the room must stay as faint as it is: nothing is amplified while it can reach the microphone. */
@@ -2289,12 +2296,14 @@ const cast = {
 const MOST = 4, branches = new Map();       // so five languages at a time with the one on this screen
 const langOf = p => p.want && (p.want === opt.to || branches.has(p.want)) ? p.want : opt.to, plainEnglish = l => LANGS[l]?.base === 'en' && LANGS[opt.to].base === 'en' ? opt.to : l;
 class Branch {
-  constructor(to){ this.to = to; this.link = this.spare = null; this.waiting = []; this.items = []; this.open = null; this.lastAt = 0; this.why = ''; this.tries = this.spent = this.timer = this.idle = 0; this.short = false; this.rep = Object.assign(Object.create(repeats), { now:false, words:[], last:0 }); this.tune(); if (running) this.dial(); }
+  constructor(to){ this.to = to; this.link = this.spare = null; this.waiting = []; this.items = []; this.open = null; this.lastAt = 0; this.why = ''; this.tries = this.spent = this.timer = this.idle = 0; this.rep = Object.assign(Object.create(repeats), { now:false, words:[], last:0 }); this.tune(); if (running) this.dial(); }
   tune(){ this.voice?.stop(); this.dest = ctx.createMediaStreamDestination(); this.dest.channelCount = 1; this.voice = this.rep.voice = Object.assign(Object.create(player), { into:this.dest, at:0, sound:0, live:new Set(), level:0, boost:1, last:0, hush:0, skips:0 }); }
   get track(){ return this.dest.stream.getAudioTracks()[0]; }
-  dial(){ clearTimeout(this.timer); this.link?.close(); this.spare?.close(); this.spare = null; if (!running || branches.get(this.to) !== this && branches.has(this.to)) return; this.link = this.fresh(); castPaint(); }
-  fresh(){ const was = brief; if (this.short) brief = true; try{ return new Link(this, this.to); }finally{ brief = was; } }
-  send(d){ if (this.link?.ready) this.link.send(d); else { this.waiting.push(d); if (this.waiting.length > 100) this.waiting.shift(); } }
+  dial(){ clearTimeout(this.timer); this.link?.close(); this.spare?.close(); this.spare = null; if (!running || branches.get(this.to) !== this && branches.has(this.to)) return;
+    const ms = why === 'quota' ? 3000 : spend.wait(8000); if (ms){ this.timer = setTimeout(() => this.dial(), ms + 300); castPaint(); return; }      // the language of this screen comes first, and another one waits until it fits in
+    this.link = this.fresh(); castPaint(); }
+  fresh(){ return new Link(this, this.to, true); }      // without the long word list, so that five languages fit into the free limit
+  send(d){ if (this.link?.ready) this.link.send(d); else { this.waiting.push(d); if (this.waiting.length > 50) this.waiting.shift(); } }
   ready(l){ if (l === this.spare){ this.link?.finish(4000); this.link = l; this.spare = null; } this.why = ''; for (const d of this.waiting.splice(0)) l.send(d); setTimeout(() => { if (l === this.link && !l.done) this.tries = this.spent = 0; }, 8000); castPaint(); }
   input(t, code){ if (t = speechOnly(t)) inLang(this.to, () => this.rep.hear(t, code)); }
   output(t){ if (!(t = speechOnly(t))) return; this.rep.answer(t); this.add(t); }
@@ -2302,7 +2311,7 @@ class Branch {
   away(l){ if (l === this.link && !this.spare && running) this.spare = this.fresh(); }
   close(l, code, reason, was){
     if (l === this.spare){ this.spare = null; return; } if (l !== this.link) return; this.link = null; if (!running) return;
-    const full = /quota|exhausted|rate limit|429|409|concurrent|too many/i.test(reason); this.why = full ? 'quota' : was ? 'net' : 'soon'; if (!was) this.short = true;        // the next try sends the short instructions
+    const full = /quota|exhausted|rate limit|429|409|concurrent|too many/i.test(reason); this.why = full ? 'quota' : was ? 'net' : 'soon';
     if (full && ++this.spent > 3 || ++this.tries > 7) return branchEnd(this, true);
     this.timer = setTimeout(() => this.dial(), full ? 25000 : Math.min(15000, 500*2**(this.tries - 1))); castPaint();
   }

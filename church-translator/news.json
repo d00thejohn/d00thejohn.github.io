@@ -2,10 +2,12 @@
   {
     "date": "2027-01-02",
     "ko": [
+      "여러 언어로 동시에 스트리밍할 때 Google 무료 한도를 넘어 모두 끊기던 문제를 고쳤습니다.",
       "스트리밍 접속이 더 안정적입니다. 연결이 한 번에 안 되면 스스로 바로 다시 시도하고, 인터넷이 잠깐 끊겨 늦어진 음성은 쉬는 틈에 따라잡습니다.",
       "의식과 의심처럼 비슷하게 들리는 말을 앞뒤 문맥으로 바로 구분합니다."
     ],
     "en": [
+      "Streaming in several languages at once no longer runs into Google’s free limit, which closed every language together.",
       "Joining a stream is more reliable. If the first try does not connect, it tries again at once, and a voice delayed by a brief connection problem catches up in the pauses.",
       "Korean words that sound alike, such as being conscious of and doubting, are told apart at once by the words around them."
     ]
